@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    PomoFlow v7 · 桌面端应用图标（探索稿，未替换线上 apps/desktop/icon.svg）
+    设计依据：实跑 apps/desktop/ui（MOCK_TAURI=1）梳理出的真实功能与品牌色。
+    元素 ↔ 功能对照：
+      立体摊开手账本（封面包边 / 页厚 / 书脊 V 形下沉） → 手账模式 + 随手记（记录）
+      左页番茄果身直接作钟面（单针倒计时 + 3/6/9 刻度）   → 番茄工作法（专注计时）
+      右页待办勾 + 两条清单线                              → 任务清单（勾=完成，线=条目）
+    钟面为什么用单针：双针 10:10 的「V」在小尺寸会被读成对勾（v7 内测 A/B 实测），
+      与右页的待办勾撞形；单针 + 3/6/9 刻度 = 倒计时表盘，与应用内计时圆环同语义。
+    配色（5 种；暗部一律用 #6F6759 的透明度变化，不新增色）：
+      #F4ECDD 背景纸 · #FDFAF2 书页/刻度 · #E74C3C 番茄红 · #7FA086 品牌绿 · #6F6759 暖灰
+  -->
+  <defs>
+    <radialGradient id="pf-book-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6F6759" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#6F6759" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#6F6759" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="pf-tomato-clip">
+      <path d="M350 502 C336 496 314 490 290 492 C258 495 234 524 232 562 C230 600 258 628 296 638 C324 645 340 646 352 645 C378 643 404 632 428 614 C452 596 466 578 466 558 C466 522 440 494 412 488 C386 483 366 492 358 500 C355 503 353 504 350 502 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ① 背景纸 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#F4ECDD"/>
+
+  <!-- ② 落地投影（同色不同透明度） -->
+  <ellipse cx="512" cy="806" rx="330" ry="44" fill="url(#pf-book-shadow)"/>
+
+  <!-- ③ 封面：绿，四角探出包边；上下边在书脊处下沉（书脊 V 形） -->
+  <path d="M180 346 L180 740 Q180 764 206 765 C310 770 430 782 512 786 C594 782 714 770 818 765 Q844 764 844 740 L844 346 Q844 322 818 321 C714 316 594 328 512 334 C430 328 310 316 206 321 Q180 322 180 346 Z" fill="#7FA086"/>
+
+  <!-- ④ 书页块：页顶向书脊弯曲下垂，页底外露厚度层（暖灰投影） -->
+  <path d="M204 368 L204 724 Q204 748 230 749 C320 753 430 764 512 770 L512 372 C430 364 320 348 230 343 Q204 342 204 368 Z" fill="#6F6759" fill-opacity="0.22"/>
+  <path d="M820 368 L820 724 Q820 748 794 749 C704 753 594 764 512 770 L512 372 C594 364 704 348 794 343 Q820 342 820 368 Z" fill="#6F6759" fill-opacity="0.22"/>
+
+  <!-- ⑤ 书页：米白 -->
+  <path d="M204 356 L204 712 Q204 736 230 737 C320 741 430 752 512 758 L512 360 C430 352 320 336 230 331 Q204 330 204 356 Z" fill="#FDFAF2"/>
+  <path d="M820 356 L820 712 Q820 736 794 737 C704 741 594 752 512 758 L512 360 C594 352 704 336 794 331 Q820 330 820 356 Z" fill="#FDFAF2"/>
+
+  <!-- ⑥ 页厚：页底两条层线 -->
+  <path d="M206 748 C300 752 420 762 512 768" fill="none" stroke="#6F6759" stroke-opacity="0.30" stroke-width="4" stroke-linecap="round"/>
+  <path d="M818 748 C724 752 604 762 512 768" fill="none" stroke="#6F6759" stroke-opacity="0.30" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ⑦ 书脊折缝：V 形下沉的暗部 -->
+  <path d="M512 360 L512 758" fill="none" stroke="#6F6759" stroke-opacity="0.26" stroke-width="7" stroke-linecap="round"/>
+  <path d="M498 362 L498 756" fill="none" stroke="#6F6759" stroke-opacity="0.09" stroke-width="15" stroke-linecap="round"/>
+  <path d="M526 362 L526 756" fill="none" stroke="#6F6759" stroke-opacity="0.09" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- ⑧ 番茄果身：236×158 宽扁、低肩双瓣、顶部浅凹陷、轻微不对称（非正圆） -->
+  <path d="M350 502 C336 496 314 490 290 492 C258 495 234 524 232 562 C230 600 258 628 296 638 C324 645 340 646 352 645 C378 643 404 632 428 614 C452 596 466 578 466 558 C466 522 440 494 412 488 C386 483 366 492 358 500 C355 503 353 504 350 502 Z" fill="#E74C3C"/>
+
+  <!-- 果身高光：左缘一道极淡的轮廓光（裁进果身） -->
+  <g clip-path="url(#pf-tomato-clip)">
+    <path d="M254 530 C242 550 240 572 248 590" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="16" stroke-linecap="round"/>
+  </g>
+
+  <!-- ⑨ 钟面：单针倒计时（指 10 点）+ 3/6/9 刻度，12 点由梗占据 -->
+  <g fill="#FDFAF2">
+    <circle cx="428" cy="564" r="13"/>
+    <circle cx="350" cy="622" r="13"/>
+    <circle cx="272" cy="564" r="13"/>
+  </g>
+  <line x1="350" y1="564" x2="301" y2="614" stroke="#FDFAF2" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="350" cy="564" r="14" fill="#FDFAF2"/>
+
+  <!-- ⑩ 萼片：自梗根斜出、压在肩上（盖住果身 → 遮挡交叠），短小不盖表盘 -->
+  <path d="M344 506 C328 508 304 516 294 540 C310 536 330 526 342 516 Z" fill="#7FA086"/>
+  <path d="M356 506 C372 508 396 514 406 538 C390 536 370 526 358 516 Z" fill="#7FA086"/>
+
+  <!-- ⑪ 梗：基部宽、扎进果顶凹陷，微右倾，带明暗（暗部缩进梗形内，不外溢） -->
+  <path d="M332 520 C334 502 340 484 345 470 C347 462 360 463 359 472 C357 486 357 504 368 520 Z" fill="#7FA086"/>
+  <path d="M348 470 C351 465 358 466 357 474 C355 486 355 503 366 518 L357 518 C354 502 352 485 348 470 Z" fill="#6F6759" fill-opacity="0.20"/>
+
+  <!-- ⑫ 右页：待办勾（完成）+ 清单线（条目） -->
+  <path d="M568 536 L594 562 L640 508" fill="none" stroke="#E74C3C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="668" y1="518" x2="790" y2="518" stroke="#6F6759" stroke-width="20" stroke-linecap="round"/>
+  <line x1="568" y1="606" x2="744" y2="606" stroke="#6F6759" stroke-opacity="0.55" stroke-width="20" stroke-linecap="round"/>
+</svg>

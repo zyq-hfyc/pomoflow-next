@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    PomoFlow v7 · 移动端自适应图标「前景层」（Android 8+ adaptive foreground）
+    —— 与 icon-v7-mobile.svg 同一主体，去掉底色，供 flutter_launcher_icons 的
+       adaptive_icon_foreground 使用；背景层建议填 #F4ECDD（替换现役的黑底 #000000）。
+    主体占画布 ~50%，落在 66% 安全区内，圆形/方形/水滴形遮罩都不会切到主体。
+  -->
+  <defs>
+    <clipPath id="pf-mf-tomato">
+      <path d="M122 40 C108 34 86 28 62 30 C30 33 6 62 4 100 C2 138 30 166 68 176 C96 183 112 184 124 183 C150 181 176 170 200 152 C224 134 238 116 238 96 C238 60 212 32 184 26 C158 21 138 30 130 38 C127 41 125 42 122 40 Z"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(246 288) scale(2.2)">
+    <path d="M122 40 C108 34 86 28 62 30 C30 33 6 62 4 100 C2 138 30 166 68 176 C96 183 112 184 124 183 C150 181 176 170 200 152 C224 134 238 116 238 96 C238 60 212 32 184 26 C158 21 138 30 130 38 C127 41 125 42 122 40 Z" fill="#E74C3C"/>
+
+    <g clip-path="url(#pf-mf-tomato)">
+      <path d="M26 68 C14 88 12 110 20 128" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="16" stroke-linecap="round"/>
+    </g>
+
+    <g fill="#FDFAF2">
+      <circle cx="200" cy="102" r="13"/>
+      <circle cx="122" cy="160" r="13"/>
+      <circle cx="44" cy="102" r="13"/>
+    </g>
+    <line x1="122" y1="102" x2="73" y2="152" stroke="#FDFAF2" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="122" cy="102" r="14" fill="#FDFAF2"/>
+
+    <path d="M116 44 C100 46 76 54 66 78 C82 74 102 64 114 54 Z" fill="#7FA086"/>
+    <path d="M128 44 C144 46 168 52 178 76 C162 74 142 64 130 54 Z" fill="#7FA086"/>
+
+    <path d="M104 58 C106 40 112 22 117 8 C119 0 132 1 131 10 C129 24 129 42 140 58 Z" fill="#7FA086"/>
+    <path d="M120 8 C123 3 130 4 129 12 C127 24 127 41 138 56 L129 56 C126 40 124 23 120 8 Z" fill="#6F6759" fill-opacity="0.20"/>
+  </g>
+</svg>

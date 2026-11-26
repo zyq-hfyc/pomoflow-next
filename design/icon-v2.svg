@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 背景:黑色圆角矩形 (22% 圆角, iOS squircle 近似) -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#141518"/>
+
+  <!-- 计时环:番茄钟进度,底部留缺口 -->
+  <path d="M167.6 760.6 A380 380 0 1 1 856.4 760.6"
+        fill="none" stroke="#e9e2d0" stroke-width="46" stroke-linecap="round"/>
+
+  <!-- 随手记:缺口处的手写波浪线 -->
+  <path d="M400 930 q 40 -34 80 0 t 80 0 t 80 0"
+        fill="none" stroke="#e9e2d0" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- 茎 -->
+  <path d="M512 352 L512 225" stroke="#5f6f5a" stroke-width="40" stroke-linecap="round"/>
+
+  <!-- 果身:品牌红 -->
+  <circle cx="512" cy="600" r="270" fill="#e74c3c"/>
+
+  <!-- 高光 -->
+  <ellipse cx="430" cy="545" rx="70" ry="120" fill="#ffffff" opacity="0.28"/>
+
+  <!-- 手账:叶子造型为摊开的本子(双页+书脊缺口) -->
+  <path d="M512 330
+           C 480 278, 420 258, 372 280
+           C 356 288, 354 308, 370 320
+           C 412 348, 478 350, 512 334
+           C 546 350, 612 348, 654 320
+           C 670 308, 668 288, 652 280
+           C 604 258, 544 278, 512 330 Z"
+        fill="#7fa086"/>
+</svg>

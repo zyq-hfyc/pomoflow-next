@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#f4ecdd"/>
+  <rect x="180" y="296" width="664" height="500" rx="40" fill="#7fa086"/>
+  <rect x="204" y="316" width="296" height="460" rx="26" fill="#fdfaf2"/>
+  <rect x="524" y="316" width="296" height="460" rx="26" fill="#fdfaf2"/>
+  <line x1="512" y1="324" y2="768" x2="512" stroke="#e0d5bf" stroke-width="8"/>
+
+  <!-- 左页:计时环(下层) -->
+  <path d="M468.4 637.7 A152 152 0 1 0 235.6 637.7"
+        fill="none" stroke="#3f3a33" stroke-width="26" stroke-linecap="round"/>
+  <!-- 番茄(上层,叶片压在环上) -->
+  <circle cx="352" cy="540" r="118" fill="#e74c3c"/>
+  <ellipse cx="312" cy="500" rx="32" ry="54" fill="#ffffff" opacity="0.3"/>
+  <path d="M352 428 L352 398" stroke="#5f6f5a" stroke-width="22" stroke-linecap="round"/>
+  <path d="M352 432 C 330 406, 304 390, 326 376 C 348 362, 372 376, 352 402
+           C 372 376, 398 388, 386 406 C 374 426, 352 432, 352 432 Z" fill="#7fa086"/>
+
+  <!-- 右页:随手记 -->
+  <path d="M556 472 L578 494 L618 448" fill="none" stroke="#e74c3c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="648" y1="472" x2="788" y2="472" stroke="#8a8072" stroke-width="20" stroke-linecap="round"/>
+  <path d="M588.0 529.0 L595.9 549.1 L617.5 550.4 L600.8 564.2 L606.2 585.1 L588.0 573.5 L569.8 585.1 L575.2 564.2 L558.5 550.4 L580.1 549.1 Z" fill="#e8a93d"/>
+  <line x1="648" y1="560" x2="772" y2="560" stroke="#8a8072" stroke-width="20" stroke-linecap="round"/>
+  <path d="M556 648 q 22 -22 44 0 t 44 0 t 44 0 t 44 0" fill="none" stroke="#8a8072" stroke-width="18" stroke-linecap="round"/>
+  <line x1="556" y1="720" x2="760" y2="720" stroke="#c9bfa9" stroke-width="20" stroke-linecap="round"/>
+
+  <path d="M690 252 L754 252 L754 384 L722 354 L690 384 Z" fill="#e74c3c"/>
+</svg>

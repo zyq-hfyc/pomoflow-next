@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PomoFlow v12 图标预览（全新设计 · 合上的手账本）</title>
+<style>
+  :root{--red:#E74C3C;--green:#7FA086;--gray:#6F6759;--ink:#26221E;--muted:#7A726B;--line:#E4DCD0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#EDE8E0;color:var(--ink);font:15px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:30px;margin:0 0 4px}
+  h2{font-size:20px;margin:42px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  h3{font-size:15px;margin:22px 0 8px;color:var(--muted);font-weight:600}
+  .sub{color:var(--muted);margin:0}
+  .note{background:#FFF;border-left:4px solid var(--green);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+  .note b{color:var(--red)}
+  code{background:#FFF;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px}
+  table{border-collapse:collapse;width:100%;background:#FFF;border-radius:8px;overflow:hidden}
+  th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#F7F2EA;font-weight:600;font-size:14px}
+  .grid{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:#FFF;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:150px}
+  .cap{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .dark{background:#1F1B18;border-color:#3A322B}.dark .cap{color:#A89E94}
+  .sizes{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .s{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .s span{font-size:11px;color:var(--muted)}
+  .circle{border-radius:50%;overflow:hidden}.sq{border-radius:22%;overflow:hidden}
+  .row{display:flex;gap:18px;flex-wrap:wrap}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.12)}
+  .legend{font-size:13px;color:var(--muted);margin-top:10px}
+  .pill{display:inline-block;background:#FFF;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0 6px 6px 0;font-size:12px;color:var(--muted)}
+  a{color:#B23E09}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>PomoFlow v12 应用图标 <small style="font-size:14px;color:var(--muted)">v12.1 精修</small></h1>
+  <p class="sub">全新设计（不基于 v2~v11）：<b>一本合上的手账本</b> —— 绿色封面 + 四枚分类索引标签 + 番茄钟徽标，探索稿，<b>未替换线上图标</b>。</p>
+  <p class="legend">v12.2 精修（第二轮反馈）：① 页块改<b>三层纸叠</b>——右缘三段阶梯（910/918/926）逐层加深，每层都是可见的纸张厚度；② 封面右缘在纸页上投出过渡影（封面在上层的光影证据）；③ 书签从纸叠中间抽出（被前两层纸盖住左端）。<br>v12.1 精修（第一轮反馈）：封面厚度层 + 受光渐变、圆形标签径向受光 + 柔和投影、双层落地影。</p>
+
+  <div class="note">
+    <b>为什么是一本合上的本子：</b>此前的构图都是「番茄 + 另一件东西」的并置（摊开的书 / 散页 / 果面贴盘），
+    两个主体互相争认。v12 只有一个物件 —— <b>合上的手账本</b>：封面与页块 = 手账模式；
+    页缘四枚彩色索引标签（真实笔记本的分类页签）= 随手记四类（☑ 待办 · ⭐ 愿望 · 🗓 年度规划 · ✍ 小记，
+    符号取自应用随手记页的真实类别）；封面中央圆形标签里的「番茄即钟面」= 番茄工作法。
+  </div>
+
+  <h2>1 · 主视觉</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="./icon-v12-desktop.svg" width="340" height="340" alt="v12 桌面端">
+      <div class="cap">桌面端 <code>icon-v12-desktop.svg</code></div>
+    </div>
+    <div class="card">
+      <img src="./icon-v12-mobile.svg" width="340" height="340" alt="v12 移动端">
+      <div class="cap">移动端 <code>icon-v12-mobile.svg</code>（同一图形，收进 66% 安全区）</div>
+    </div>
+    <div class="card dark">
+      <img src="./icon-v12-mobile-fg.svg" width="340" height="340" alt="v12 移动端前景层">
+      <div class="cap">自适应前景层 <code>icon-v12-mobile-fg.svg</code>（透明底）</div>
+    </div>
+  </div>
+
+  <h2>2 · 多尺寸自检（384 / 128 / 64 / 32 / 16 px × 浅底 / 深底）</h2>
+  <h3>桌面端</h3>
+  <div class="row">
+    <div class="card"><div class="sizes">
+      <div class="s"><img src="./icon-v12-desktop.svg" width="384" height="384"><span>384 · 浅</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="128" height="128"><span>128</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="64" height="64"><span>64</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="32" height="32"><span>32</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="16" height="16"><span>16</span></div>
+    </div></div>
+    <div class="card dark"><div class="sizes">
+      <div class="s"><img src="./icon-v12-desktop.svg" width="384" height="384"><span>384 · 深</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="128" height="128"><span>128</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="64" height="64"><span>64</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="32" height="32"><span>32</span></div>
+      <div class="s"><img src="./icon-v12-desktop.svg" width="16" height="16"><span>16</span></div>
+    </div></div>
+  </div>
+
+  <h3>移动端</h3>
+  <div class="row">
+    <div class="card"><div class="sizes">
+      <div class="s"><img src="./icon-v12-mobile.svg" width="384" height="384"><span>384 · 浅</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="128" height="128"><span>128</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="64" height="64"><span>64</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="48" height="48"><span>48（启动图标）</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="32" height="32"><span>32</span></div>
+    </div></div>
+    <div class="card dark"><div class="sizes">
+      <div class="s"><img src="./icon-v12-mobile.svg" width="384" height="384"><span>384 · 深</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="128" height="128"><span>128</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="64" height="64"><span>64</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="48" height="48"><span>48</span></div>
+      <div class="s"><img src="./icon-v12-mobile.svg" width="32" height="32"><span>32</span></div>
+    </div></div>
+  </div>
+  <p class="legend">声明：32px 与 16px 允许细节糊（标签符号并成色点、指针消失），不做小尺寸变体；64px 以上绿本、白盘、番茄、彩色标签均可辨。</p>
+
+  <h2>3 · Android 自适应图标遮罩自检</h2>
+  <div class="row">
+    <div class="card"><div class="row">
+      <div class="s"><div class="circle" style="width:128px;height:128px"><img src="./icon-v12-mobile.svg" width="128" height="128"></div><span>圆形遮罩</span></div>
+      <div class="s"><div class="sq" style="width:128px;height:128px"><img src="./icon-v12-mobile.svg" width="128" height="128"></div><span>方形遮罩</span></div>
+    </div></div>
+    <div class="card dark"><div class="row">
+      <div class="s"><div class="circle" style="width:128px;height:128px"><img src="./icon-v12-mobile-fg.svg" width="128" height="128"></div><span>前景层 · 深底圆形</span></div>
+    </div></div>
+  </div>
+  <p class="legend">主体缩放 0.7 居中，落在 66% 安全区内；前景层背景建议填 #F4ECDD（替换现役黑底 #000000）。</p>
+
+  <h2>4 · 元素 ↔ 真实功能对照表</h2>
+  <table>
+    <tr><th>图形元素</th><th>对应功能 / 理念</th><th>界面出处（实跑截图）</th></tr>
+    <tr><td>绿色封面 + 右侧米白页块（纸层线、底部厚度）</td><td>手账模式（记录载体：合上的手账本）</td><td>手账模式页（月历 + 日/周/月/年度复盘）</td></tr>
+    <tr><td>页缘四枚彩色索引标签（真实笔记本的分类页签，左端藏在页块下）</td><td>随手记四类：待办（红☑）、愿望（绿★）、年度规划（灰🗓）、小记（米白✎）</td><td>随手记页筛选条「☑ 待办 · ⭐ 愿望 · 🗓 年度规划 · ✍ 小记」</td></tr>
+    <tr><td>封面中央圆形米白标签</td><td>徽标底（真实笔记本的压印圆标）</td><td>—（物件细节）</td></tr>
+    <tr><td>番茄即钟面（指针 10:10 + 3/6/9 刻度，12 点由梗占据）</td><td>番茄工作法 / 专注计时</td><td>番茄钟页圆环 25:00 + 专注/短休息/长休息</td></tr>
+    <tr><td>梗扎进果顶凹陷、双萼压果肩</td><td>拟物真实感（连接处有来源）</td><td>应用内 TomatoIcon（绿叶 + 梗）</td></tr>
+  </table>
+
+  <h2>5 · 配色（5 种，来自应用真实 token，暗部只用同色透明度变化）</h2>
+  <table>
+    <tr><th>用途</th><th>色值</th><th>来源</th></tr>
+    <tr><td>背景（默认主题页面渐变）</td><td><span class="sw" style="background:linear-gradient(160deg,#FAF8F5,#EDE4D8)"></span><code>#FAF8F5→#EDE4D8</code></td><td>桌面 <code>--bg-page</code> 默认主题渐变</td></tr>
+    <tr><td>封面绿</td><td><span class="sw" style="background:#7FA086"></span><code>#7FA086</code></td><td>应用内 TomatoIcon 绿叶色（品牌绿）</td></tr>
+    <tr><td>页块 / 圆形标签（米白）</td><td><span class="sw" style="background:#FDFAF2"></span><code>#FDFAF2</code></td><td>纸页色</td></tr>
+    <tr><td>番茄红（果身 / 待办标签）</td><td><span class="sw" style="background:#E74C3C"></span><code>#E74C3C</code></td><td>「今日已完成 N 个番茄钟」的番茄色点</td></tr>
+    <tr><td>暖灰（年度规划标签 / 层线 / 影 / 描边）</td><td><span class="sw" style="background:#6F6759"></span><code>#6F6759</code></td><td>清单线色</td></tr>
+  </table>
+
+  <h2>6 · 为什么这版成立（对前几版失败原因的回应）</h2>
+  <table>
+    <tr><th>前版问题</th><th>v12 的回应</th></tr>
+    <tr><td>「番茄 + 书 / 散页」两个主体互相争认（v5~v8）</td><td>只有一个物件（合上的本子），番茄是封面上的徽标，主从分明</td></tr>
+    <tr><td>果面贴盘 / 四符号散排，番茄辨识度崩掉（v11）</td><td>番茄完整、居中、无遮挡贴片；四类退到页缘做索引标签——真实物件的对应物</td></tr>
+    <tr><td>随手记四类难塞进画面</td><td>笔记本天生就有分类索引页签——四类找到了真实物件承载</td></tr>
+    <tr><td>小尺寸糊</td><td>三段式高对比结构（绿面/白盘/红果），16px 仍是「绿本 + 红心」</td></tr>
+  </table>
+
+  <h2>7 · 版本线（v2 → v12，旧版全部保留）</h2>
+  <div>
+    <span class="pill">v2 番茄+断裂圆环</span><span class="pill">v3 手账四类+书签</span><span class="pill">v4 精简</span>
+    <span class="pill">v5 番茄即钟面（现役桌面图标）</span><span class="pill">v6 丰富版</span>
+    <span class="pill">v7 双页书</span><span class="pill">v8 番茄+撕角页</span><span class="pill">v11 单主体环形盘</span>
+    <span class="pill"><b>v12 合上的手账本（本版）</b></span>
+  </div>
+
+  <h2>8 · 落地命令（等用户确认后执行）</h2>
+  <p><b>桌面端：</b><br>
+     <code>cp design/icon-v12-desktop.svg apps/desktop/icon.svg</code><br>
+     <code>cd apps/desktop &amp;&amp; npx tauri icon icon.svg</code></p>
+  <p><b>移动端：</b><br>
+     <code>cp design/icon-v12-mobile-1024.png apps/mobile/assets/icon/app_icon.png</code><br>
+     <code>cp design/icon-v12-mobile-fg-1024.png apps/mobile/assets/icon/app_icon_adaptive_fg.png</code><br>
+     <code>apps/mobile/pubspec.yaml</code>：<code>adaptive_icon_background</code> 由 <code>#000000</code> 改 <code>#F4ECDD</code><br>
+     <code>cd apps/mobile &amp;&amp; dart run flutter_launcher_icons</code></p>
+
+</div>
+</body>
+</html>
