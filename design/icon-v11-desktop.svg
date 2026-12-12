@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    PomoFlow v11 · 桌面端应用图标（全新设计，探索稿，未替换线上 apps/desktop/icon.svg）
+
+    设计依据：实跑 apps/desktop/ui（MOCK_TAURI=1 + 无头 Edge 逐页截图）：
+      番茄钟页(圆环 25:00 倒计时 / 专注·短休息·长休息)
+      随手记页(筛选条 ☑ 待办 · ⭐ 愿望 · 🗓 年度规划 · ✍ 小记)
+      手账模式页(月历虚线日格「日复盘」+ 周/月/年度复盘)
+
+    构图（单一主体，三层语义融合在一个表盘上）：
+      番茄果身                        → 番茄工作法（产品本体）
+      果面上的米白圆盘 = 一页环形手账  → 手账模式（盘内虚线环 = 月历日格）
+      盘上四枚对角「时刻标记」 ☑★🗓✎  → 随手记四类
+      中央指针                        → 专注倒计时
+    12 点位置留白由梗占据 —— 梗扎进果顶凹陷，萼片压在盘缘上（连接处有遮挡）。
+
+    配色（5 种，来自应用真实 token；暗部只用 #6F6759 透明度变化）：
+      #FAF8F5→#EDE4D8 背景渐变(应用 bg-page 变量) · #FDFAF2 表盘/刻度 · #E74C3C 番茄红
+      #7FA086 品牌绿 · #6F6759 暖灰(符号/指针/影)
+  -->
+  <defs>
+    <linearGradient id="pf11-bg" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FAF8F5"/>
+      <stop offset="1" stop-color="#EDE4D8"/>
+    </linearGradient>
+    <radialGradient id="pf11-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6F6759" stop-opacity="0.30"/>
+      <stop offset="0.6" stop-color="#6F6759" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 随手记四类符号（100×100 基准框，取自应用随手记页的真实类别） -->
+    <g id="pf11-g-todo">
+      <path d="M20 52 L42 74 L80 28" fill="none" stroke="#6F6759" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="pf11-g-wish">
+      <path d="M50 8 L62 36 L92 40 L69 60 L76 90 L50 74 L24 90 L31 60 L8 40 L38 36 Z" fill="#6F6759"/>
+    </g>
+    <g id="pf11-g-plan">
+      <g fill="none" stroke="#6F6759" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="24" width="76" height="62" rx="12"/>
+        <path d="M12 46 H88"/>
+        <path d="M32 8 V26 M68 8 V26"/>
+      </g>
+    </g>
+    <g id="pf11-g-note">
+      <g fill="none" stroke="#6F6759" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M64 12 L88 36 L54 88 L20 88 L20 54 Z"/>
+        <path d="M64 12 L48 30 L58 44"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- ① 背景：应用默认主题的页面渐变 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="url(#pf11-bg)"/>
+
+  <!-- ② 落地软影 -->
+  <ellipse cx="512" cy="776" rx="252" ry="42" fill="url(#pf11-shadow)"/>
+
+  <!-- ③ 番茄（果面即手账盘）。局部坐标 → 画布：translate(258 300) scale(2) -->
+  <g transform="translate(258 300) scale(2)">
+    <!-- 果身：圆润饱满、微倾、顶部浅凹（新画的轮廓） -->
+    <path d="M118 30 C104 20 82 14 60 20 C28 28 6 68 8 118 C10 170 44 208 88 220 C108 226 146 226 172 214 C214 196 244 158 246 116 C248 72 220 32 184 20 C162 12 138 18 128 28 C124 32 121 32 118 30 Z" fill="#E74C3C"/>
+    <!-- 左腹轮廓光 -->
+    <path d="M30 76 C18 96 16 124 26 146" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="13" stroke-linecap="round"/>
+
+    <!-- ④ 米白圆盘 = 一页环形手账（手账模式） -->
+    <circle cx="127" cy="124" r="96" fill="#FDFAF2"/>
+    <!-- 盘内虚线环 = 手账的日格 -->
+    <circle cx="127" cy="124" r="84" fill="none" stroke="#6F6759" stroke-opacity="0.32" stroke-width="2.5" stroke-dasharray="6 5"/>
+
+    <!-- ⑤ 四枚对角标记 = 随手记四类（12 点位置留白给梗） -->
+    <use href="#pf11-g-todo" transform="translate(51 48) scale(0.62)"/>
+    <use href="#pf11-g-wish" transform="translate(141 48) scale(0.62)"/>
+    <use href="#pf11-g-plan" transform="translate(51 138) scale(0.62)"/>
+    <use href="#pf11-g-note" transform="translate(141 138) scale(0.62)"/>
+
+    <!-- ⑥ 中央指针（专注倒计时；指向 3 点 = 进行中） -->
+    <line x1="127" y1="124" x2="176" y2="124" stroke="#6F6759" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="127" cy="124" r="10" fill="#6F6759"/>
+
+    <!-- ⑦ 梗：扎进果顶凹陷（压在盘缘上，连接有来源） -->
+    <path d="M114 48 C114 32 118 16 126 6 C130 0 142 2 140 10 C136 24 138 36 142 48 Z" fill="#7FA086"/>
+    <!-- 萼片：自梗根斜出、压住盘缘 -->
+    <path d="M116 42 C98 30 70 24 48 32 C60 48 92 56 114 52 Z" fill="#7FA086"/>
+    <path d="M138 40 C156 26 186 20 208 30 C194 46 162 54 140 50 Z" fill="#7FA086"/>
+  </g>
+</svg>

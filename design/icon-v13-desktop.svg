@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    PomoFlow v13 · 桌面端应用图标（基于 v12 收敛书页外露量，探索稿，未替换线上 apps/desktop/icon.svg）
+
+    本轮修正（用户反馈）：书页相对封面不要露出太多——能看出「封面 / 书页」的层次感即可。
+      纸叠右缘阶梯 910/918/926 收窄为 872/880/888（外露 42/50/58px）；
+      书签签头相应收短（外露约 36px），四类符号缩小居中于签头；
+      封面投影、纸叠投影、厚度层、受光渐变等立体画法全部保留。
+
+    元素 ↔ 功能（不变）：封面 + 纸叠 → 手账模式；四枚索引标签 → 随手记四类；
+    圆形标签上的番茄即钟面 → 番茄工作法。
+    配色（5 种 + 同色系明暗）：#FAF8F5→#EDE4D8 背景 · #7FA086/#6E9076 封面 ·
+    #FDFAF2/#F6EFDF/#EFE5D1 纸叠 · #E74C3C 番茄红 · #6F6759 暖灰。
+  -->
+  <defs>
+    <linearGradient id="pf13-bg" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FAF8F5"/>
+      <stop offset="1" stop-color="#EDE4D8"/>
+    </linearGradient>
+    <radialGradient id="pf13-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6F6759" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#6F6759" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pf13-covershade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#6F6759" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="pf13-page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FEFDF8"/>
+      <stop offset="1" stop-color="#F2EADA"/>
+    </linearGradient>
+    <radialGradient id="pf13-disc" cx="0.42" cy="0.36" r="0.75">
+      <stop offset="0" stop-color="#FEFDF9"/>
+      <stop offset="0.62" stop-color="#FDFAF2"/>
+      <stop offset="1" stop-color="#EFE5D2"/>
+    </radialGradient>
+    <radialGradient id="pf13-discsh" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6F6759" stop-opacity="0.20"/>
+      <stop offset="0.7" stop-color="#6F6759" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pf13-tabsh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F6759" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pf13-covsh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F6759" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#6F6759" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ① 背景：应用默认主题页面渐变 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="url(#pf13-bg)"/>
+
+  <!-- ② 手账本（整体微倾 -3°） -->
+  <g transform="rotate(-3 505 505)">
+    <!-- 落地影：宽柔影 + 紧影 -->
+    <ellipse cx="478" cy="884" rx="330" ry="40" fill="url(#pf13-shadow)"/>
+    <ellipse cx="468" cy="874" rx="236" ry="22" fill="#6F6759" fill-opacity="0.10"/>
+
+    <!-- ③ 封面厚度层（右、下露出深绿边） -->
+    <rect x="122" y="164" width="720" height="730" rx="60" fill="#6E9076"/>
+
+    <!-- ④ 索引标签（随手记四类；左端藏进纸叠内侧，签头外露约 36px） -->
+    <rect x="796" y="274" width="128" height="84" rx="14" fill="#E74C3C" stroke="#6F6759" stroke-opacity="0.22" stroke-width="3"/>
+    <path d="M22 52 L42 74 L80 28" fill="none" stroke="#FDFAF2" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" transform="translate(886 296) scale(0.4)"/>
+    <rect x="796" y="400" width="128" height="84" rx="14" fill="#7FA086" stroke="#6F6759" stroke-opacity="0.22" stroke-width="3"/>
+    <path d="M50 8 L62 36 L92 40 L69 60 L76 90 L50 74 L24 90 L31 60 L8 40 L38 36 Z" fill="#FDFAF2" transform="translate(886 422) scale(0.4)"/>
+    <rect x="796" y="526" width="128" height="84" rx="14" fill="#6F6759" stroke="#6F6759" stroke-opacity="0.22" stroke-width="3"/>
+    <g fill="none" stroke="#FDFAF2" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" transform="translate(885 548) scale(0.42)">
+      <rect x="12" y="24" width="76" height="62" rx="12"/>
+      <path d="M12 46 H88"/>
+      <path d="M32 8 V26 M68 8 V26"/>
+    </g>
+    <rect x="796" y="652" width="128" height="84" rx="14" fill="#FDFAF2" stroke="#6F6759" stroke-opacity="0.22" stroke-width="3"/>
+    <g fill="none" stroke="#6F6759" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" transform="translate(885 674) scale(0.42)">
+      <path d="M64 12 L88 36 L54 88 L20 88 L20 54 Z"/>
+      <path d="M64 12 L48 30 L58 44"/>
+    </g>
+
+    <!-- ⑤ 纸叠：三层逐层外扩（外露 42/50/58px），右缘阶梯 = 纸张厚度 -->
+    <rect x="804" y="204" width="84" height="616" rx="18" fill="#EFE5D1"/>
+    <rect x="802" y="200" width="78" height="624" rx="20" fill="#F6EFDF"/>
+    <rect x="800" y="196" width="72" height="632" rx="22" fill="url(#pf13-page)"/>
+    <!-- 纸面层线 -->
+    <path d="M832 212 V812 M850 216 V808" stroke="#6F6759" stroke-opacity="0.14" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- 封面右缘投在纸页上的过渡影（封面高于纸页的光影证据） -->
+    <rect x="830" y="206" width="34" height="612" fill="url(#pf13-covsh)"/>
+
+    <!-- 纸叠投在书签上的过渡影（书签从纸叠中间抽出） -->
+    <rect x="886" y="278" width="34" height="76" rx="12" fill="url(#pf13-tabsh)"/>
+    <rect x="886" y="404" width="34" height="76" rx="12" fill="url(#pf13-tabsh)"/>
+    <rect x="886" y="530" width="34" height="76" rx="12" fill="url(#pf13-tabsh)"/>
+    <rect x="886" y="656" width="34" height="76" rx="12" fill="url(#pf13-tabsh)"/>
+
+    <!-- ⑥ 封面 + 受光渐变 -->
+    <rect x="110" y="150" width="720" height="730" rx="60" fill="#7FA086"/>
+    <rect x="110" y="150" width="720" height="730" rx="60" fill="url(#pf13-covershade)"/>
+
+    <!-- ⑦ 封面中央圆形标签（柔和投影 + 径向受光） -->
+    <circle cx="464" cy="521" r="214" fill="url(#pf13-discsh)"/>
+    <circle cx="450" cy="507" r="212" fill="url(#pf13-disc)"/>
+
+    <!-- ⑧ 番茄即钟面（标签盘上） -->
+    <path d="M438 426 C426 416 406 410 384 414 C352 420 328 458 330 504 C332 552 364 588 406 600 C426 606 470 606 496 594 C536 576 566 538 568 498 C570 456 544 418 508 408 C486 402 464 408 454 420 C450 424 444 428 438 426 Z" fill="#E74C3C"/>
+    <path d="M358 470 C346 492 344 520 354 542" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="13" stroke-linecap="round"/>
+    <!-- 3/6/9 刻度（12 点由梗占据） -->
+    <circle cx="538" cy="516" r="11" fill="#FDFAF2"/>
+    <circle cx="450" cy="586" r="11" fill="#FDFAF2"/>
+    <circle cx="362" cy="516" r="11" fill="#FDFAF2"/>
+    <!-- 指针 10:10 -->
+    <line x1="450" y1="510" x2="494" y2="474" stroke="#FDFAF2" stroke-width="13" stroke-linecap="round"/>
+    <line x1="450" y1="510" x2="410" y2="488" stroke="#FDFAF2" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="450" cy="510" r="12" fill="#FDFAF2"/>
+    <!-- 梗：扎进果顶凹陷 -->
+    <path d="M430 432 C428 416 432 400 440 388 C444 380 458 382 456 392 C453 406 454 420 460 432 Z" fill="#7FA086"/>
+    <!-- 萼片：自梗根斜出、压住果肩与盘面 -->
+    <path d="M432 424 C414 412 388 404 368 410 C378 426 406 434 430 434 Z" fill="#7FA086"/>
+    <path d="M454 422 C472 408 500 402 522 410 C510 426 482 434 458 432 Z" fill="#7FA086"/>
+  </g>
+</svg>

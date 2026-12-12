@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    PomoFlow v8 · 桌面端应用图标（全新设计，探索稿，未替换线上 apps/desktop/icon.svg）
+    设计依据：实跑 apps/desktop/ui（MOCK_TAURI=1）逐页看过真实界面后提炼：
+      番茄钟(圆环 25:00 / 专注·短休息·长休息) · 随手记(四类:待办☑ 愿望⭐ 年度规划🗓 小记✍)
+      · 手账模式(月历按周分格 + 日/周/月/年度复盘,日格是虚线框)
+    元素 ↔ 功能：
+      番茄果身直接作钟面（单针 + 3/6/9 刻度）→ 番茄工作法
+      撕角手账纸页（撕口 + 折角 + 软阴影）   → 手账模式（载体）
+      纸页上 2×2 虚线日格，四格各一符号      → 随手记四类（待办/愿望/年度规划/小记）
+    配色（5 种，暗部用 #6F6759 的透明度变化）：
+      #F4ECDD 背景纸 · #FDFAF2 纸页/刻度 · #E74C3C 番茄红 · #7FA086 品牌绿 · #6F6759 暖灰
+  -->
+  <defs>
+    <radialGradient id="pf-v8-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6F6759" stop-opacity="0.34"/>
+      <stop offset="56%" stop-color="#6F6759" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#6F6759" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 手账纸页轮廓（撕口 + 右上折角） -->
+    <path id="pf-v8-sheet" d="M0 0 L274 0 L340 66 L340 296 L316 312 L292 300 L268 316 L244 302 L220 318 L196 304 L172 320 L148 306 L124 322 L100 308 L76 324 L52 310 L28 326 L0 316 Z"/>
+    <clipPath id="pf-v8-sheet-clip"><use href="#pf-v8-sheet"/></clipPath>
+
+    <!-- 随手记四类符号（100×100 基准框） -->
+    <g id="pf-v8-g-todo">
+      <path d="M22 52 L43 73 L78 30" fill="none" stroke="#6F6759" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="pf-v8-g-wish">
+      <path d="M50 10 L61 38 L90 40 L67 59 L75 87 L50 69 L25 87 L33 59 L10 40 L39 38 Z" fill="#6F6759"/>
+    </g>
+    <g id="pf-v8-g-plan">
+      <g fill="none" stroke="#6F6759" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="24" width="76" height="64" rx="12"/>
+        <path d="M12 46 H88"/>
+        <path d="M30 8 V26 M70 8 V26"/>
+      </g>
+    </g>
+    <g id="pf-v8-g-note">
+      <path d="M62 14 L88 40 L56 90 L18 90 L18 50 Z" fill="none" stroke="#6F6759" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M62 14 L46 32 L57 46" fill="none" stroke="#6F6759" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- ① 背景纸 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#F4ECDD"/>
+
+  <!-- ② 手账纸页：撕口、折角、纸影、番茄压上来的影 -->
+  <g transform="translate(455 455) rotate(-8) scale(1.1)">
+    <!-- 纸页落在桌面上的软影 -->
+    <ellipse cx="176" cy="188" rx="212" ry="188" fill="url(#pf-v8-shadow)"/>
+    <use href="#pf-v8-sheet" fill="#FDFAF2"/>
+    <!-- 折角背面 -->
+    <path d="M274 0 L340 66 L274 66 Z" fill="#6F6759" fill-opacity="0.20"/>
+    <!-- 番茄压在纸页上的影子（裁进纸页） -->
+    <g clip-path="url(#pf-v8-sheet-clip)">
+      <ellipse cx="18" cy="30" rx="196" ry="176" fill="url(#pf-v8-shadow)"/>
+    </g>
+
+    <!-- 2×2 虚线日格 = 手账的日格；每格一个随手记类别 -->
+    <g fill="none" stroke="#6F6759" stroke-opacity="0.5" stroke-width="6" stroke-dasharray="15 11">
+      <rect x="26" y="26" width="120" height="120" rx="19"/>
+      <rect x="164" y="26" width="120" height="120" rx="19"/>
+      <rect x="26" y="164" width="120" height="120" rx="19"/>
+      <rect x="164" y="164" width="120" height="120" rx="19"/>
+    </g>
+
+    <use href="#pf-v8-g-todo" transform="translate(50 48) scale(0.72)"/>
+    <use href="#pf-v8-g-wish" transform="translate(188 48) scale(0.72)"/>
+    <use href="#pf-v8-g-plan" transform="translate(50 186) scale(0.72)"/>
+    <use href="#pf-v8-g-note" transform="translate(188 186) scale(0.72)"/>
+  </g>
+
+  <!-- ③ 番茄钟：果身直接作钟面（宽扁有机、顶凹、梗扎进凹陷、三片萼） -->
+  <g transform="translate(160 165) scale(1.7)">
+    <path d="M128 52 C114 38 92 26 64 30 C34 34 8 72 8 118 C8 166 40 202 82 216 C106 224 118 228 130 227 C152 225 180 214 202 194 C226 172 246 142 250 108 C252 68 224 32 192 24 C168 18 146 30 138 44 C134 50 131 53 128 52 Z" fill="#E74C3C"/>
+    <!-- 左腹轮廓光 -->
+    <path d="M34 84 C22 104 20 132 30 154" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="15" stroke-linecap="round"/>
+    <!-- 钟面：单针（指 10 点）+ 3/6/9 刻度，12 点由梗占据 -->
+    <g fill="#FDFAF2">
+      <circle cx="191" cy="124" r="13"/>
+      <circle cx="129" cy="186" r="13"/>
+      <circle cx="67" cy="124" r="13"/>
+    </g>
+    <line x1="129" y1="124" x2="79" y2="82" stroke="#FDFAF2" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="129" cy="124" r="13" fill="#FDFAF2"/>
+    <!-- 萼片：自梗根斜出、压在果肩上 -->
+    <path d="M114 50 C98 34 70 22 44 26 C52 46 82 62 112 60 Z" fill="#7FA086"/>
+    <path d="M140 48 C158 30 186 16 212 20 C202 42 172 60 142 60 Z" fill="#7FA086"/>
+    <path d="M126 56 C112 48 92 44 76 48 C86 62 106 68 124 64 Z" fill="#7FA086"/>
+    <!-- 梗：基部宽、扎进果顶凹陷，微右倾 -->
+    <path d="M106 66 C108 44 116 24 126 10 C131 2 144 6 141 16 C136 30 134 48 140 68 Z" fill="#7FA086"/>
+  </g>
+</svg>

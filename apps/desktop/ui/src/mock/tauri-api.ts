@@ -520,6 +520,32 @@ export async function listen(_event: string, _handler: unknown): Promise<() => v
 export async function addPluginListener() {
   return () => {};
 }
+
+/// @tauri-apps/plugin-updater 从 '@tauri-apps/api/core' 导入 Resource / Channel。
+/// 这两个符号缺了会让 esbuild 依赖预构建直接失败(MOCK 模式整个起不来),
+/// 所以 mock 里补最小可用实现:mock 下不会真的下载更新。
+export class Resource {
+  constructor(public rid: number) {}
+  async close(): Promise<void> {}
+}
+
+export class Channel<T = unknown> {
+  id: number;
+  #handler: (response: T) => void;
+  constructor(onmessage?: (response: T) => void) {
+    this.id = 0;
+    this.#handler = onmessage ?? (() => {});
+  }
+  set onmessage(handler: (response: T) => void) {
+    this.#handler = handler;
+  }
+  get onmessage(): (response: T) => void {
+    return this.#handler;
+  }
+  toJSON(): string {
+    return String(this.id);
+  }
+}
 export async function checkPermissions() {
   return { state: "granted" };
 }

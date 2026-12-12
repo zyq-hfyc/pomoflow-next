@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 纸张色背景 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#f4ecdd"/>
+
+  <!-- 手账:绿封面 + 两页 -->
+  <rect x="188" y="300" width="648" height="488" rx="40" fill="#7fa086"/>
+  <rect x="212" y="320" width="288" height="448" rx="26" fill="#fdfaf2"/>
+  <rect x="524" y="320" width="288" height="448" rx="26" fill="#fdfaf2"/>
+
+  <!-- 左页:番茄钟(计时环在下层) -->
+  <path d="M463.7 634.7 A138 138 0 1 0 252.3 634.7"
+        fill="none" stroke="#3f3a33" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="358" cy="546" r="106" fill="#e74c3c"/>
+  <!-- 单片小叶 -->
+  <path d="M358 440 C 336 412, 306 404, 318 384 C 332 362, 370 372, 374 404 C 376 424, 368 438, 358 440 Z" fill="#5f8a68"/>
+
+  <!-- 右页:待办勾 + 两条线 -->
+  <path d="M568 452 L596 480 L648 424" fill="none" stroke="#e74c3c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="676" y1="452" x2="780" y2="452" stroke="#6f6759" stroke-width="24" stroke-linecap="round"/>
+  <line x1="568" y1="572" x2="780" y2="572" stroke="#6f6759" stroke-width="24" stroke-linecap="round"/>
+</svg>

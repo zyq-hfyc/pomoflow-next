@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="225" fill="#f4ecdd"/>
+
+  <!-- 立体摊开书 -->
+  <path d="M180 346 L180 740 Q180 764 206 765 C310 770 430 782 512 786 C594 782 714 770 818 765 Q844 764 844 740 L844 346 Q844 322 818 321 C714 316 594 328 512 334 C430 328 310 316 206 321 Q180 322 180 346 Z" fill="#7fa086"/>
+  <path d="M204 368 L204 724 Q204 748 230 749 C320 753 430 764 512 770 L512 372 C430 364 320 348 230 343 Q204 342 204 368 Z" fill="#e3d8c2"/>
+  <path d="M820 368 L820 724 Q820 748 794 749 C704 753 594 764 512 770 L512 372 C594 364 704 348 794 343 Q820 342 820 368 Z" fill="#e3d8c2"/>
+  <path d="M204 356 L204 712 Q204 736 230 737 C320 741 430 752 512 758 L512 360 C430 352 320 336 230 331 Q204 330 204 356 Z" fill="#fdfaf2"/>
+  <path d="M820 356 L820 712 Q820 736 794 737 C704 741 594 752 512 758 L512 360 C594 352 704 336 794 331 Q820 330 820 356 Z" fill="#fdfaf2"/>
+  <line x1="512" y1="360" x2="512" y2="754" stroke="#ddd2bc" stroke-width="8"/>
+
+  <!-- 左页:番茄钟面 -->
+  <path d="M234 556 C 234 486, 276 450, 318 456 C 336 460, 340 476, 358 482 C 376 476, 382 460, 400 454 C 442 448, 486 486, 486 556 C 486 628, 428 664, 358 664 C 288 664, 234 628, 234 556 Z" fill="#e74c3c"/>
+  <path d="M349 392 L349 464 Q 342 484, 338 490 L374 490 Q 374 484, 367 464 L367 392 Z" fill="#5f8a68"/>
+  <path d="M354 466 Q 332 432, 272 408 Q 294 442, 354 466 Z" fill="#5f8a68"/>
+  <path d="M362 466 Q 402 456, 444 408 Q 404 418, 362 466 Z" fill="#5f8a68"/>
+  <circle cx="442.0" cy="556.0" r="13" fill="#fdf6ec"/>
+  <circle cx="358.0" cy="640.0" r="13" fill="#fdf6ec"/>
+  <circle cx="274.0" cy="556.0" r="13" fill="#fdf6ec"/>
+  <line x1="358" y1="556" x2="415.2" y2="523.0" stroke="#fdf6ec" stroke-width="26" stroke-linecap="round"/>
+  <line x1="358" y1="556" x2="316.4" y2="532.0" stroke="#fdf6ec" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="358" cy="556" r="19" fill="#fdf6ec"/>
+
+  <!-- 右页:待办勾 + 两条线 -->
+  <path d="M568 452 L596 480 L648 424" fill="none" stroke="#e74c3c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="676" y1="452" x2="780" y2="452" stroke="#6f6759" stroke-width="24" stroke-linecap="round"/>
+  <line x1="568" y1="572" x2="780" y2="572" stroke="#6f6759" stroke-width="24" stroke-linecap="round"/>
+</svg>
