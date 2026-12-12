@@ -144,10 +144,10 @@ jobs:
         run: cargo install tauri-cli --version "^2.0" --locked
 
       - name: Generate Tauri icon variants(填齐 macOS 缺的 icon.icns)
-        # 源:`apps/desktop/icons/128x128@2x.png`(256×256,质量偏低仅够 MVP)
-        # 后续换 ≥1024×1024 源图后,改下面这一行的路径即可。
+        # 源:`apps/desktop/icons/source.png`(1024×1024,design/icon-v14 定稿,
+        # 2026-12-12 更新批)—— 与移动端 assets/icon 同源。
         working-directory: apps/desktop
-        run: cargo tauri icon icons/128x128@2x.png
+        run: cargo tauri icon icons/source.png
 
       # updater 端点注入:仓库 conf 只带 localhost:8080 dev 占位(生产地址
       # 不入仓),build 时用 --config merge patch 覆盖 endpoints 指向生产。
