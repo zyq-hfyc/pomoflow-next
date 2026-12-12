@@ -1,8 +1,10 @@
 # PomoFlow 腾讯云部署 Runbook(手工敲命令版)
 
-> 适用:公网 IP `119.29.172.134`,域名先用 `119.29.172.134.nip.io` 过渡,
-> 买了正式域名后只需改 Caddyfile 一行(见 §6.3)。
-> 写作日期:2026-11-23。本文是**操作手册**,每个代码块都可直接 SSH 进服务器后
+> 适用:公网 IP `119.29.172.134`,生产域名 **`<你的域名>`**(已备案,2026-12-12;
+> 本文先以占位符书写,替换点见 §6.2 开头的替换清单;历史上曾用
+> `119.29.172.134.nip.io` 过渡,已退役 —— 0.2.1 受管版尚未发布,无存量客户端,
+> 切换零迁移成本)。
+> 写作日期:2026-11-23(域名版更新:2026-12-12)。本文是**操作手册**,每个代码块都可直接 SSH 进服务器后
 > 原样粘贴执行;标 ⚠️ 的地方停下来看清再敲,标 🔖 的值要**当场抄进密码管理器**。
 
 ## 架构(部署完成后的样子)
@@ -275,7 +277,7 @@ curl -sS http://127.0.0.1:8080/api/public/releases    # 应返回 [] (空列表 
 
 ---
 
-## 6. Caddy(HTTPS 反代,nip.io 过渡域名)
+## 6. Caddy(HTTPS 反代,生产域名)
 
 ### 6.1 安装
 
@@ -288,16 +290,20 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
 apt update && apt install -y caddy
 ```
 
-### 6.2 配置反代
+### 6.2 配置反代(正式域名)
+
+**全文替换清单(共 4 处,先把 `<你的域名>` 统一替换成实际域名再动手):**
+本文 §6.2 Caddyfile、§6.3 冒烟 curl、§9 Secrets 表、§10 故障排查。
+命令里出现的也一并替换。
 
 ```bash
 nano /etc/caddy/Caddyfile
 ```
 
-**清空示例内容**,只保留:
+**清空示例内容**,只保留(替换成实际域名):
 
 ```caddyfile
-119.29.172.134.nip.io {
+pomoflow.example.cn {
 	reverse_proxy 127.0.0.1:8080
 }
 ```
@@ -309,28 +315,26 @@ journalctl -u caddy -n 20 --no-pager   # 应看到 certificate obtained successf
 
 Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 端口)并自动续期。
 
-⚠️ **nip.io 已知风险**:Let's Encrypt 对 `nip.io` 下所有子域共享每周签发配额,
-全世界的用户一起用,可能撞限。撞限表现:`journalctl -u caddy` 里 certificate
-obtained 失败,重试即可(每天配额刷新);或把域名临时换成
-`119.29.172.134.sslip.io`(同类服务,配额独立)。**尽早买正式域名是一劳永逸的解。**
+**域名前置条件 checklist(签发失败先查这四条):**
 
-### 6.3 以后买了正式域名(提前记录,到时候只改这里)
+1. DNS:注册商处 A 记录 `@`(或所选子域)→ `119.29.172.134`,已生效
+   (`ping <你的域名>` 返回该 IP 即生效)
+2. **备案已生效**:管局审核通过且腾讯云接入备案完成 —— 未备案的域名解析到
+   国内服务器,80/443 会被服务商标记阻断(表现为连接超时而非报错)
+3. 安全组 80/443 放行(§0.1)
+4. 服务器时间正常(`timedatectl`,ACME 对时间敏感)
 
-腾讯云买好域名并完成备案后,把解析 A 记录指向 119.29.172.134,然后:
+> 历史方案(已退役):曾以 `119.29.172.134.nip.io` 过渡,风险是 Let's Encrypt
+> 对 nip.io 全网共享每周配额。若服务器当前 Caddyfile 仍是 nip.io,
+> 按 §6.2 换域名后 `systemctl reload caddy` 即完成切换,并同步更新 §9 的
+> GitHub secret —— 无存量客户端受影响,无需任何迁移。
 
-```bash
-nano /etc/caddy/Caddyfile    # 把第一行换成你的域名,如 pomoflow.example.cn
-systemctl reload caddy       # 新证书自动签发
-```
-
-同时把 GitHub secret `POMOFLOW_PROD_SERVER_URL` 换成 `https://新域名`。
-
-### 6.4 外部冒烟
+### 6.3 外部冒烟
 
 在你**自己的电脑**上:
 
 ```bash
-curl -sS https://119.29.172.134.nip.io/api/public/releases
+curl -sS https://<你的域名>/api/public/releases
 # 应返回 [] 且无证书告警 —— HTTPS 链路全通
 ```
 
@@ -404,7 +408,7 @@ gunzip < /opt/pomoflow/backups/pomoflow-YYYY-MM-DD.sql.gz | sudo -u postgres psq
 
 | Secret | 值 | 来源 |
 |--------|-----|------|
-| `POMOFLOW_PROD_SERVER_URL` | `https://119.29.172.134.nip.io` | 本次部署(买了域名后换成正式域名) |
+| `POMOFLOW_PROD_SERVER_URL` | `https://<你的域名>` | 本次部署;打 tag 时**编译期烘焙进受管版客户端**,务必与实际域名一致 |
 | `TAURI_SIGNING_PRIVATE_KEY` | `pomoflow.key` 文件的**全部文本** | `C:\Users\yongc\.tauri\pomoflow.key`(密码为空,无需 PASSWORD 项) |
 | `INTERNAL_SERVICE_TOKEN` | §4.2 第 4 项的值 | 与服务器 `pomoflow.env` 里完全一致 |
 
@@ -435,7 +439,7 @@ du -sh /opt/pomoflow/release-files /opt/pomoflow/backups
 | 症状 | 首查 |
 |------|------|
 | `systemctl start sync-server` 失败 | `journalctl -u sync-server -e`:必需 env 缺失 / DATABASE_URL 密码错 |
-| Caddy 签证书失败 | 安全组 80 是否开放;nip.io 配额(换 sslip.io 试) |
-| 外部 curl 超时 | 安全组 443 未放行;Caddy 未起(`systemctl status caddy`) |
+| Caddy 签证书失败 | 安全组 80 是否开放;DNS A 记录是否生效;**备案是否已生效**(未备案 80/443 被服务商标记阻断) |
+| 外部 curl 超时 | 安全组 443 未放行;Caddy 未起(`systemctl status caddy`);备案未生效 |
 | CI 入库步骤 warn | GitHub secret `INTERNAL_SERVICE_TOKEN` 与服务器不一致 |
-| 客户端连不上同步 | `curl https://.../api/public/releases` 是否通;受管版烘焙地址是否本机 |
+| 客户端连不上同步 | `curl https://<你的域名>/api/public/releases` 是否通;受管版烘焙地址是否本机(`POMOFLOW_PROD_SERVER_URL`) |
