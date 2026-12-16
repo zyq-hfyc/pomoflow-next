@@ -19,6 +19,7 @@
   } from "../../../lib/api";
   import StrengthBar from "./StrengthBar.svelte";
   import { createCooldown } from "./cooldown.svelte";
+  import brandIcon from "../../../assets/brand-icon.svg";
 
   let { onLoggedIn }: { onLoggedIn: (s: AuthStatus) => void } = $props();
 
@@ -153,7 +154,7 @@
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="auth-logo">
-      <div class="icon">🍅</div>
+      <div class="icon"><img src={brandIcon} alt="" /></div>
       <h1>{titles[mode][0]}</h1>
       <p>{titles[mode][1]}</p>
     </div>
@@ -414,15 +415,18 @@
     text-align: center;
     margin-bottom: 1.5rem;
   }
+  /* v14 品牌图标自带圆角纸底,不再叠 accent 底色(否则四角透出杂色) */
   .auth-logo .icon {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--color-accent-500) 12%, transparent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+  }
+  .auth-logo .icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .auth-logo h1 {
     font-size: 15px;
