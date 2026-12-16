@@ -40,7 +40,7 @@
   import { initUpdater } from "./lib/updater.svelte";
   // 开发/测试环境同步默认值(.env.development;空配置才写,managed 跳过)
   import { applySyncDefaultsOnce } from "./lib/syncDefaults";
-  import TomatoIcon from "./components/ui/TomatoIcon.svelte";
+  import brandIcon from "./assets/brand-icon.svg";
   import TimerPage from "./pages/TimerPage.svelte";
   import TasksPage from "./pages/TasksPage.svelte";
   import StatsPage from "./pages/StatsPage.svelte";
@@ -134,7 +134,7 @@
       </button>
     {:else}
       <div class="brand">
-        <span class="logo" aria-hidden="true"><TomatoIcon size={26} /></span>
+        <span class="logo" aria-hidden="true"><img src={brandIcon} alt="" /></span>
         <h1 class="brand-name">PomoFlow</h1>
       </div>
     {/if}
@@ -256,7 +256,12 @@
   }
   .logo {
     display: inline-flex;
-    color: var(--color-accent-500);
+  }
+  .logo img {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
   }
 
   /* v1 Navbar:菜单靠左(紧跟 logo),激活 = accent 文字 + 2px 底部指示条 */
