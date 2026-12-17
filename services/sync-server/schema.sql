@@ -178,3 +178,9 @@ ALTER TABLE releases ADD COLUMN IF NOT EXISTS version_code BIGINT;
 -- 而非独立资产 —— 重传安装包即随旧行一并删除,该平台自动退出更新清单,
 -- 杜绝「新包配旧签名」验签失败;`.sig` 扩展也不在资产白名单内,一石二鸟。
 ALTER TABLE release_assets ADD COLUMN IF NOT EXISTS sig_content TEXT;
+
+-- 单平台资产上/下架(ADR-013 扩展,2026-12-17):
+-- listed(默认)= 版本 published 时该平台在官网/更新清单可见可下载;
+-- unlisted = 版本状态不变,该平台单独隐藏(热修复某平台问题包的场景)。
+ALTER TABLE release_assets ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'listed'
+  CHECK (status IN ('listed', 'unlisted'));

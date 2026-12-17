@@ -6,6 +6,8 @@
 //!   为资产补传 minisign 签名文本(Tauri 更新清单用)。
 //! - 公开面 `/api/public/*`:无鉴权只读,官网与各端下载入口;
 //!   下载 URL 只暴露资产 UUID,存储路径永不出库。
+//!   单平台上/下架(2026-12-17):资产 `status` listed/unlisted,
+//!   公开列表 / 更新清单 / 下载三处统一只认 listed,版本状态不受影响。
 //! - 更新清单 `GET /api/public/update-manifest/{target}`(检查更新,2026-11-22):
 //!   桌面靶返回 Tauri dynamic JSON(仅含带签名的该平台条目;无可用更新 204,
 //!   插件原生「已是最新」语义);android 靶返回 versionCode 比较所需字段。
@@ -155,6 +157,8 @@ struct AssetRow {
     created_ms: i64,
     /// 已补传 minisign 签名(Tauri 更新清单可用性判断)
     has_sig: bool,
+    /// 单平台上/下架:listed/unlisted(公开面与更新清单只认 listed)
+    status: String,
 }
 
 #[derive(Deserialize)]
@@ -178,6 +182,8 @@ struct InternalAssetJson {
     created_ms: i64,
     /// 已补传 minisign 签名(管理台展示更新清单可用性)
     has_sig: bool,
+    /// 单平台上/下架状态:listed / unlisted
+    status: String,
     /// 公开下载相对路径(BFF 拼 RELEASE_DOWNLOAD_BASE_URL 供后台复制链接)
     download_path: String,
 }
@@ -249,6 +255,8 @@ pub fn internal_router(upload_cap: u64) -> Router<AppState> {
         .route("/internal/releases/{id}/unpublish", post(unpublish_release))
         .route("/internal/releases/{id}", delete(delete_release))
         .route("/internal/assets/{id}", delete(delete_asset))
+        .route("/internal/assets/{id}/list", post(list_asset))
+        .route("/internal/assets/{id}/unlist", post(unlist_asset))
         .route("/internal/assets/{id}/sig", post(upload_sig))
 }
 
@@ -286,7 +294,7 @@ async fn list_releases(
     .map_err(internal)?;
 
     let ids: Vec<String> = releases.iter().map(|r| r.0.clone()).collect();
-    let mut assets = fetch_assets(&app.pool, &ids).await?;
+    let mut assets = fetch_assets(&app.pool, &ids, false).await?;
 
     let items = releases
         .into_iter()
@@ -313,6 +321,7 @@ async fn list_releases(
                             download_count: a.download_count,
                             created_ms: a.created_ms,
                             has_sig: a.has_sig,
+                            status: a.status,
                         })
                         .collect(),
                 }
@@ -323,24 +332,43 @@ async fn list_releases(
     Ok(Json(InternalReleaseListResponse { items }))
 }
 
-/// 资产批量拉取并按 release_id 分组(内部列表 / 公开列表共用)
+/// 资产批量拉取并按 release_id 分组(内部列表拉全量;公开面 `listed_only`
+/// 只拉已上架 —— 单平台下架对官网/更新清单/下载三处同时生效)
 async fn fetch_assets(
     pool: &PgPool,
     release_ids: &[String],
+    listed_only: bool,
 ) -> Result<HashMap<String, Vec<AssetRow>>, ApiError> {
     if release_ids.is_empty() {
         return Ok(HashMap::new());
     }
-    type Row = (String, String, String, String, i64, String, i64, i64, bool);
-    let rows: Vec<Row> = sqlx::query_as(
+    type Row = (
+        String,
+        String,
+        String,
+        String,
+        i64,
+        String,
+        i64,
+        i64,
+        bool,
+        String,
+    );
+    let sql = if listed_only {
         "SELECT id, release_id, platform, filename, size_bytes, sha256, download_count, \
-         created_ms, (sig_content IS NOT NULL) AS has_sig \
-         FROM release_assets WHERE release_id = ANY($1) ORDER BY created_ms",
-    )
-    .bind(release_ids.to_vec())
-    .fetch_all(pool)
-    .await
-    .map_err(internal)?;
+         created_ms, (sig_content IS NOT NULL) AS has_sig, status \
+         FROM release_assets WHERE release_id = ANY($1) AND status = 'listed' \
+         ORDER BY created_ms"
+    } else {
+        "SELECT id, release_id, platform, filename, size_bytes, sha256, download_count, \
+         created_ms, (sig_content IS NOT NULL) AS has_sig, status \
+         FROM release_assets WHERE release_id = ANY($1) ORDER BY created_ms"
+    };
+    let rows: Vec<Row> = sqlx::query_as(sql)
+        .bind(release_ids.to_vec())
+        .fetch_all(pool)
+        .await
+        .map_err(internal)?;
 
     let mut grouped: HashMap<String, Vec<AssetRow>> = HashMap::new();
     for (
@@ -353,6 +381,7 @@ async fn fetch_assets(
         download_count,
         created_ms,
         has_sig,
+        status,
     ) in rows
     {
         let asset = AssetRow {
@@ -364,6 +393,7 @@ async fn fetch_assets(
             download_count,
             created_ms,
             has_sig,
+            status,
         };
         grouped.entry(release_id).or_default().push(asset);
     }
@@ -610,7 +640,45 @@ async fn upload_asset(
         created_ms: now,
         // 新上传的安装包必然尚未补签名(重传即旧签名随行失效)
         has_sig: false,
+        // 新上传默认上架(重传替换后同样回到上架态,语义与「换包即恢复分发」一致)
+        status: "listed".to_string(),
     }))
+}
+
+/// 单平台资产上/下架:只动资产行,版本整体状态不变。
+/// 生效范围:官网公开列表 / 更新清单 / 下载端点三处统一只认 listed。
+async fn set_asset_status(
+    State(app): State<AppState>,
+    Path(asset_id): Path<String>,
+    status: &'static str,
+) -> Result<Json<PublishResponse>, ApiError> {
+    let r = sqlx::query("UPDATE release_assets SET status = $2 WHERE id = $1")
+        .bind(&asset_id)
+        .bind(status)
+        .execute(&app.pool)
+        .await
+        .map_err(internal)?;
+    if r.rows_affected() == 0 {
+        return Err((StatusCode::NOT_FOUND, "资产不存在".to_string()));
+    }
+    Ok(Json(PublishResponse {
+        id: asset_id,
+        status: status.to_string(),
+    }))
+}
+
+async fn list_asset(
+    app: State<AppState>,
+    asset_id: Path<String>,
+) -> Result<Json<PublishResponse>, ApiError> {
+    set_asset_status(app, asset_id, "listed").await
+}
+
+async fn unlist_asset(
+    app: State<AppState>,
+    asset_id: Path<String>,
+) -> Result<Json<PublishResponse>, ApiError> {
+    set_asset_status(app, asset_id, "unlisted").await
 }
 
 async fn publish_release(
@@ -789,10 +857,10 @@ async fn asset_json_by_id(
     pool: &PgPool,
     asset_id: &str,
 ) -> Result<Option<InternalAssetJson>, ApiError> {
-    type Row = (String, String, String, i64, String, i64, i64, bool);
+    type Row = (String, String, String, i64, String, i64, i64, bool, String);
     let row: Option<Row> = sqlx::query_as(
         "SELECT id, platform, filename, size_bytes, sha256, download_count, created_ms, \
-         (sig_content IS NOT NULL) AS has_sig \
+         (sig_content IS NOT NULL) AS has_sig, status \
          FROM release_assets WHERE id = $1",
     )
     .bind(asset_id)
@@ -800,7 +868,17 @@ async fn asset_json_by_id(
     .await
     .map_err(internal)?;
     Ok(row.map(
-        |(id, platform, filename, size_bytes, sha256, download_count, created_ms, has_sig)| {
+        |(
+            id,
+            platform,
+            filename,
+            size_bytes,
+            sha256,
+            download_count,
+            created_ms,
+            has_sig,
+            status,
+        )| {
             InternalAssetJson {
                 download_path: format!("/api/public/download/{id}"),
                 id,
@@ -811,6 +889,7 @@ async fn asset_json_by_id(
                 download_count,
                 created_ms,
                 has_sig,
+                status,
             }
         },
     ))
@@ -846,7 +925,8 @@ async fn published_releases(pool: &PgPool) -> Result<Vec<PublicReleaseJson>, Api
     .map_err(internal)?;
 
     let ids: Vec<String> = releases.iter().map(|r| r.0.clone()).collect();
-    let mut grouped = fetch_assets(pool, &ids).await?;
+    // 公开面只出 listed 资产(单平台下架即对官网隐藏)
+    let mut grouped = fetch_assets(pool, &ids, true).await?;
 
     let mut items: Vec<PublicReleaseJson> = releases
         .into_iter()
@@ -970,7 +1050,7 @@ async fn manifest_candidates(
         "SELECT r.version, r.notes, COALESCE(r.published_ms, r.created_ms), r.version_code, \
          a.id, a.size_bytes, a.sha256, a.sig_content \
          FROM releases r JOIN release_assets a ON a.release_id = r.id \
-         WHERE r.status = 'published' AND a.platform = $1",
+         WHERE r.status = 'published' AND a.platform = $1 AND a.status = 'listed'",
     )
     .bind(platform)
     .fetch_all(pool)
@@ -1098,18 +1178,19 @@ async fn download(
     let Some(dir) = app.release_files_dir.clone() else {
         return Err((StatusCode::NOT_FOUND, "资产不存在".to_string()));
     };
-    let row: Option<(String, String, i64, String)> = sqlx::query_as(
-        "SELECT a.storage_path, a.filename, a.size_bytes, r.status \
+    let row: Option<(String, String, i64, String, String)> = sqlx::query_as(
+        "SELECT a.storage_path, a.filename, a.size_bytes, r.status, a.status \
          FROM release_assets a JOIN releases r ON r.id = a.release_id WHERE a.id = $1",
     )
     .bind(&asset_id)
     .fetch_optional(&app.pool)
     .await
     .map_err(internal)?;
-    let Some((storage_path, filename, size_bytes, status)) = row else {
+    let Some((storage_path, filename, size_bytes, release_status, asset_status)) = row else {
         return Err((StatusCode::NOT_FOUND, "资产不存在".to_string()));
     };
-    if status != "published" {
+    // 版本下架与单平台下架对下载者一视同仁:都报 404,不暴露资产存在性
+    if release_status != "published" || asset_status != "listed" {
         return Err((StatusCode::NOT_FOUND, "资产不存在".to_string()));
     }
     let _ =
