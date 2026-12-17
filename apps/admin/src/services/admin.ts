@@ -151,3 +151,11 @@ export function deleteReleaseAsset(releaseID: string, assetID: string) {
     { method: 'DELETE' },
   )
 }
+
+/** 单平台资产上/下架:版本状态不动,只对官网/更新清单/下载显隐该平台 */
+export function setReleaseAssetStatus(releaseID: string, assetID: string, action: 'list' | 'unlist') {
+  return apiFetch<{ id: string; status: string }>(
+    `/api/releases/${encodeURIComponent(releaseID)}/assets/${encodeURIComponent(assetID)}/${action}`,
+    { method: 'POST', body: {} },
+  )
+}

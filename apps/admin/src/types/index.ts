@@ -179,6 +179,9 @@ export type ReleasePlatform = 'windows' | 'linux' | 'mac' | 'ios' | 'android' | 
 
 export type ReleaseStatus = 'draft' | 'published' | 'unpublished'
 
+/** 单平台资产上架状态:listed = 官网/更新清单可见;unlisted = 该平台单独隐藏 */
+export type ReleaseAssetStatus = 'listed' | 'unlisted'
+
 export interface ReleaseAsset {
   id: string
   platform: ReleasePlatform
@@ -187,6 +190,7 @@ export interface ReleaseAsset {
   sha256: string
   download_count: number
   created_ms: number
+  status: ReleaseAssetStatus
   /** 公开下载相对路径,拼 download_base_url 得完整链接 */
   download_path: string
 }
