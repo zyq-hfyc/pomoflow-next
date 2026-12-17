@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Downloads, type DownloadsState } from './components/Downloads'
-import { Features } from './components/Features'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
+import { Showcase } from './components/Showcase'
 import { TopBar } from './components/TopBar'
 import { fetchPublicReleases, type PublicRelease } from './api'
 
@@ -35,7 +35,7 @@ export function App() {
       <TopBar />
       <main>
         <Hero />
-        <Features />
+        <Showcase />
         <Downloads state={state} onRetry={retry} />
       </main>
       <Footer />

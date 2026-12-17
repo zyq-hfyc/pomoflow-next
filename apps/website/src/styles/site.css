@@ -62,6 +62,21 @@ svg {
   white-space: nowrap;
 }
 
+/* ---------- 滚动入场(IntersectionObserver 加 .in-view) ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+}
+
+.reveal.in-view {
+  opacity: 1;
+  transform: none;
+}
+
 /* ---------- 按钮 ---------- */
 
 .btn {
@@ -89,12 +104,16 @@ svg {
 .btn-primary {
   background: var(--accent-500);
   color: var(--neutral-0);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--accent-500) 34%, transparent),
+    var(--shadow-sm);
 }
 
 .btn-primary:hover {
   background: var(--accent-600);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--accent-500) 40%, transparent),
+    var(--shadow-md);
   transform: translateY(-1px);
 }
 
@@ -158,7 +177,9 @@ svg {
   border-radius: var(--radius-md);
   background: var(--accent-500);
   color: var(--neutral-0);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 4px 10px color-mix(in srgb, var(--accent-500) 36%, transparent),
+    var(--shadow-sm);
 }
 
 .topbar-links {
@@ -206,10 +227,10 @@ svg {
 .hero-grid {
   position: relative;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1fr 1.15fr;
   align-items: center;
-  gap: clamp(2rem, 4vw, 4.5rem);
-  padding-block: calc(var(--space-section) * 0.8) var(--space-section);
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-block: calc(var(--space-section) * 0.72) var(--space-section);
 }
 
 .hero-blob {
@@ -222,17 +243,17 @@ svg {
 .hero-blob-1 {
   top: -8rem;
   right: -6rem;
-  width: 28rem;
-  height: 28rem;
-  background: color-mix(in srgb, var(--accent-200) 55%, transparent);
+  width: 30rem;
+  height: 30rem;
+  background: color-mix(in srgb, var(--accent-200) 62%, transparent);
 }
 
 .hero-blob-2 {
   bottom: -10rem;
   left: -8rem;
-  width: 24rem;
-  height: 24rem;
-  background: color-mix(in srgb, var(--accent-100) 80%, transparent);
+  width: 26rem;
+  height: 26rem;
+  background: color-mix(in srgb, var(--sage-200) 72%, transparent);
 }
 
 .hero-badge {
@@ -268,6 +289,11 @@ svg {
 .hero h1 em {
   font-style: normal;
   color: var(--accent-500);
+  background: linear-gradient(
+    180deg,
+    transparent 62%,
+    color-mix(in srgb, var(--accent-200) 70%, transparent) 62%
+  );
 }
 
 .hero-lead {
@@ -284,93 +310,32 @@ svg {
   margin-top: 2.2rem;
 }
 
-/* 番茄钟表盘视觉 */
+.hero-platforms {
+  margin-top: 1.6rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--neutral-400);
+}
+
+/* Hero 视觉:桌面专注窗 + 叠放手机框 */
 
 .hero-visual {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 22rem;
 }
 
-.hero-dial {
+.hero-visual .mk-window {
   position: relative;
-  width: min(20rem, 70vw);
-  aspect-ratio: 1;
+  z-index: 1;
 }
 
-.dial-ring {
+.hero-phone {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--accent-500) 0 66%,
-    var(--accent-100) 66% 100%
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 20px), #000 calc(100% - 19px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 20px), #000 calc(100% - 19px));
-  filter: drop-shadow(0 12px 24px rgba(89, 47, 34, 0.12));
-}
-
-.dial-face {
-  position: absolute;
-  inset: 2.4rem;
-  display: grid;
-  place-content: center;
-  gap: 0.4rem;
-  border-radius: 50%;
-  background: var(--neutral-0);
-  box-shadow:
-    inset 0 0 0 1px var(--neutral-200),
-    var(--shadow-lg);
-  text-align: center;
-}
-
-.dial-time {
-  font-size: clamp(2.4rem, 2rem + 1.6vw, 3.2rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--neutral-900);
-}
-
-.dial-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--accent-600);
-}
-
-.hero-chip {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-md);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--neutral-700);
-  white-space: nowrap;
-}
-
-.hero-chip-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-
-.hero-chip-1 {
-  top: 12%;
-  right: 4%;
-  transform: rotate(3deg);
-}
-
-.hero-chip-2 {
-  bottom: 10%;
-  left: 0;
-  transform: rotate(-2deg);
+  right: -0.5rem;
+  bottom: -2.6rem;
+  z-index: 2;
+  width: 11.5rem;
+  filter: drop-shadow(0 18px 36px rgba(89, 47, 34, 0.18));
 }
 
 /* ---------- 分区通用 ---------- */
@@ -409,80 +374,6 @@ svg {
 
 .section-lead {
   margin-top: 0.9rem;
-  color: var(--neutral-500);
-}
-
-/* ---------- 功能 · Bento ---------- */
-
-.bento {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 1.1rem;
-}
-
-.bento-card {
-  position: relative;
-  padding: 1.6rem 1.6rem 1.8rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-xl);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xs);
-  overflow: hidden;
-  transition:
-    transform var(--duration-normal) var(--ease-out-expo),
-    box-shadow var(--duration-normal) var(--ease-out-expo),
-    border-color var(--duration-normal) var(--ease-out-expo);
-}
-
-.bento-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent-200);
-  box-shadow: var(--shadow-lg);
-}
-
-.bento-card::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent-400), var(--accent-200));
-  opacity: 0;
-  transition: opacity var(--duration-normal) var(--ease-out-expo);
-}
-
-.bento-card:hover::after {
-  opacity: 1;
-}
-
-.span-4 {
-  grid-column: span 4;
-}
-
-.span-2 {
-  grid-column: span 2;
-}
-
-.bento-icon {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: var(--radius-md);
-  background: var(--accent-50);
-  color: var(--accent-600);
-}
-
-.bento-card h3 {
-  margin-top: 1.1rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--neutral-900);
-}
-
-.bento-card p {
-  margin-top: 0.55rem;
-  font-size: 0.95rem;
   color: var(--neutral-500);
 }
 
@@ -525,7 +416,7 @@ svg {
 
 .platform-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
   margin-top: 2rem;
 }
@@ -534,9 +425,9 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  padding: 1.1rem 1.2rem 1.2rem;
+  padding: 1.15rem 1.25rem 1.25rem;
   border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--neutral-0);
   box-shadow: var(--shadow-xs);
   transition:
@@ -552,10 +443,10 @@ a.platform-card:hover {
 }
 
 .platform-card.is-detected {
-  border-color: var(--accent-400);
+  border-color: var(--accent-500);
   box-shadow:
-    inset 0 0 0 1px var(--accent-400),
-    var(--shadow-sm);
+    inset 0 0 0 1px var(--accent-500),
+    0 10px 24px color-mix(in srgb, var(--accent-500) 18%, transparent);
 }
 
 .platform-card.is-unavailable {
@@ -732,12 +623,11 @@ a.platform-card:hover {
   background: color-mix(in srgb, var(--neutral-0) 55%, transparent);
 }
 
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-  padding-block: 2.2rem;
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 2rem;
+  padding-block: 3rem 2rem;
 }
 
 .footer-brand {
@@ -745,26 +635,47 @@ a.platform-card:hover {
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
+  font-size: 1.05rem;
   color: var(--neutral-800);
 }
 
-.footer-links {
-  display: flex;
-  gap: 1.5rem;
-  margin-left: auto;
-}
-
-.footer-links a {
+.footer-slogan {
+  margin-top: 0.7rem;
+  max-width: 18rem;
   font-size: 0.9rem;
   color: var(--neutral-500);
 }
 
-.footer-links a:hover {
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.footer-col b {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--neutral-800);
+  margin-bottom: 0.25rem;
+}
+
+.footer-col a,
+.footer-col span {
+  font-size: 0.9rem;
+  color: var(--neutral-500);
+}
+
+.footer-col a:hover {
   color: var(--accent-700);
 }
 
+.footer-bottom {
+  padding-block: 1.2rem 1.6rem;
+  border-top: 1px solid var(--neutral-200);
+}
+
 .footer-copy {
-  flex-basis: 100%;
   font-size: 0.82rem;
   color: var(--neutral-400);
 }
@@ -774,32 +685,25 @@ a.platform-card:hover {
 @media (max-width: 900px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    padding-block: 3.5rem 4rem;
+    padding-block: 3.5rem 5.5rem;
   }
 
-  .hero-visual {
-    min-height: 18rem;
-  }
-
-  .bento {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .span-4,
-  .span-2 {
-    grid-column: span 1;
+  .hero-phone {
+    right: 0.5rem;
+    bottom: -3.2rem;
+    width: 10rem;
   }
 
   .topbar-links {
     display: none;
   }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 560px) {
-  .bento {
-    grid-template-columns: 1fr;
-  }
-
   .hero-actions .btn {
     flex: 1 1 auto;
     justify-content: center;
@@ -808,11 +712,21 @@ a.platform-card:hover {
   .history-assets {
     margin-left: 0;
   }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   *,

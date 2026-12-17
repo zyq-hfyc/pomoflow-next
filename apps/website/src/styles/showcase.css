@@ -1,0 +1,106 @@
+/* 功能场景展示带:左右交替大图文(Z 字动线) */
+
+.showcase {
+  /* 展示带背景比页面底略亮,衬托 mockup 白卡 */
+  background: color-mix(in srgb, var(--neutral-0) 38%, transparent);
+  border-block: 1px solid var(--neutral-200);
+}
+
+.showcase-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 3rem + 3vw, 6.5rem);
+}
+
+.showcase-item {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 5rem);
+}
+
+.showcase-item.reverse .showcase-copy {
+  order: 2;
+}
+
+.showcase-item.reverse .showcase-visual {
+  order: 1;
+}
+
+.showcase-index {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--neutral-400);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.6rem;
+}
+
+.showcase-copy h3 {
+  margin-top: 0.6rem;
+  font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--neutral-900);
+}
+
+.showcase-copy > p {
+  margin-top: 0.8rem;
+  color: var(--neutral-500);
+  max-width: 30rem;
+}
+
+.showcase-copy ul {
+  margin: 1.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.showcase-copy li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 0.95rem;
+  color: var(--neutral-600);
+}
+
+.showcase-copy li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent-400);
+  box-shadow: 0 0 0 3px var(--accent-100);
+}
+
+.showcase-item:nth-child(even) .showcase-copy li::before {
+  background: var(--sage-400);
+  box-shadow: 0 0 0 3px var(--sage-100);
+}
+
+.showcase-visual {
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 900px) {
+  .showcase-item,
+  .showcase-item.reverse {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .showcase-item.reverse .showcase-copy {
+    order: 1;
+  }
+
+  .showcase-item.reverse .showcase-visual {
+    order: 2;
+  }
+}

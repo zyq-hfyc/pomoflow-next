@@ -39,12 +39,18 @@ vi.mock('./api', () => ({
 }))
 
 describe('App 官网单页', () => {
-  it('渲染主标题、功能与下载分区', async () => {
+  it('渲染主标题、功能展示带与下载分区', async () => {
     render(<App />)
     expect(
       screen.getByRole('heading', { level: 1, name: /专注每一个/ }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: '为专注而生的完整工具链' }))
+    expect(
+      screen.getByRole('heading', { level: 2, name: '从拆解到复盘,走完专注的完整循环' }),
+    ).toBeInTheDocument()
+    // 展示带五个功能段落
+    for (const title of ['番茄钟专注', '任务与项目管理', '统计与年度复盘', '多端云同步', '手账与随手记']) {
+      expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument()
+    }
     expect(await screen.findByText('PomoFlow_0.3.0_x64.exe')).toBeInTheDocument()
   })
 

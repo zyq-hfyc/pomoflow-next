@@ -1,20 +1,33 @@
 /*
  * PomoFlow 官网设计 token。
  * 语义手工搬运自 apps/desktop/ui/src/app.css(默认主题「柔雾番茄」)——
- * 共享语义而非共享代码,两处各自维护,改色需双端同步。
+ * 共享语义而非共享代码,两处各自维护。
+ *
+ * 2026-12-17 品牌层决策:官网 accent 对齐 **v14 品牌图标番茄红**与移动端
+ * 品牌色(#E8590C / 图标番茄 #e84b3c 一带),替代原灰陶土 #d17b5c;新增
+ * sage 绿阶取自 v14 手账绿。桌面端 8 主题不受影响(token 本就各自维护)。
  */
 :root {
-  /* 品牌强调色 · 柔雾番茄 */
-  --accent-50: #fdf6f2;
-  --accent-100: #faebe2;
-  --accent-200: #f4d5c4;
-  --accent-300: #ecb89d;
-  --accent-400: #e29676;
-  --accent-500: #d17b5c;
-  --accent-600: #b86649;
-  --accent-700: #9a523b;
-  --accent-800: #7a4130;
-  --accent-900: #5c3125;
+  /* 品牌强调色 · 番茄红(v14 图标番茄 / 移动端品牌色) */
+  --accent-50: #fdf4ee;
+  --accent-100: #fbe6d9;
+  --accent-200: #f6c8ae;
+  --accent-300: #efa07a;
+  --accent-400: #e97346;
+  --accent-500: #e0522e;
+  --accent-600: #c64224;
+  --accent-700: #a43720;
+  --accent-800: #7f2e1d;
+  --accent-900: #5c2517;
+
+  /* 辅助色 · 鼠尾草绿(v14 手账绿;同步/成功/手账元素点缀) */
+  --sage-100: #eef3ee;
+  --sage-200: #d8e4d8;
+  --sage-300: #b3c9b5;
+  --sage-400: #93b199;
+  --sage-500: #7fa086;
+  --sage-600: #64836b;
+  --sage-700: #4e6854;
 
   /* 中性阶 · 暖灰 */
   --neutral-0: #ffffff;

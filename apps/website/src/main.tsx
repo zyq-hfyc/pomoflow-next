@@ -7,6 +7,8 @@ import '@fontsource/noto-sans-sc/500.css'
 import '@fontsource/noto-sans-sc/700.css'
 import './styles/tokens.css'
 import './styles/site.css'
+import './styles/showcase.css'
+import './styles/mockups.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
