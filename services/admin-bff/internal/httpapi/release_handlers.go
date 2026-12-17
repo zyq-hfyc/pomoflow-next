@@ -164,6 +164,35 @@ func (s *Server) handleReleaseTransition(action string) gin.HandlerFunc {
 	}
 }
 
+// handleReleaseAssetTransition 单平台资产上/下架薄代理(版本状态不动;
+// sync-server 侧公开列表/更新清单/下载三处统一只认 listed)。
+func (s *Server) handleReleaseAssetTransition(action string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		releaseID := c.Param("id")
+		assetID := c.Param("assetID")
+		identity := currentIdentity(c)
+
+		var raw json.RawMessage
+		err := s.upstream.Do(c.Request.Context(), http.MethodPost,
+			"/internal/assets/"+url.PathEscape(assetID)+"/"+action, nil, gin.H{}, &raw)
+		if err != nil {
+			if auditErr := s.recordAudit(c, &identity, moduleReleases, action+"_asset", "release",
+				releaseID, "error", assetID, gin.H{"upstream_code": upstreamErrCode(err)}); auditErr != nil {
+				internalError(c, auditErr)
+				return
+			}
+			s.proxyUpstreamError(c, err)
+			return
+		}
+		if err := s.recordAudit(c, &identity, moduleReleases, action+"_asset", "release",
+			releaseID, "ok", assetID, nil); err != nil {
+			internalError(c, err)
+			return
+		}
+		c.Data(http.StatusOK, "application/json; charset=utf-8", raw)
+	}
+}
+
 func (s *Server) handleDeleteRelease(c *gin.Context) {
 	releaseID := c.Param("id")
 	identity := currentIdentity(c)

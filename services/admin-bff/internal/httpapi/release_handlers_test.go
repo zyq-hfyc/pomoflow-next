@@ -190,6 +190,20 @@ func TestReleaseTransitionsProxyAndAudit(t *testing.T) {
 	unpublish := postJSON(t, router, "/api/releases/rel-1/unpublish", `{}`, session, csrf)
 	assertEqual(t, "unpublish status", unpublish.Code, http.StatusOK)
 
+	// 单平台资产上/下架:薄代理到 /internal/assets/{id}/{action},审计动作 list_asset/unlist_asset
+	unlist := postJSON(t, router, "/api/releases/rel-1/assets/asset-9/unlist", `{}`, session, csrf)
+	assertEqual(t, "unlist asset status", unlist.Code, http.StatusOK)
+	assertEqual(t, "unlist asset path", stub.path, "/internal/assets/asset-9/unlist")
+	last = st.audits[len(st.audits)-1]
+	assertEqual(t, "unlist audit action", last.Action, "unlist_asset")
+	assertEqual(t, "unlist audit result", last.Result, "ok")
+
+	list := postJSON(t, router, "/api/releases/rel-1/assets/asset-9/list", `{}`, session, csrf)
+	assertEqual(t, "list asset status", list.Code, http.StatusOK)
+	assertEqual(t, "list asset path", stub.path, "/internal/assets/asset-9/list")
+	last = st.audits[len(st.audits)-1]
+	assertEqual(t, "list audit action", last.Action, "list_asset")
+
 	delAsset := requestWithBody(t, router, http.MethodDelete, "/api/releases/rel-1/assets/asset-9",
 		"", map[string]string{"X-CSRF-Token": csrf.Value}, session, csrf)
 	if delAsset.Code != http.StatusOK {

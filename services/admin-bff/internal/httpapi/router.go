@@ -139,5 +139,7 @@ func (s *Server) mountReleasesRoutes(api *gin.RouterGroup) {
 	writes.POST("/:id/publish", s.handleReleaseTransition("publish"))
 	writes.POST("/:id/unpublish", s.handleReleaseTransition("unpublish"))
 	writes.DELETE("/:id", s.handleDeleteRelease)
+	writes.POST("/:id/assets/:assetID/list", s.handleReleaseAssetTransition("list"))
+	writes.POST("/:id/assets/:assetID/unlist", s.handleReleaseAssetTransition("unlist"))
 	writes.DELETE("/:id/assets/:assetID", s.handleDeleteReleaseAsset)
 }
