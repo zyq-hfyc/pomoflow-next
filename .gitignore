@@ -106,3 +106,6 @@ apps/mobile/android/pomoflow-release.keystore
 # 本地联调一键启动运行时产物(dev-up.sh,绝不入仓)
 .dev-*.log
 .dev-release-files/
+
+# 本地 dev 构建的 admin-bff 可执行文件(手工重启后管用,绝不入仓)
+.dev-bin/
