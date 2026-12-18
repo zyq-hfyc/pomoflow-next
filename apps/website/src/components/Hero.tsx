@@ -1,5 +1,5 @@
-import { DesktopFocusMock } from './mockups/DesktopFocusMock'
-import { PhoneTasksMock } from './mockups/PhoneTasksMock'
+import { PhoneFocusMock } from './mockups/PhoneFocusMock'
+import { ShotFrame } from './mockups/ShotFrame'
 import { Reveal } from './Reveal'
 
 export function Hero() {
@@ -32,9 +32,9 @@ export function Hero() {
           </p>
         </Reveal>
         <Reveal className="hero-visual">
-          <DesktopFocusMock />
+          <ShotFrame src="/screenshots/desktop-timer.png" title="PomoFlow · 番茄钟" />
           <div className="hero-phone">
-            <PhoneTasksMock />
+            <PhoneFocusMock />
           </div>
         </Reveal>
       </div>

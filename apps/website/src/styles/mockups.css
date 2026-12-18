@@ -1,10 +1,14 @@
 /*
- * 界面高保真模型(mockups)样式。
- * 全部纯装饰(组件根 aria-hidden),按真实应用结构命名:
- * mk-window = 桌面窗口框,mk-phone = 手机框,mk-check = 任务勾选圆点。
+ * 界面模型样式 —— 真实截图框 + 移动端高保真 CSS 复刻。
+ *
+ * 桌面端:真实截图(MOCK_TAURI=1 无头实拍,public/screenshots/)套窗口框。
+ * 移动端:纯 CSS 复刻,配色/结构对齐 apps/mobile(theme/tokens.dart、
+ *   focus_page.dart、tasks_page.dart、journal_page/、widgets/dock_nav.dart)。
+ *   手机内部尺寸全部用 em,靠 .mk-phone 的 font-size 整体缩放;
+ *   1em ≈ 真机 25px(以 393px 屏宽 → 模型 15.5em 宽换算)。
  */
 
-/* ---------- 共用件 ---------- */
+/* ---------- 桌面窗口框 + 真实截图 ---------- */
 
 .mk-window {
   width: 100%;
@@ -43,686 +47,756 @@
   color: var(--neutral-400);
 }
 
-.mk-window-body {
-  padding: 1.1rem 1.2rem 1.3rem;
-}
-
-/* 任务勾选圆点 */
-.mk-check {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-  border: 2px solid var(--neutral-300);
-  border-radius: 50%;
-  background: var(--neutral-0);
-}
-
-.mk-check.on {
-  border-color: var(--accent-500);
-  background: var(--accent-500);
-  box-shadow: inset 0 0 0 2.5px var(--neutral-0);
-}
-
-.mk-check.done {
-  border-color: var(--sage-500);
-  background: var(--sage-500);
-  box-shadow: inset 0 0 0 2.5px var(--neutral-0);
-}
-
-/* 标签 chip */
-.mk-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.08rem 0.5rem;
-  border-radius: 999px;
-  background: var(--accent-100);
-  color: var(--accent-700);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.mk-tag.sage {
-  background: var(--sage-100);
-  color: var(--sage-700);
-}
-
-/* mock 按钮(仅视觉) */
-.mk-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.45rem 1.15rem;
-  border-radius: var(--radius-md);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.mk-btn-primary {
-  background: var(--accent-500);
-  color: var(--neutral-0);
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent-500) 32%, transparent);
-}
-
-.mk-btn-ghost {
-  border: 1px solid var(--neutral-300);
-  color: var(--neutral-600);
-}
-
-/* 模式胶囊 tab(专注/短休/长休) */
-.mk-mode-tabs {
-  display: inline-flex;
-  gap: 0.2rem;
-  padding: 0.22rem;
-  border-radius: 999px;
-  background: var(--neutral-100);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--neutral-500);
-}
-
-.mk-mode-tabs span {
-  padding: 0.28rem 0.85rem;
-  border-radius: 999px;
-}
-
-.mk-mode-tabs .on {
-  background: var(--neutral-0);
-  color: var(--accent-600);
-  box-shadow: var(--shadow-sm);
-}
-
-/* ---------- Hero · 桌面专注窗 ---------- */
-
-.mk-focus-body {
-  display: grid;
-  grid-template-columns: 1fr 11.5rem;
-  gap: 1.2rem;
-}
-
-.mk-focus-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.mk-task-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: 999px;
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xs);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--neutral-700);
-}
-
-.mk-task-pill-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--accent-500);
-}
-
-.mk-task-pill-caret {
-  color: var(--neutral-400);
-  font-size: 0.7rem;
-}
-
-.mk-ring {
-  position: relative;
-  width: 12.5rem;
-  aspect-ratio: 1;
-}
-
-.mk-ring svg {
+.mk-shot-img {
+  display: block;
   width: 100%;
-  height: 100%;
+  /* 保持各截图原始宽高比(各页最佳视口宽度不同),不裁切 */
 }
 
-.mk-ring-center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 0.15rem;
-  text-align: center;
-}
-
-.mk-ring-center b {
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--neutral-900);
-}
-
-.mk-ring-center span {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent-600);
-}
-
-/* 入场时圆环「画出」进度(配合 Reveal 的 .in-view) */
-.mk-ring-progress,
-.mk-dial-progress {
-  transition: stroke-dashoffset 1.3s var(--ease-out-expo) 0.2s;
-}
-
-.reveal:not(.in-view) .mk-ring-progress {
-  stroke-dashoffset: 527.79;
-  transition: none;
-}
-
-.reveal:not(.in-view) .mk-dial-progress {
-  stroke-dashoffset: 603.19;
-  transition: none;
-}
-
-.mk-focus-controls {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.mk-today {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  color: var(--neutral-500);
-}
-
-.mk-today i {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--sage-500);
-}
-
-.mk-today b {
-  color: var(--neutral-800);
-}
-
-.mk-focus-side {
-  border-left: 1px solid var(--neutral-200);
-  padding-left: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.mk-side-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--neutral-400);
-}
-
-.mk-side-task {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-md);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--neutral-700);
-  background: var(--neutral-0);
-}
-
-.mk-side-task.on {
-  border-color: var(--accent-300);
-  background: var(--accent-50);
-}
-
-.mk-side-task.done span {
-  color: var(--neutral-400);
-  text-decoration: line-through;
-}
-
-/* ---------- 手机框(Hero / 同步模型共用) ---------- */
+/* ---------- 手机框 + 状态栏 + 悬浮 Dock ---------- */
 
 .mk-phone {
-  width: 100%;
-  padding: 0.45rem;
-  border-radius: 1.8rem;
+  width: 15.5em;
+  padding: 0.35em;
+  border-radius: 1.7em;
   background: var(--neutral-900);
   box-shadow: var(--shadow-xl);
+  font-size: 16px; /* 场景覆盖此值即整体缩放 */
 }
 
 .mk-phone-screen {
+  /* 移动端 tokens.dart 浅色主题 */
+  --mb-brand: #e8590c;
+  --mb-brand700: #b23e09;
+  --mb-brand100: #ffe2cf;
+  --mb-brand50: #fff3eb;
+  --mb-bg: #f5f0eb;
+  --mb-line: #ece4dc;
+  --mb-muted: #7a726b;
+  --mb-ink: #2f2620;
+  --mb-done: #3e9b4f; /* 手账点色绿(month_view.dart) */
+
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  min-height: 21rem;
-  padding: 0.85rem 0.75rem 0.6rem;
-  border-radius: 1.4rem;
-  background: linear-gradient(170deg, #fbf7f3 0%, #f5f0eb 100%);
+  border-radius: 1.35em;
+  background: var(--mb-bg);
+  overflow: hidden;
+  text-align: left;
 }
 
-.mk-phone-head {
+.mk-statusbar {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-}
-
-.mk-phone-head b {
-  font-size: 1rem;
-  color: var(--neutral-900);
-}
-
-.mk-phone-head span {
-  font-size: 0.68rem;
-  color: var(--neutral-400);
-}
-
-.mk-chip-row {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.mk-chip-row span {
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--neutral-0);
-  border: 1px solid var(--neutral-200);
-  font-size: 0.68rem;
+  padding: 0.45em 0.9em 0.1em;
+  font-size: 0.55em;
   font-weight: 600;
-  color: var(--neutral-500);
+  color: var(--mb-ink);
 }
 
-.mk-chip-row .on {
-  background: var(--accent-500);
-  border-color: var(--accent-500);
-  color: var(--neutral-0);
-}
-
-.mk-phone-task {
+.mk-phone-body {
+  flex: 1;
   display: flex;
-  gap: 0.55rem;
-  align-items: flex-start;
-  padding: 0.6rem 0.65rem;
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xs);
+  flex-direction: column;
+  gap: 0.55em;
+  padding: 0.45em 0.7em 0;
 }
 
-.mk-phone-task .mk-check {
-  margin-top: 0.15rem;
+/* 悬浮胶囊 Dock(dock_nav.dart):四 Tab + 中间凸起「新建」 */
+.mk-dock {
+  position: relative;
+  margin: 0.8em 0.5em 0.55em;
 }
 
-.mk-phone-task b {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--neutral-800);
-}
-
-.mk-phone-task-meta {
-  font-size: 0.68rem;
-  color: var(--neutral-400);
-}
-
-.mk-phone-task.done b {
-  color: var(--neutral-400);
-  text-decoration: line-through;
-}
-
-.mk-tabbar {
-  margin-top: auto;
+.mk-dock-capsule {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--neutral-200);
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--neutral-400);
+  height: 2.7em;
+  padding: 0 0.4em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0.4em 1.2em rgba(60, 40, 25, 0.1);
 }
 
-.mk-tabbar .on {
-  color: var(--accent-600);
-}
-
-.mk-tabbar-plus {
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-top: -1.1rem;
-  border-radius: 50%;
-  background: var(--accent-500);
-  color: var(--neutral-0);
-  font-size: 1rem;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--accent-500) 40%, transparent);
-}
-
-/* ---------- 展示带 · 钟盘特写 ---------- */
-
-.mk-dial-stage {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  padding: 1.5rem 0;
-}
-
-.mk-dial-card {
+.mk-dock-tab {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.1rem;
-  padding: 1.6rem 2.2rem 1.4rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-2xl);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xl);
+  gap: 0.12em;
+  padding: 0.3em 0;
+  border-radius: 999px;
+  color: var(--mb-muted);
 }
 
-.mk-dial {
+.mk-dock-tab.on {
+  background: var(--mb-brand);
+  color: #fff;
+  box-shadow: 0 0.15em 0.5em rgba(232, 89, 12, 0.4);
+}
+
+.mk-dock-tab em {
+  font-style: normal;
+  font-size: 0.72em;
+  line-height: 1;
+}
+
+.mk-dock-tab i {
+  font-style: normal;
+  font-size: 0.48em;
+  font-weight: 600;
+}
+
+.mk-dock-gap {
+  flex-shrink: 0;
+  width: 2.9em;
+}
+
+.mk-dock-plus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -55%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.1em;
+  height: 3.1em;
+  border: 0.18em solid var(--mb-bg);
+  border-radius: 50%;
+  background: var(--mb-brand);
+  color: #fff;
+  box-shadow: 0 0.3em 0.9em rgba(232, 89, 12, 0.3);
+}
+
+.mk-dock-plus b {
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.mk-dock-plus i {
+  font-style: normal;
+  font-size: 0.45em;
+  font-weight: 700;
+}
+
+/* ---------- 移动端共用件 ---------- */
+
+/* 页头:大标题 + 副标题 + 右侧圆钮(PfSliverAppBar / journal_page 头部) */
+.mk-m-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 0.3em;
+}
+
+.mk-m-head-text b {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--mb-ink);
+}
+
+.mk-m-head-text span {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.5em;
+  color: var(--mb-muted);
+}
+
+.mk-m-pillbtn {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: 1px solid var(--mb-line);
+  border-radius: 50%;
+  background: #fff;
+  font-style: normal;
+  font-size: 0.6em;
+  box-shadow: 0 0.1em 0.4em rgba(60, 40, 25, 0.07);
+}
+
+/* 胶囊分段(PfCapsuleTabs):白底描边轨,选中 = 品牌色实心 */
+.mk-m-caps {
+  display: flex;
+  padding: 0.16em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.mk-m-caps span {
+  flex: 1;
+  padding: 0.32em 0;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.55em;
+  font-weight: 600;
+  color: var(--mb-muted);
+  white-space: nowrap;
+}
+
+.mk-m-caps .on {
+  background: var(--mb-brand);
+  color: #fff;
+  box-shadow: 0 0.12em 0.45em rgba(232, 89, 12, 0.35);
+}
+
+/* 优先级点(tasks_page dotColor:高=error 红/中=warn/低=蓝/无=灰) */
+.mk-m-prio {
+  flex-shrink: 0;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+}
+
+.mk-m-prio.high {
+  background: #d64541;
+}
+
+.mk-m-prio.mid {
+  background: #e9a23b;
+}
+
+.mk-m-prio.low {
+  background: #4d8ee0;
+}
+
+.mk-m-prio.none {
+  background: #c9bfb4;
+}
+
+/* ---------- 移动端 · 专注页 ---------- */
+
+.mk-m-ring {
   position: relative;
-  width: 13.5rem;
+  width: 8.6em;
+  margin: 0.35em auto 0.15em;
   aspect-ratio: 1;
 }
 
-.mk-dial svg {
+.mk-m-ring svg {
   width: 100%;
   height: 100%;
 }
 
-.mk-dial-center {
+.mk-m-ring-center {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
-  gap: 0.15rem;
+  gap: 0.12em;
   text-align: center;
 }
 
-.mk-dial-center b {
-  font-size: 2.2rem;
-  font-weight: 700;
+.mk-m-ring-center b {
+  font-size: 1.55em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--neutral-900);
+  color: var(--mb-ink);
 }
 
-.mk-dial-center span {
-  font-size: 0.78rem;
+.mk-m-ring-center span {
+  font-size: 0.55em;
   font-weight: 600;
-  color: var(--accent-600);
+  color: var(--mb-muted);
 }
 
-.mk-dial-foot {
+.mk-m-ring-center em {
+  font-style: normal;
+  font-size: 0.48em;
+  color: var(--mb-muted);
+}
+
+/* 专注任务 chip(白底描边胶囊) */
+.mk-m-taskchip {
   display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.mk-mini-badge {
-  padding: 0.22rem 0.7rem;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--mb-line);
   border-radius: 999px;
-  background: var(--accent-50);
-  border: 1px solid var(--accent-200);
-  color: var(--accent-700);
-  font-size: 0.72rem;
-  font-weight: 600;
+  background: #fff;
 }
 
-.mk-mini-badge.sage {
-  background: var(--sage-100);
-  border-color: var(--sage-200);
-  color: var(--sage-700);
-}
-
-/* ---------- 展示带 · 任务管理窗 ---------- */
-
-.mk-tasks-body {
-  display: grid;
-  grid-template-columns: 9.5rem 1fr;
-  gap: 1.1rem;
-}
-
-.mk-tasks-side {
-  border-right: 1px solid var(--neutral-200);
-  padding-right: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.mk-side-group {
-  margin-block: 0.3rem 0.15rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--neutral-400);
-}
-
-.mk-proj {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.55rem;
-  border-radius: var(--radius-md);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--neutral-600);
-}
-
-.mk-proj i {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-}
-
-.mk-proj.on {
-  background: var(--accent-50);
-  color: var(--accent-700);
-}
-
-.mk-proj.lv2 {
-  margin-left: 0.9rem;
-}
-
-.mk-proj.lv3 {
-  margin-left: 1.8rem;
-  font-size: 0.76rem;
-}
-
-.mk-tag-row {
-  display: flex;
-  gap: 0.35rem;
-  padding-left: 0.55rem;
-}
-
-.mk-tasks-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.mk-task-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-}
-
-.mk-task-row.sub {
-  margin-left: 1.6rem;
-  background: var(--neutral-50);
-}
-
-.mk-task-row-main {
+.mk-m-taskchip-text {
   flex: 1;
   min-width: 0;
 }
 
-.mk-task-row-main b {
+.mk-m-taskchip-text b {
   display: block;
-  font-size: 0.84rem;
-  color: var(--neutral-800);
-}
-
-.mk-task-meta {
-  font-size: 0.7rem;
-  color: var(--neutral-400);
-}
-
-.mk-task-row.done b {
-  color: var(--neutral-400);
-  text-decoration: line-through;
-}
-
-/* ---------- 展示带 · 统计窗 ---------- */
-
-.mk-stats-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.mk-stat-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.7rem;
-}
-
-.mk-stat-card {
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  background: var(--accent-50);
-}
-
-.mk-stat-card.sage {
-  background: var(--sage-100);
-}
-
-.mk-stat-card span {
-  font-size: 0.72rem;
+  font-size: 0.58em;
   font-weight: 600;
-  color: var(--neutral-500);
+  color: var(--mb-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.mk-stat-card b {
+.mk-m-taskchip-text span {
+  font-size: 0.48em;
+  color: var(--mb-muted);
+}
+
+.mk-m-taskchip > em {
+  font-style: normal;
+  font-size: 0.48em;
+  font-weight: 600;
+  color: var(--mb-brand700);
+}
+
+/* 主按钮(空闲态 60% 宽居中) */
+.mk-m-primary {
+  width: 62%;
+  margin: 0.1em auto 0;
+  padding: 0.5em 0;
+  border-radius: 0.75em;
+  background: var(--mb-brand);
+  color: #fff;
+  text-align: center;
+  font-size: 0.62em;
+  font-weight: 700;
+  box-shadow: 0 0.45em 1.1em rgba(232, 89, 12, 0.32);
+}
+
+/* 今日已完成 pill(脉冲点 + 计数) */
+.mk-m-todaypill {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.1em auto 0;
+  padding: 0.35em 0.8em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0.1em 0.4em rgba(60, 40, 25, 0.07);
+  font-size: 0.52em;
+  color: var(--mb-muted);
+}
+
+.mk-m-todaypill i {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--mb-brand);
+}
+
+.mk-m-todaypill b {
+  color: var(--mb-brand700);
+}
+
+/* 座右铭卡(_Motto,对齐桌面 MottoCard) */
+.mk-m-motto {
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--mb-line);
+  border-radius: 0.75em;
+  background: #fff;
+}
+
+.mk-m-motto p {
+  margin: 0;
+  font-size: 0.52em;
+  color: var(--mb-ink);
+}
+
+.mk-m-motto span {
   display: block;
-  margin-top: 0.1rem;
-  font-size: 1.35rem;
+  margin-top: 0.2em;
+  text-align: right;
+  font-size: 0.46em;
+  color: var(--mb-muted);
+}
+
+/* ---------- 移动端 · 任务页 ---------- */
+
+/* 顶栏:任务/统计分段 + 搜索圆钮 */
+.mk-m-btabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.3em;
+}
+
+.mk-m-btabs-seg {
+  display: flex;
+  padding: 0.14em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.mk-m-btabs-seg span {
+  padding: 0.28em 0.6em;
+  border-radius: 999px;
+  font-size: 0.55em;
+  font-weight: 600;
+  color: var(--mb-muted);
+  white-space: nowrap;
+}
+
+.mk-m-btabs-seg .on {
+  background: var(--mb-brand);
+  color: #fff;
+}
+
+/* 视图 chips(真实 App 横向滚动,模型裁切示意) */
+.mk-m-chips {
+  display: flex;
+  gap: 0.3em;
+  overflow: hidden;
+}
+
+.mk-m-chips span {
+  flex-shrink: 0;
+  padding: 0.22em 0.55em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.52em;
+  font-weight: 600;
+  color: var(--mb-muted);
+}
+
+.mk-m-chips .on {
+  border-color: var(--mb-brand);
+  background: var(--mb-brand);
+  color: #fff;
+}
+
+/* 4 统计格 */
+.mk-m-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3em;
+}
+
+.mk-m-stats div {
+  padding: 0.35em 0.15em;
+  border: 1px solid var(--mb-line);
+  border-radius: 0.55em;
+  background: #fff;
+  text-align: center;
+}
+
+.mk-m-stats b {
+  display: block;
+  font-size: 0.68em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--neutral-900);
+  color: var(--mb-ink);
 }
 
-.mk-stats-charts {
+.mk-m-stats span {
+  font-size: 0.42em;
+  color: var(--mb-muted);
+}
+
+/* 筛选 chip 行 */
+.mk-m-filters {
+  display: flex;
+  gap: 0.3em;
+}
+
+.mk-m-filters span {
+  padding: 0.18em 0.45em;
+  border: 1px solid var(--mb-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.48em;
+  font-weight: 500;
+  color: var(--mb-muted);
+}
+
+/* 任务卡 */
+.mk-m-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+  padding: 0.5em 0.55em;
+  border: 1px solid var(--mb-line);
+  border-radius: 0.8em;
+  background: #fff;
+  box-shadow: 0 0.1em 0.4em rgba(60, 40, 25, 0.07);
+}
+
+.mk-m-task.done {
+  opacity: 0.55;
+}
+
+.mk-m-check {
+  flex-shrink: 0;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 1rem;
+  place-items: center;
+  width: 0.95em;
+  height: 0.95em;
+  margin-top: 0.06em;
+  border: 2px solid var(--mb-line);
+  border-radius: 0.32em;
 }
 
-.mk-chart-title {
-  font-size: 0.75rem;
+.mk-m-check.on {
+  border-color: var(--mb-done);
+  background: var(--mb-done);
+}
+
+.mk-m-check.on::after {
+  content: '✓';
+  color: #fff;
+  font-size: 0.5em;
   font-weight: 700;
-  color: var(--neutral-500);
-  margin-bottom: 0.5rem;
+  line-height: 1;
 }
 
-.mk-bars-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  height: 7.5rem;
-  padding-top: 0.5rem;
-}
-
-.mk-bar-col {
+.mk-m-task-main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.3rem;
-  height: 100%;
+  min-width: 0;
 }
 
-.mk-bar-col i {
-  width: 70%;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(180deg, var(--accent-400), var(--accent-600));
-}
-
-.mk-bar-col:nth-child(6) i,
-.mk-bar-col:nth-child(7) i {
-  background: linear-gradient(180deg, var(--sage-400), var(--sage-600));
-}
-
-.mk-bar-col span {
-  font-size: 0.66rem;
-  color: var(--neutral-400);
-}
-
-.mk-donut-wrap {
+.mk-m-task-main > b {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-}
-
-.mk-donut-wrap svg {
-  width: 6.5rem;
-  height: 6.5rem;
-}
-
-.mk-donut-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.74rem;
+  gap: 0.3em;
+  font-size: 0.6em;
   font-weight: 600;
-  color: var(--neutral-600);
+  color: var(--mb-ink);
 }
 
-.mk-donut-legend span {
-  display: inline-flex;
+.mk-m-task.done .mk-m-task-main > b {
+  text-decoration: line-through;
+  color: var(--mb-muted);
+}
+
+.mk-m-task-meta {
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.4em;
+  margin-top: 0.25em;
+  font-size: 0.46em;
+  color: var(--mb-muted);
 }
 
-.mk-donut-legend i {
-  width: 0.55rem;
-  height: 0.55rem;
+.mk-m-projpill {
+  padding: 0.1em 0.45em;
+  border-radius: 999px;
+  background: var(--mb-brand50);
+  color: var(--mb-brand700);
+  font-weight: 600;
+}
+
+/* ▶ 快捷专注按钮 */
+.mk-m-play {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 0.55em;
+  background: var(--mb-brand50);
+  color: var(--mb-brand);
+  font-style: normal;
+  font-size: 0.5em;
+}
+
+/* ---------- 移动端 · 手账月历 ---------- */
+
+.mk-m-cal {
+  padding: 0.5em 0.55em 0.6em;
+  border: 1px solid var(--mb-line);
+  border-radius: 0.8em;
+  background: #fff;
+}
+
+.mk-m-calhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+}
+
+.mk-m-calhead b {
+  font-size: 0.6em;
+  color: var(--mb-ink);
+}
+
+.mk-m-calhead span {
+  color: var(--mb-muted);
+  font-size: 0.6em;
+}
+
+.mk-m-calgrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.14em;
+  margin-top: 0.4em;
+}
+
+.mk-m-calweek {
+  text-align: center;
+  font-size: 0.44em;
+  font-weight: 600;
+  color: var(--mb-muted);
+}
+
+.mk-m-calday {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.38;
+  border-radius: 0.3em;
+  font-size: 0.48em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mb-ink);
+}
+
+.mk-m-calday.dim {
+  color: #c9bfb4;
+}
+
+/* 点色(month_view.dart):绿 = 全完成/有复盘,红 = 有未完成 */
+.mk-m-calday.green::after,
+.mk-m-calday.red::after {
+  content: '';
+  position: absolute;
+  bottom: 0.08em;
+  width: 0.2em;
+  height: 0.2em;
   border-radius: 50%;
 }
 
-.mk-year-strip {
+.mk-m-calday.green::after {
+  background: var(--mb-done);
+}
+
+.mk-m-calday.red::after {
+  background: #d64541;
+}
+
+.mk-m-calday.today {
+  background: var(--mb-brand);
+  color: #fff;
+  font-weight: 700;
+}
+
+.mk-m-calday.selected {
+  border: 1.5px solid var(--mb-brand);
+  font-weight: 700;
+}
+
+/* 选中日分组:☑️ 待办 / 📋 任务 / 🪞 复盘 */
+.mk-m-groups {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.8rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, var(--accent-50), var(--sage-100));
-  border: 1px solid var(--accent-200);
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.5em 0.6em;
+  border: 1px solid var(--mb-line);
+  border-radius: 0.8em;
+  background: #fff;
 }
 
-.mk-year-strip b {
-  font-size: 0.85rem;
-  color: var(--accent-700);
+.mk-m-group > b {
+  display: block;
+  margin-bottom: 0.18em;
+  font-size: 0.52em;
+  font-weight: 700;
+  color: var(--mb-ink);
 }
 
-.mk-year-strip span {
-  font-size: 0.76rem;
-  color: var(--neutral-500);
+.mk-m-todo {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.08em 0;
 }
 
-/* ---------- 展示带 · 多端同步 ---------- */
+.mk-m-todo i {
+  display: grid;
+  place-items: center;
+  width: 0.75em;
+  height: 0.75em;
+  border: 2px solid var(--mb-line);
+  border-radius: 0.25em;
+}
 
+.mk-m-todo.done i {
+  border-color: var(--mb-brand);
+  background: var(--mb-brand);
+}
+
+.mk-m-todo.done i::after {
+  content: '✓';
+  color: #fff;
+  font-size: 0.42em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mk-m-todo span {
+  font-size: 0.52em;
+  color: var(--mb-ink);
+}
+
+.mk-m-todo.done span {
+  color: var(--mb-muted);
+  text-decoration: line-through;
+}
+
+.mk-m-gtask {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.52em;
+  color: var(--mb-ink);
+}
+
+.mk-m-gtask em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.85em;
+  color: var(--mb-muted);
+}
+
+.mk-m-review {
+  margin: 0;
+  font-size: 0.5em;
+  color: var(--mb-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 展示带 · 组合编排 ---------- */
+
+/* 桌面截图 + 右下叠放手机 */
+.sc-shot-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.sc-shot-wrap .mk-phone {
+  position: absolute;
+  right: -0.6rem;
+  bottom: -1.8rem;
+  font-size: 11px;
+  filter: drop-shadow(0 16px 30px rgba(89, 47, 34, 0.16));
+}
+
+/* 01 专注段:手机特写居中 */
+.sc-phone-spot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.sc-phone-spot .mk-phone {
+  font-size: 15px;
+}
+
+/* 04 同步段:桌面截图 ↔ 同步徽章 ↔ 手机 */
 .mk-sync-stage {
   display: flex;
   flex-direction: column;
@@ -731,38 +805,16 @@
   width: 100%;
 }
 
-.mk-sync-devices {
+.mk-sync-row {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
   width: 100%;
 }
 
 .mk-sync-desktop {
-  flex: 1.4;
-}
-
-.mk-sync-desktop-body {
-  display: flex;
-  gap: 0.55rem;
-  align-items: flex-start;
-  padding: 0.9rem 1rem;
-}
-
-.mk-sync-desktop-body .mk-check {
-  margin-top: 0.15rem;
-}
-
-.mk-sync-desktop-body b {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--neutral-800);
-}
-
-.mk-sync-desktop-body span {
-  font-size: 0.7rem;
-  color: var(--sage-600);
-  font-weight: 600;
+  flex: 1.5;
+  min-width: 0;
 }
 
 .mk-sync-badge {
@@ -770,8 +822,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   background: var(--neutral-0);
   border: 1px solid var(--sage-200);
@@ -780,8 +832,8 @@
 }
 
 .mk-sync-badge svg {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 .mk-sync-pulse {
@@ -806,39 +858,11 @@
 }
 
 .mk-sync-phone {
-  flex: 1;
-  max-width: 9rem;
+  flex-shrink: 0;
 }
 
-.mk-sync-phone .mk-phone-screen {
-  min-height: 8.5rem;
-  justify-content: center;
-}
-
-.mk-sync-phone-body {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  padding: 0.6rem 0.65rem;
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xs);
-}
-
-.mk-sync-phone-body .mk-check {
-  margin-top: 0.1rem;
-}
-
-.mk-sync-phone-body b {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--neutral-800);
-}
-
-.mk-sync-phone-body span {
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--sage-600);
+.mk-sync-phone .mk-phone {
+  font-size: 9.5px;
 }
 
 .mk-sync-platforms {
@@ -864,111 +888,20 @@
   color: var(--sage-700);
 }
 
-/* ---------- 展示带 · 手账窗 ---------- */
-
-.mk-journal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.mk-journal-date {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
-.mk-journal-date b {
-  font-size: 1.05rem;
-  color: var(--neutral-900);
-}
-
-.mk-journal-date span {
-  font-size: 0.74rem;
-  color: var(--neutral-400);
-}
-
-.mk-note-card {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--shadow-xs);
-}
-
-.mk-note-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.3rem;
-}
-
-.mk-note-time {
-  font-size: 0.7rem;
-  color: var(--neutral-400);
-  font-variant-numeric: tabular-nums;
-}
-
-.mk-note-card p {
-  font-size: 0.82rem;
-  color: var(--neutral-700);
-  line-height: 1.55;
-}
-
-.mk-review-strip {
-  padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-lg);
-  background: var(--sage-100);
-  border: 1px solid var(--sage-200);
-}
-
-.mk-review-strip b {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--sage-700);
-  margin-bottom: 0.15rem;
-}
-
-.mk-review-strip span {
-  font-size: 0.78rem;
-  color: var(--neutral-600);
-}
-
-.mk-motto {
-  padding: 0.6rem 0.85rem;
-  border-left: 3px solid var(--accent-400);
-  background: var(--accent-50);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  font-size: 0.8rem;
-  color: var(--accent-800);
-}
-
-/* ---------- mockup 响应式 ---------- */
+/* ---------- 响应式 ---------- */
 
 @media (max-width: 560px) {
-  .mk-focus-body {
-    grid-template-columns: 1fr;
-  }
-
-  .mk-focus-side {
-    display: none;
-  }
-
-  .mk-tasks-body {
-    grid-template-columns: 1fr;
-  }
-
-  .mk-tasks-side {
-    display: none;
-  }
-
-  .mk-stats-charts {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-phone {
+  .sc-shot-wrap .mk-phone {
     position: static;
-    width: 12rem;
-    margin: -2.2rem auto 0;
+    margin: -1.6rem auto 0;
+    font-size: 10px;
+  }
+
+  .mk-sync-row {
+    flex-direction: column;
+  }
+
+  .mk-sync-badge {
+    transform: rotate(90deg);
   }
 }

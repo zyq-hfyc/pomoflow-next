@@ -334,8 +334,12 @@ svg {
   right: -0.5rem;
   bottom: -2.6rem;
   z-index: 2;
-  width: 11.5rem;
   filter: drop-shadow(0 18px 36px rgba(89, 47, 34, 0.18));
+}
+
+/* 手机模型内部全 em,font-size 即整体缩放 */
+.hero-phone .mk-phone {
+  font-size: 12px;
 }
 
 /* ---------- 分区通用 ---------- */
@@ -691,7 +695,10 @@ a.platform-card:hover {
   .hero-phone {
     right: 0.5rem;
     bottom: -3.2rem;
-    width: 10rem;
+  }
+
+  .hero-phone .mk-phone {
+    font-size: 10.5px;
   }
 
   .topbar-links {

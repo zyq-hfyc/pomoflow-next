@@ -488,16 +488,76 @@ const invoke: Invoke = async (cmd, args) => {
         theme: { theme: "ocean", background: "preset:preset-bg-2" },
       };
     }
+    // 统计页 fixture(官网截图批):确定性趋势(按日伪随机、周末低)+
+    // 项目分布,让趋势柱/环图/汇总卡都有内容。按 args.group 聚合:
+    // day = 日,week = 周一日期,month = YYYY-MM(与 v1 口径一致)。
+    case "stats_range": {
+      const start = String(args?.startDate ?? today(-6));
+      const end = String(args?.endDate ?? today(0));
+      const group = String(args?.group ?? "day");
+      const days: { key: string; minutes: number; sessions: number }[] = [];
+      for (
+        const d = new Date(start + "T00:00:00");
+        d <= new Date(end + "T00:00:00");
+        d.setDate(d.getDate() + 1)
+      ) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const dow = d.getDay();
+        const sessions =
+          dow === 0 || dow === 6 ? 1 + (d.getDate() % 2) : 2 + ((d.getDate() * 7) % 5);
+        days.push({ key, minutes: sessions * 25, sessions });
+      }
+      const buckets = new Map<string, { minutes: number; sessions: number }>();
+      for (const p of days) {
+        let key = p.key;
+        if (group === "week") {
+          const d = new Date(p.key + "T00:00:00");
+          d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // 归到周一
+          key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        } else if (group === "month") {
+          key = p.key.slice(0, 7);
+        }
+        const b = buckets.get(key) ?? { minutes: 0, sessions: 0 };
+        b.minutes += p.minutes;
+        b.sessions += p.sessions;
+        buckets.set(key, b);
+      }
+      const trend = [...buckets.entries()].map(([key, b]) => ({ key, ...b }));
+      const totalMinutes = trend.reduce((s, x) => s + x.minutes, 0);
+      const totalSessions = trend.reduce((s, x) => s + x.sessions, 0);
+      return {
+        trend,
+        summary: {
+          total_minutes: totalMinutes,
+          total_sessions: totalSessions,
+          completed_tasks: Math.round(totalSessions * 0.7),
+        },
+        projects: [
+          {
+            project_id: PROJ_OPEN_ID,
+            project_name: "网站改版项目",
+            project_color: "#e8542f",
+            total_minutes: Math.round(totalMinutes * 0.55),
+          },
+          {
+            project_id: PROJ_CLOSED_ID,
+            project_name: "个人成长",
+            project_color: "#7fa086",
+            total_minutes: Math.round(totalMinutes * 0.3),
+          },
+        ],
+      };
+    }
     // 今日统计重同步(timer.svelte 启动即调;缺了会读 null.today_sessions 报错)
     case "stats_overview":
       return {
-        today_minutes: 0,
-        today_sessions: 0,
-        week_minutes: 0,
-        week_sessions: 0,
-        month_minutes: 0,
-        total_sessions: 0,
-        total_tasks_completed: 0,
+        today_minutes: 75,
+        today_sessions: 3,
+        week_minutes: 450,
+        week_sessions: 18,
+        month_minutes: 1800,
+        total_sessions: 320,
+        total_tasks_completed: 210,
       };
     // 其余命令通用兜底(空数据让 UI 走空态;手账链路够用)。
     case "list_weekly_reviews":
