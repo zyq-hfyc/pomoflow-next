@@ -42,6 +42,14 @@ export function Footer() {
       </div>
       <div className="container footer-bottom">
         <span className="footer-copy">© 2026 PomoFlow · 专注每一个 25 分钟</span>
+        <a
+          className="footer-beian"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          粤ICP备2026210814号
+        </a>
       </div>
     </footer>
   )
