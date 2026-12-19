@@ -50,6 +50,7 @@
 .mk-shot-img {
   display: block;
   width: 100%;
+  height: auto; /* 配合 img width/height 属性锁定宽高比,防 CLS */
   /* 保持各截图原始宽高比(各页最佳视口宽度不同),不裁切 */
 }
 

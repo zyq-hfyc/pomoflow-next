@@ -8,6 +8,7 @@ import {
   platformLabel,
   type PlatformId,
 } from '../lib/platforms'
+import { PlatformIcon } from './PlatformIcon'
 
 export interface DownloadsState {
   status: 'loading' | 'error' | 'ready'
@@ -28,7 +29,10 @@ function PlatformCard({ platform, asset, detected }: {
     return (
       <div className="platform-card is-unavailable" aria-disabled="true">
         <div className="platform-head">
-          <span className="platform-label">{platform.label}</span>
+          <span className="platform-label">
+            <PlatformIcon id={platform.id} />
+            {platform.label}
+          </span>
           {detected && <span className="platform-tag">当前平台</span>}
         </div>
         <span className="platform-note">{platform.note}</span>
@@ -43,7 +47,10 @@ function PlatformCard({ platform, asset, detected }: {
       download
     >
       <div className="platform-head">
-        <span className="platform-label">{platform.label}</span>
+        <span className="platform-label">
+          <PlatformIcon id={platform.id} />
+          {platform.label}
+        </span>
         {detected && <span className="platform-tag">当前平台</span>}
       </div>
       <span className="platform-file" title={asset.filename}>
@@ -78,6 +85,7 @@ function HistoryList({ releases }: { releases: PublicRelease[] }) {
                 )
                 .map((asset) => (
                   <a key={asset.id} href={assetDownloadUrl(asset)} download>
+                    <PlatformIcon id={asset.platform} size={14} />
                     {platformLabel(asset.platform)} · {formatBytes(asset.size_bytes)}
                   </a>
                 ))}

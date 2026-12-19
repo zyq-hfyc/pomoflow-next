@@ -1,8 +1,15 @@
+import { useState } from 'react'
+import { detectPlatform, platformLabel } from '../lib/platforms'
 import { PhoneFocusMock } from './mockups/PhoneFocusMock'
 import { ShotFrame } from './mockups/ShotFrame'
 import { Reveal } from './Reveal'
 
 export function Hero() {
+  // P1-9:主 CTA 复用下载区同款 UA 探测;惰性初始化保证测试/jsdom 环境安全。
+  const [platform] = useState(() =>
+    typeof navigator === 'undefined' ? null : detectPlatform(navigator.userAgent),
+  )
+
   return (
     <section className="hero" aria-labelledby="hero-heading">
       <div className="container hero-grid">
@@ -21,7 +28,7 @@ export function Hero() {
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg" href="#downloads">
-              免费下载
+              {platform ? `下载 ${platformLabel(platform)} 版` : '免费下载'}
             </a>
             <a className="btn btn-ghost btn-lg" href="#features">
               了解功能
@@ -32,7 +39,13 @@ export function Hero() {
           </p>
         </Reveal>
         <Reveal className="hero-visual">
-          <ShotFrame src="/screenshots/desktop-timer.png" title="PomoFlow · 番茄钟" />
+          <ShotFrame
+            src="/screenshots/desktop-timer.webp"
+            title="PomoFlow · 番茄钟"
+            priority
+            width={1408}
+            height={940}
+          />
           <div className="hero-phone">
             <PhoneFocusMock />
           </div>

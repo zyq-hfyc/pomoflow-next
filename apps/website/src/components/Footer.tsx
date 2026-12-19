@@ -1,24 +1,20 @@
+// 模块级取年份:避免渲染期调用 impure Date(oxlint react/purity)
+const YEAR = new Date().getFullYear()
+
 export function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-grid">
         <div className="footer-brand-col">
           <span className="footer-brand">
-            <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path
-                d="M13.2 6.4c.6-1.5 2-2.4 2.8-2.4s2.2.9 2.8 2.4"
-                stroke="var(--accent-500)"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <circle cx="16" cy="18" r="10.5" stroke="var(--accent-500)" strokeWidth="2.6" />
-              <path
-                d="M16 13v5l3.4 2"
-                stroke="var(--accent-500)"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-            </svg>
+            {/* v14 品牌图标,与桌面端 src/assets/brand-icon.svg 同源 */}
+            <img
+              className="brand-mark footer-brand-mark"
+              src="/brand-icon.svg"
+              alt=""
+              width="22"
+              height="22"
+            />
             PomoFlow
           </span>
           <p className="footer-slogan">本地优先的番茄钟与任务管理,数据永远属于你。</p>
@@ -27,6 +23,16 @@ export function Footer() {
           <b>站点</b>
           <a href="#features">功能</a>
           <a href="#downloads">下载</a>
+          <a href="/privacy.html">隐私政策</a>
+          <a
+            href="https://github.com/zyq-hfyc/pomoflow-next"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          {/* TODO(产品确认):替换为正式支持邮箱(与 public/privacy.html 占位一致) */}
+          <a href="mailto:support@pomoflow.example.com">联系我们</a>
           <a href="#top">回到顶部</a>
         </nav>
         <nav className="footer-col" aria-label="平台">
@@ -41,7 +47,9 @@ export function Footer() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <span className="footer-copy">© 2026 PomoFlow · 专注每一个 25 分钟</span>
+        <span className="footer-copy">
+          © {YEAR} PomoFlow · 专注每一个 25 分钟
+        </span>
         <a
           className="footer-beian"
           href="https://beian.miit.gov.cn/"

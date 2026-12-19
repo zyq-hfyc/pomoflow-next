@@ -53,7 +53,12 @@ const ITEMS: ShowcaseItem[] = [
     bullets: ['项目树三层嵌套,拖拽即排序', '子任务拆解 + 标签交叉筛选', '重复任务引擎:日报、周计划一次设置'],
     visual: (
       <div className="sc-shot-wrap">
-        <ShotFrame src="/screenshots/desktop-tasks.png" title="PomoFlow · 任务清单" />
+        <ShotFrame
+          src="/screenshots/desktop-tasks.webp"
+          title="PomoFlow · 任务清单"
+          width={1380}
+          height={860}
+        />
         <PhoneTasksMock />
       </div>
     ),
@@ -65,7 +70,14 @@ const ITEMS: ShowcaseItem[] = [
     title: '统计与年度复盘',
     description: '趋势、分布、亮点一目了然;年末还有一份专属于你的年度报告。',
     bullets: ['今日 / 本周 / 本月 / 季度 / 半年 / 年,六种维度切换', '趋势柱状与项目分布环图,跟随主题统一配色', '年度复盘一键生成,数据随时导出'],
-    visual: <ShotFrame src="/screenshots/desktop-stats.png" title="PomoFlow · 统计" />,
+    visual: (
+      <ShotFrame
+        src="/screenshots/desktop-stats.webp"
+        title="PomoFlow · 统计"
+        width={1768}
+        height={1312}
+      />
+    ),
   },
   {
     id: 'sync',
@@ -78,9 +90,11 @@ const ITEMS: ShowcaseItem[] = [
       <div className="mk-sync-stage">
         <div className="mk-sync-row">
           <ShotFrame
-            src="/screenshots/desktop-tasks.png"
+            src="/screenshots/desktop-sync.webp"
             title="PomoFlow · Windows"
             className="mk-sync-desktop"
+            width={1800}
+            height={1320}
           />
           <SyncBadge />
           <div className="mk-sync-phone">
@@ -107,7 +121,12 @@ const ITEMS: ShowcaseItem[] = [
     bullets: ['月历点色:绿全完成 · 红有欠账 · 灰空白', '选中日分组展示待办 / 任务 / 复盘', '随手记支持标签,周复盘月复盘随手可写'],
     visual: (
       <div className="sc-shot-wrap">
-        <ShotFrame src="/screenshots/desktop-journal.png" title="PomoFlow · 手账" />
+        <ShotFrame
+          src="/screenshots/desktop-journal.webp"
+          title="PomoFlow · 手账"
+          width={1864}
+          height={1200}
+        />
         <PhoneJournalMock />
       </div>
     ),

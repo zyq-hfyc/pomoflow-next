@@ -10,14 +10,25 @@ html {
   scroll-behavior: smooth;
 }
 
+/* P2-15:background-attachment:fixed 移动端滚动掉帧,改合成层友好的固定伪元素。
+   body 底色会传播给画布,::before(z-index:-1)叠在其上、内容之下。 */
 body {
   margin: 0;
-  background: var(--bg-page) fixed;
+  background: var(--neutral-50);
   color: var(--neutral-800);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--bg-page);
+  z-index: -1;
+  pointer-events: none;
 }
 
 ::selection {
@@ -42,10 +53,26 @@ svg {
   display: block;
 }
 
+/* P2-13:22% 透明阴影焦点环浅底上几乎不可见,换 2px 实线轮廓 */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--accent-600);
+  outline-offset: 2px;
+}
+
+/* P2-13:键盘用户跳过顶栏直达正文 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 var(--radius-md) 0;
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+}
+
+.skip-link:focus {
+  left: 0;
+  top: 0;
 }
 
 .container {
@@ -64,7 +91,8 @@ svg {
 
 /* ---------- 滚动入场(IntersectionObserver 加 .in-view) ---------- */
 
-.reveal {
+/* P2-19:.js 由 main.tsx 挂上 —— 有 JS 才隐藏,JS 挂了内容直接可见 */
+.js .reveal {
   opacity: 0;
   transform: translateY(26px);
   transition:
@@ -101,18 +129,19 @@ svg {
   transform: translateY(1px);
 }
 
+/* P1-6:白字对 accent-500 仅 ≈3.9:1,底加深到 600 号(≈4.9:1 达 AA) */
 .btn-primary {
-  background: var(--accent-500);
+  background: var(--accent-600);
   color: var(--neutral-0);
   box-shadow:
-    0 6px 16px color-mix(in srgb, var(--accent-500) 34%, transparent),
+    0 6px 16px color-mix(in srgb, var(--accent-600) 34%, transparent),
     var(--shadow-sm);
 }
 
 .btn-primary:hover {
-  background: var(--accent-600);
+  background: var(--accent-700);
   box-shadow:
-    0 10px 24px color-mix(in srgb, var(--accent-500) 40%, transparent),
+    0 10px 24px color-mix(in srgb, var(--accent-600) 40%, transparent),
     var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -150,6 +179,15 @@ svg {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--neutral-200);
+  transition:
+    background var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-fast) var(--ease-out-expo);
+}
+
+/* P2-16:滚动后加深底色与阴影,给顶栏层级感 */
+.topbar.is-scrolled {
+  background: color-mix(in srgb, var(--neutral-0) 88%, transparent);
+  box-shadow: var(--shadow-sm);
 }
 
 .topbar-nav {
@@ -169,17 +207,44 @@ svg {
   color: var(--neutral-900);
 }
 
+/* P1-5:品牌标换 v14 图标图片(/brand-icon.svg,与桌面端同源)。
+   v14 自带纸色底与 squircle 弧度,不再需要红底容器。 */
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.footer-brand-mark {
+  width: 22px;
+  height: 22px;
+}
+
+/* P0-1:≤900px 汉堡按钮 + 下拉抽屉 */
+.topbar-menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--neutral-200);
   border-radius: var(--radius-md);
-  background: var(--accent-500);
-  color: var(--neutral-0);
-  box-shadow:
-    0 4px 10px color-mix(in srgb, var(--accent-500) 36%, transparent),
-    var(--shadow-sm);
+  background: transparent;
+  color: var(--neutral-700);
+  cursor: pointer;
+}
+
+.topbar-dropdown {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.5rem 1rem;
+  border-top: 1px solid var(--neutral-200);
+}
+
+.topbar-dropdown a {
+  padding: 0.6rem 0.25rem;
+  font-weight: 500;
+  color: var(--neutral-700);
 }
 
 .topbar-links {
@@ -218,6 +283,12 @@ svg {
 }
 
 /* ---------- Hero ---------- */
+
+/* P0-2:锚点跳转给 sticky 顶栏(4rem)留出呼吸,标题不被遮住 */
+.hero,
+.section {
+  scroll-margin-top: 5rem;
+}
 
 .hero {
   position: relative;
@@ -315,7 +386,7 @@ svg {
   font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6:400 号 ≈2.5:1 不达 AA */
 }
 
 /* Hero 视觉:桌面专注窗 + 叠放手机框 */
@@ -467,7 +538,20 @@ a.platform-card:hover {
   gap: 0.5rem;
 }
 
+/* P1-8:平台图标(simple-icons 单色路径) */
+.platform-head svg {
+  color: var(--neutral-600);
+  flex-shrink: 0;
+}
+
+.platform-card.is-unavailable .platform-head svg {
+  color: var(--neutral-400);
+}
+
 .platform-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-weight: 700;
   color: var(--neutral-900);
 }
@@ -476,7 +560,7 @@ a.platform-card:hover {
   flex-shrink: 0;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: var(--accent-500);
+  background: var(--accent-600); /* P1-6:白字达 AA */
   color: var(--neutral-0);
   font-size: 0.72rem;
   font-weight: 700;
@@ -492,7 +576,7 @@ a.platform-card:hover {
 
 .platform-note {
   font-size: 0.82rem;
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6 */
 }
 
 .platform-cta {
@@ -507,7 +591,7 @@ a.platform-card:hover {
 }
 
 .platform-cta.is-missing {
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6 */
   font-weight: 500;
 }
 
@@ -542,7 +626,12 @@ a.platform-card:hover {
   background: color-mix(in srgb, var(--neutral-0) 60%, transparent);
 }
 
+/* P2-17:替换浏览器默认三角,品牌色箭头 + 开合旋转过渡 */
 .history summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.95rem 1.3rem;
   font-weight: 600;
   color: var(--neutral-600);
@@ -550,8 +639,28 @@ a.platform-card:hover {
   user-select: none;
 }
 
+.history summary::-webkit-details-marker {
+  display: none;
+}
+
+.history summary::before {
+  content: '▸';
+  color: var(--accent-600);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.history[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .history summary:hover {
   color: var(--accent-700);
+}
+
+/* P1-8:历史版本平台链接前的小图标 */
+.history-assets svg {
+  color: var(--neutral-600);
+  flex-shrink: 0;
 }
 
 .history-list {
@@ -577,7 +686,7 @@ a.platform-card:hover {
 
 .history-date {
   font-size: 0.85rem;
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6 */
   font-variant-numeric: tabular-nums;
 }
 
@@ -589,6 +698,9 @@ a.platform-card:hover {
 }
 
 .history-assets a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--accent-600);
@@ -686,17 +798,17 @@ a.platform-card:hover {
 
 .footer-copy {
   font-size: 0.82rem;
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6 */
 }
 
 .footer-beian {
   font-size: 0.82rem;
-  color: var(--neutral-400);
+  color: var(--neutral-500); /* P1-6 */
   text-decoration: none;
 }
 
 .footer-beian:hover {
-  color: var(--neutral-500);
+  color: var(--neutral-600);
 }
 
 /* ---------- 响应式 ---------- */
@@ -718,6 +830,10 @@ a.platform-card:hover {
 
   .topbar-links {
     display: none;
+  }
+
+  .topbar-menu {
+    display: inline-flex;
   }
 
   .footer-grid {
@@ -745,7 +861,7 @@ a.platform-card:hover {
     scroll-behavior: auto;
   }
 
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
     transition: none;

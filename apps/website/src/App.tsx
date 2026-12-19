@@ -32,8 +32,11 @@ export function App() {
 
   return (
     <div id="top">
-      <TopBar />
-      <main>
+      <a className="skip-link" href="#main">
+        跳到主要内容
+      </a>
+      <TopBar state={state} />
+      <main id="main">
         <Hero />
         <Showcase />
         <Downloads state={state} onRetry={retry} />

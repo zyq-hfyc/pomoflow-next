@@ -71,4 +71,13 @@ describe('App 官网单页', () => {
     expect(await screen.findByText('历史版本(1)')).toBeInTheDocument()
     expect(screen.getByText('v0.2.0')).toBeInTheDocument()
   })
+
+  it('顶栏主 CTA 对已探测且有资产的平台直接下载', async () => {
+    render(<App />)
+    await screen.findByText('PomoFlow_0.3.0_x64.exe')
+    // jsdom UA 含 win32 → 探测为 windows,最新版有 windows 资产 → 直下链接
+    const cta = screen.getByRole('link', { name: '立即下载' })
+    expect(cta).toHaveAttribute('href', '/api/public/download/asset-win')
+    expect(cta).toHaveAttribute('download')
+  })
 })
