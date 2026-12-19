@@ -427,6 +427,22 @@ const invoke: Invoke = async (cmd, args) => {
       mockSyncConfig = { ...mockSyncConfig, auth: null };
       return null;
     }
+    // 场景六补(2026-12-19 官网同步截图批):账号页菜单登录后显示名由此而来;
+    // 此前 mock 缺该命令,登录后菜单名永远停在「…」加载态。未登录抛错同真后端。
+    case "auth_get_profile": {
+      if (!mockSyncConfig.auth) throw new Error("未登录");
+      return {
+        user_id: mockSyncConfig.auth.user_id,
+        username: mockSyncConfig.auth.username,
+        display_name: mockSyncConfig.auth.username,
+        bio: "",
+        email: null,
+        email_verified: false,
+        created_ms: Date.UTC(2026, 0, 1),
+        password_changed_ms: null,
+        deletion_requested_ms: null,
+      };
+    }
     case "get_sync_identity":
       return { user_id: "mock-user-local", device_id: "mock-device-browser" };
     case "sync_now":
