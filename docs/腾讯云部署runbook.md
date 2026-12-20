@@ -1,5 +1,10 @@
 # 腾讯云生产部署 runbook(2026-11-20)
 
+> ⚠️ **已退役(2026-12-20)**:本文的 nginx + IP 直连方案已被
+> [deploy-tencent-cloud.md](./deploy-tencent-cloud.md)(Caddy HTTPS + 定稿域名
+> `pomoflow.szdcxd.com.cn` / `pf-backend.szdcxd.com.cn`)取代,仅留作历史参考;
+> 生产操作一律以 deploy-tencent-cloud.md 为准。
+>
 > 生产环境 = 腾讯云 Ubuntu 22.04/24.04,IP 直连(暂无域名,纯 HTTP 内测接受);
 > 测试环境 = VMware VM Ubuntu,**原地不动**,继续用仓库 base compose。
 > 两环境隔离 = 测试版客户端自配地址(现状不变),生产受管版(managed)

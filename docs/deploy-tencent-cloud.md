@@ -1,21 +1,25 @@
 # PomoFlow 腾讯云部署 Runbook(手工敲命令版)
 
-> 适用:公网 IP `119.29.172.134`,生产域名 **`<你的域名>`**(已备案,2026-12-12;
-> 本文先以占位符书写,替换点见 §6.2 开头的替换清单;历史上曾用
-> `119.29.172.134.nip.io` 过渡,已退役 —— 0.2.1 受管版尚未发布,无存量客户端,
-> 切换零迁移成本)。
+> 适用:公网 IP `119.29.172.134`;生产域名**已定稿(2026-12-20)**,主体域名
+> `szdcxd.com.cn` ICP 备案通过(2026-12-12):官网 + 同步服务
+> **`pomoflow.szdcxd.com.cn`**,后管 + 后台 API 服务 **`pf-backend.szdcxd.com.cn`**
+> (同源挂载两公网域名,映射见 §6.2 域名表;历史上曾用 `119.29.172.134.nip.io`
+> 过渡,已退役 —— 0.2.1 受管版尚未发布,无存量客户端,切换零迁移成本)。
 > 写作日期:2026-11-23(域名版更新:2026-12-12)。本文是**操作手册**,每个代码块都可直接 SSH 进服务器后
 > 原样粘贴执行;标 ⚠️ 的地方停下来看清再敲,标 🔖 的值要**当场抄进密码管理器**。
 
 ## 架构(部署完成后的样子)
 
 ```
-互联网 ──HTTPS:443──> Caddy ──HTTP:8080(本机回环)──> sync-server ──> PostgreSQL:5432(本机回环)
-                              │
-                              └── 静态安装包卷 /opt/pomoflow/release-files(更新分发)
+                                ┌─> pomoflow.szdcxd.com.cn ─HTTP:8080─> sync-server ─> PostgreSQL:5432
+互联网 ──HTTPS:443──> Caddy ────┤     (官网 dist 静态托管 + 同步/public API 同源)      ▲
+                                │                                  /internal/*(服务间令牌)
+                                └─> pf-backend.szdcxd.com.cn ──┬─ 静态 /opt/pomoflow/admin-dist(后管前端)
+                                                               └─ /api/* ─HTTP:8090─> admin-bff ─┘(共库)
+sync-server 另挂静态安装包卷 /opt/pomoflow/release-files(更新分发)
 ```
 
-安全组只开 22 / 80 / 443;8080 和 5432 **永远不暴露公网**。
+安全组只开 22 / 80 / 443;8080 / 8090 / 5432 **永远不暴露公网**(全部本机回环)。
 
 ---
 
@@ -207,12 +211,18 @@ JWT_SECRET=<2. JWT_SECRET>
 CODE_PEPPER=<3. CODE_PEPPER>
 INTERNAL_SERVICE_TOKEN=<4. INTERNAL_SERVICE_TOKEN>
 RELEASE_FILES_DIR=/opt/pomoflow/release-files
+WEBSITE_DIST_DIR=/opt/pomoflow/website-dist
 
 # === 可调(默认即可)===
 PORT=8080
 MAX_RELEASE_UPLOAD_BYTES=536870912
 ```
 
+> - `WEBSITE_DIST_DIR` 让 sync-server 同源静态托管官网 dist(生产官网域名
+>   `pomoflow.szdcxd.com.cn` 的 `/api/public/*` 与静态资源同 origin,免 CORS)。
+>   **目录必须事先存在**,否则 sync-server fail-fast:
+>   `mkdir -p /opt/pomoflow/website-dist && chown pomoflow:pomoflow /opt/pomoflow/website-dist`;
+>   dist 内容上传见 §7.1。
 > - **SMTP_\* 本次不配**:验证码邮件会退化为「只打日志」(LogSender),
 >   邮箱注册/找回密码暂不可用,密码登录不受影响。要开通时加
 >   `SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS/SMTP_FROM` 五个变量(QQ 邮箱
@@ -292,21 +302,42 @@ apt update && apt install -y caddy
 
 ### 6.2 配置反代(正式域名)
 
-**全文替换清单(共 4 处,先把 `<你的域名>` 统一替换成实际域名再动手):**
-本文 §6.2 Caddyfile、§6.3 冒烟 curl、§9 Secrets 表、§10 故障排查。
-命令里出现的也一并替换。
+**生产域名表(2026-12-20 定稿;主体域名 ICP 备案 2026-12-12 通过):**
+
+| 角色 | 生产域名 | Caddy upstream(全部本机回环) |
+| --- | --- | --- |
+| 官网静态 + **同步服务**(sync/public API 同源) | `pomoflow.szdcxd.com.cn` | `8080` sync-server(`WEBSITE_DIST_DIR` 托管官网 dist) |
+| 后管前端 + **后台 API 服务**(`/api/*` 同源反代) | `pf-backend.szdcxd.com.cn` | 静态 `/opt/pomoflow/admin-dist`;`/api/*` → `8090` admin-bff |
+
+本文其余位置(§6.3 冒烟、§10 Secrets 表、§11 故障排查)已直接使用真实域名,
+无占位符。受管客户端编译期烘焙地址 = `https://pomoflow.szdcxd.com.cn`(§10)。
 
 ```bash
 nano /etc/caddy/Caddyfile
 ```
 
-**清空示例内容**,只保留(替换成实际域名):
+**清空示例内容**,只保留以下两个站点块:
 
 ```caddyfile
-pomoflow.example.cn {
-	reverse_proxy 127.0.0.1:8080
+pomoflow.szdcxd.com.cn {
+    reverse_proxy 127.0.0.1:8080
+}
+
+pf-backend.szdcxd.com.cn {
+    root * /opt/pomoflow/admin-dist
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8090
+    }
+    handle {
+        try_files {path} /index.html
+        file_server
+    }
 }
 ```
+
+> 后管块语义:`/api/*` 同源反代到 admin-bff(后台 API 服务生产域名即
+> `pf-backend.szdcxd.com.cn`),其余路径走 SPA 静态回退;`admin-dist` 目录
+> 与上传见 §7.2。
 
 ```bash
 systemctl reload caddy
@@ -317,8 +348,9 @@ Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 �
 
 **域名前置条件 checklist(签发失败先查这四条):**
 
-1. DNS:注册商处 A 记录 `@`(或所选子域)→ `119.29.172.134`,已生效
-   (`ping <你的域名>` 返回该 IP 即生效)
+1. DNS:注册商处**两条** A 记录 `pomoflow` / `pf-backend` → `119.29.172.134`,
+   均已生效(`ping pomoflow.szdcxd.com.cn` 与 `ping pf-backend.szdcxd.com.cn`
+   都返回该 IP 即生效)
 2. **备案已生效**:管局审核通过且腾讯云接入备案完成 —— 未备案的域名解析到
    国内服务器,80/443 会被服务商标记阻断(表现为连接超时而非报错)
 3. 安全组 80/443 放行(§0.1)
@@ -326,7 +358,7 @@ Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 �
 
 > 历史方案(已退役):曾以 `119.29.172.134.nip.io` 过渡,风险是 Let's Encrypt
 > 对 nip.io 全网共享每周配额。若服务器当前 Caddyfile 仍是 nip.io,
-> 按 §6.2 换域名后 `systemctl reload caddy` 即完成切换,并同步更新 §9 的
+> 按 §6.2 换域名后 `systemctl reload caddy` 即完成切换,并同步更新 §10 的
 > GitHub secret —— 无存量客户端受影响,无需任何迁移。
 
 ### 6.3 外部冒烟
@@ -334,13 +366,140 @@ Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 �
 在你**自己的电脑**上:
 
 ```bash
-curl -sS https://<你的域名>/api/public/releases
-# 应返回 [] 且无证书告警 —— HTTPS 链路全通
+curl -sS https://pomoflow.szdcxd.com.cn/api/public/releases
+# 应返回版本列表 JSON([] 或已发布版本)且无证书告警 —— 官网/同步链路全通
+
+curl -sS https://pf-backend.szdcxd.com.cn/
+# 应返回后管 index.html(Caddy file_server 静态托管生效)
+
+curl -sS -o /dev/null -w '%{http_code}\n' https://pf-backend.szdcxd.com.cn/api/auth/me
+# 401 = /api/* 反代到 admin-bff 生效(未带会话);connection refused = 反代或 BFF 未起
 ```
 
 ---
 
-## 7. 管理面连通性验证(带令牌)
+## 7. 官网与后管生产托管(双 dist + admin-bff)
+
+> 补齐 §6.2 域名表里两个同源静态托管与后管 BFF 的生产部署。
+> 前置:§5 sync-server 已运行、§6 Caddy 双域名证书签发成功。
+
+### 7.1 官网 dist(WEBSITE_DIST_DIR)
+
+本地(自己电脑):
+
+```bash
+cd apps/website && npm ci && npm run build
+scp -r dist/* root@119.29.172.134:/opt/pomoflow/website-dist/
+```
+
+服务器:
+
+```bash
+mkdir -p /opt/pomoflow/website-dist
+chown -R pomoflow:pomoflow /opt/pomoflow/website-dist
+systemctl restart sync-server
+journalctl -u sync-server -n 5 --no-pager    # 启动行应含 website=on
+curl -sS http://127.0.0.1:8080/ | head -3    # 应返回官网 index.html
+```
+
+### 7.2 后管 dist(admin-dist)
+
+本地:
+
+```bash
+cd apps/admin && npm ci && npm run build
+scp -r dist/* root@119.29.172.134:/opt/pomoflow/admin-dist/
+```
+
+服务器(Caddy `file_server` 以 caddy 用户读):
+
+```bash
+mkdir -p /opt/pomoflow/admin-dist
+chown -R caddy:caddy /opt/pomoflow/admin-dist
+```
+
+### 7.3 admin-bff 编译与安装(本地交叉编译,服务器不装 Go)
+
+```bash
+cd services/admin-bff
+GOOS=linux GOARCH=amd64 go build -o admin-bff ./cmd/admin-bff
+scp admin-bff root@119.29.172.134:/opt/pomoflow/bin/admin-bff
+```
+
+服务器:
+
+```bash
+chown pomoflow:pomoflow /opt/pomoflow/bin/admin-bff
+chmod 755 /opt/pomoflow/bin/admin-bff
+```
+
+### 7.4 环境文件(独立文件,不与 sync-server 混用)
+
+```bash
+nano /opt/pomoflow/admin-bff.env
+```
+
+```ini
+PORT=8090
+DATABASE_URL=postgres://pomoflow:<PG密码>@127.0.0.1:5432/pomoflow
+INTERNAL_SERVICE_TOKEN=<与 §4.2 第 4 项同值>
+ADMIN_PUBLIC_URL=https://pf-backend.szdcxd.com.cn
+ADMIN_OIDC_ISSUER=<IdP issuer URL>
+ADMIN_OIDC_CLIENT_ID=<IdP 客户端 ID>
+ADMIN_OIDC_CLIENT_SECRET=<IdP 客户端密钥>
+ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/oidc/callback
+```
+
+> - 与 sync-server 共库不共表(`admin_*` 四表启动时自动迁移,见
+>   `services/admin-bff/schema.sql`)。
+> - `ADMIN_COOKIE_SECURE` 保持默认 true(已全站 HTTPS);`ADMIN_IP_ALLOWLIST`
+>   保持默认仅 127.0.0.1 —— 公网流量全走 Caddy 同源反代,源地址即本机回环。
+> - ⚠️ `ADMIN_DEV_FAKE_LOGIN` **生产禁止设置**(admin-bff README 硬约束:
+>   生产配置到不了假登录路径)。
+> - OIDC IdP 选型与客户端登记为遗留项(协作清单登记):三件套未填前
+>   admin-bff fail-fast,后管生产登录不可用。
+
+```bash
+chown pomoflow:pomoflow /opt/pomoflow/admin-bff.env
+chmod 600 /opt/pomoflow/admin-bff.env
+```
+
+### 7.5 systemd 常驻
+
+```bash
+nano /etc/systemd/system/admin-bff.service
+```
+
+```ini
+[Unit]
+Description=PomoFlow admin-bff
+After=network.target postgresql.service sync-server.service
+
+[Service]
+User=pomoflow
+Group=pomoflow
+EnvironmentFile=/opt/pomoflow/admin-bff.env
+ExecStart=/opt/pomoflow/bin/admin-bff
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl daemon-reload
+systemctl enable --now admin-bff
+systemctl status admin-bff --no-pager
+journalctl -u admin-bff -n 20 --no-pager
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/api/auth/me   # 401 = 正常在跑
+```
+
+---
+
+## 8. 管理面连通性验证(带令牌)
 
 在服务器上(把 `<管理面令牌>` 换成 §4.2 的第 4 项):
 
@@ -359,7 +518,7 @@ curl -sS http://127.0.0.1:8080/internal/releases
 
 ---
 
-## 8. PostgreSQL 每日备份
+## 9. PostgreSQL 每日备份
 
 ```bash
 nano /opt/pomoflow/backup.sh
@@ -402,13 +561,13 @@ gunzip < /opt/pomoflow/backups/pomoflow-YYYY-MM-DD.sql.gz | sudo -u postgres psq
 
 ---
 
-## 9. 部署完成后:GitHub Secrets 收尾(网页操作)
+## 10. 部署完成后:GitHub Secrets 收尾(网页操作)
 
 仓库 Settings → Secrets and variables → Actions,确认/更新三项:
 
 | Secret | 值 | 来源 |
 |--------|-----|------|
-| `POMOFLOW_PROD_SERVER_URL` | `https://<你的域名>` | 本次部署;打 tag 时**编译期烘焙进受管版客户端**,务必与实际域名一致 |
+| `POMOFLOW_PROD_SERVER_URL` | `https://pomoflow.szdcxd.com.cn` | 本次部署;打 tag 时**编译期烘焙进受管版客户端**,务必与实际域名一致 |
 | `TAURI_SIGNING_PRIVATE_KEY` | `pomoflow.key` 文件的**全部文本** | `C:\Users\yongc\.tauri\pomoflow.key`(密码为空,无需 PASSWORD 项) |
 | `INTERNAL_SERVICE_TOKEN` | §4.2 第 4 项的值 | 与服务器 `pomoflow.env` 里完全一致 |
 
@@ -417,7 +576,7 @@ gunzip < /opt/pomoflow/backups/pomoflow-YYYY-MM-DD.sql.gz | sudo -u postgres psq
 
 ---
 
-## 10. 日常运维速查
+## 11. 日常运维速查
 
 ```bash
 # 看服务状态 / 日志
@@ -442,4 +601,6 @@ du -sh /opt/pomoflow/release-files /opt/pomoflow/backups
 | Caddy 签证书失败 | 安全组 80 是否开放;DNS A 记录是否生效;**备案是否已生效**(未备案 80/443 被服务商标记阻断) |
 | 外部 curl 超时 | 安全组 443 未放行;Caddy 未起(`systemctl status caddy`);备案未生效 |
 | CI 入库步骤 warn | GitHub secret `INTERNAL_SERVICE_TOKEN` 与服务器不一致 |
-| 客户端连不上同步 | `curl https://<你的域名>/api/public/releases` 是否通;受管版烘焙地址是否本机(`POMOFLOW_PROD_SERVER_URL`) |
+| 客户端连不上同步 | `curl https://pomoflow.szdcxd.com.cn/api/public/releases` 是否通;受管版烘焙地址是否本机(`POMOFLOW_PROD_SERVER_URL`) |
+| 后管页面白屏 / 404 | `chown -R caddy:caddy /opt/pomoflow/admin-dist` 是否执行;Caddyfile 后管块 `root` 路径是否对 |
+| 后管 /api 502 | `systemctl status admin-bff`;`journalctl -u admin-bff -e`(常见:OIDC 三件套未填 fail-fast) |
