@@ -253,3 +253,101 @@ jobs:
             -H "$AUTH" -H "Content-Type: text/plain" \
             --data-binary @"$SIG" >/dev/null
           echo "已入库 $NAME + .sig → release $VERSION(草稿;publish 后更新清单可见)"
+
+  # 移动端正式签名产线(2026-12-21 签名切换批):0.2.0 期 APK 为构建机 debug
+  # 直装,无存量真用户;自此 job 起统一正式 keystore 签名(secrets 还原),
+  # 保证 Android 升级安装签名一致(INSTALL_FAILED_UPDATE_INCOMPATIBLE 防线)。
+  # keystore 生成/备份见 docs/deploy-tencent-cloud.md §10「移动端发布签名 keystore」。
+  build-android:
+    name: Build (android-apk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # 签名防呆:keystore secret 漏配直接失败 —— debug 签名的包上生产会
+      # 让存量设备升级安装失败,比不出包更糟
+      - name: Verify Android keystore secrets
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD 未配置(生成与备份见 deploy-tencent-cloud.md §10 移动端发布签名 keystore)"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.1"
+          cache: true
+
+      - name: Restore release keystore + key.properties(from secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        working-directory: apps/mobile/android
+        run: |
+          echo "$KS_B64" | base64 -d > pomoflow-release.keystore
+          printf 'storeFile=pomoflow-release.keystore\nstorePassword=%s\nkeyAlias=pomoflow\nkeyPassword=%s\n' "$KS_PASS" "$KS_PASS" > key.properties
+
+      - name: flutter pub get
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Build release APK(正式签名)
+        working-directory: apps/mobile
+        run: flutter build apk --release
+
+      # 命名约定对齐 first-release.sh / 官网下载卡(PomoFlow_<版本>-android.apk)
+      - name: Rename APK to release convention
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk \
+            "PomoFlow_${VERSION}-android.apk"
+          echo "APK_NAME=PomoFlow_${VERSION}-android.apk" >> "$GITHUB_ENV"
+
+      # 挂 GitHub Release:桌面矩阵并发建草稿,轮询等建档再传(API 按 tag 取,含 draft)
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in $(seq 1 30); do
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1 && break
+            sleep 10
+          done
+          gh release upload "$GITHUB_REF_NAME" "$APK_NAME" --clobber
+
+      # 入库 sync-server 分发面(与桌面同链路;官网下载卡 + 应用内更新由此供包)
+      - name: Upload APK to sync-server(draft,人工 publish)
+        continue-on-error: true
+        env:
+          PROD_URL: ${{ secrets.POMOFLOW_PROD_SERVER_URL }}
+          SERVICE_TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          BASE="${PROD_URL%/}"
+          VERSION="${VERSION#v}"
+          AUTH="Authorization: Bearer ${SERVICE_TOKEN}"
+          REL_ID=$(curl -sS -X POST "$BASE/internal/releases" \
+            -H "$AUTH" -H "Content-Type: application/json" \
+            -d "{\"version\":\"${VERSION}\",\"notes\":\"PomoFlow ${GITHUB_REF_NAME}\"}" \
+            | jq -r '.id // empty')
+          if [ -z "$REL_ID" ]; then
+            REL_ID=$(curl -sS -H "$AUTH" "$BASE/internal/releases" \
+              | jq -r --arg v "$VERSION" '[.items[] | select(.version == $v)][0].id // empty')
+          fi
+          [ -n "$REL_ID" ] || { echo "::warning::release 建档且回查均失败,跳过入库"; exit 1; }
+          ASSET_ID=$(curl -sS -X POST \
+            "$BASE/internal/releases/$REL_ID/assets?platform=android&filename=${APK_NAME}" \
+            -H "$AUTH" -H "Content-Type: application/octet-stream" \
+            --data-binary @"${APK_NAME}" | jq -r '.id // empty')
+          [ -n "$ASSET_ID" ] || { echo "::warning::APK 入库失败(${APK_NAME})"; exit 1; }
+          echo "已入库 ${APK_NAME} → release ${VERSION}(草稿;publish 后下载卡可见)"
