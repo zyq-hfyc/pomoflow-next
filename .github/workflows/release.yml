@@ -333,16 +333,26 @@ jobs:
             "PomoFlow_${VERSION}-android.apk"
           echo "APK_NAME=PomoFlow_${VERSION}-android.apk" >> "$GITHUB_ENV"
 
-      # 挂 GitHub Release:桌面矩阵并发建草稿,轮询等建档再传(API 按 tag 取,含 draft)
+      # 挂 GitHub Release:android 通常远快于桌面三平台(约 7min vs 25-40min),
+      # 等 tauri-action 建草稿再传会超时(v0.2.1 首跑教训:5min 轮询窗口远不够)。
+      # 改为草稿不存在则先建占位:并发 create 竞态安全(失败=他人已建,忽略;
+      # tauri-action 见已有草稿会更新元数据与资产而非重建,桌面三腿并发
+      # 共享草稿的行为自 v0.1.0-alpha.1 已验证)
       - name: Upload APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TAG="$GITHUB_REF_NAME"
+          VERSION="${TAG#v}"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --draft --title "PomoFlow ${VERSION}" \
+              --notes "PomoFlow ${VERSION}(android 腿自动建档占位,桌面工件入库时由 tauri-action 刷新)" \
+              >/dev/null 2>&1 || true
           for i in $(seq 1 30); do
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1 && break
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1 && break
             sleep 10
           done
-          gh release upload "$GITHUB_REF_NAME" "$APK_NAME" --clobber
+          gh release upload "$TAG" "$APK_NAME" --clobber
 
       # 入库 sync-server 分发面(与桌面同链路;官网下载卡 + 应用内更新由此供包)
       - name: Upload APK to sync-server(draft,人工 publish)
