@@ -2782,7 +2782,7 @@ dependencies = [
 
 [[package]]
 name = "migrate-v1"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3513,7 +3513,7 @@ dependencies = [
 
 [[package]]
 name = "pomoflow-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "log",
@@ -3526,7 +3526,7 @@ dependencies = [
 
 [[package]]
 name = "pomoflow-desktop"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4948,7 +4948,7 @@ dependencies = [
 
 [[package]]
 name = "sync-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "argon2",
  "axum",
