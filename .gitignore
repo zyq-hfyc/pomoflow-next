@@ -95,9 +95,11 @@ services/sync-server/data/
 apps/mobile/android/local.properties
 apps/mobile/android/.gradle/
 
-# Android 构建产物/自动生成的空规则文件(非业务逻辑,不入仓)
+# Android 构建产物(不入仓)
+# 注:app/proguard-rules.pro 自 v0.2.1 起必须入仓 —— gradle proguardFiles
+# 显式引用,文件缺失 = CI release 构建 minifyReleaseWithR8 失败(2026-09-01
+# 批曾误判为自动生成空文件而 ignore,12-22 首打 tag 在 CI 暴露后修复),勿再加回
 apps/mobile/android/build/
-apps/mobile/android/app/proguard-rules.pro
 
 # release 签名(密码/keystore 绝不入仓)
 apps/mobile/android/key.properties
