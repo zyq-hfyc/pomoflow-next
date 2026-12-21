@@ -231,10 +231,9 @@ MAX_RELEASE_UPLOAD_BYTES=536870912
 >   **目录必须事先存在**,否则 sync-server fail-fast:
 >   `mkdir -p /opt/pomoflow/website-dist && chown pomoflow:pomoflow /opt/pomoflow/website-dist`;
 >   dist 内容上传见 §7.1。
-> - **SMTP_\* 本次不配**:验证码邮件会退化为「只打日志」(LogSender),
->   邮箱注册/找回密码暂不可用,密码登录不受影响。要开通时加
->   `SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS/SMTP_FROM` 五个变量(QQ 邮箱
->   SMTP 授权码即可),加完 `systemctl restart sync-server`。
+> - **SMTP_\* 首次部署不配**:验证码邮件会退化为「只打日志」(LogSender),
+>   邮箱注册/找回密码暂不可用,密码登录不受影响。**对真实用户开放注册前
+>   必须开通**,完整步骤见 §5.1(五个变量 + 验证方法)。
 > - 端口/上传上限等默认值见 `services/sync-server/src/main.rs:44-91`。
 
 保存后收紧权限:
@@ -292,6 +291,42 @@ journalctl -u sync-server -n 20 --no-pager  # 应看到 "listening on 0.0.0.0:80
 ```bash
 curl -sS http://127.0.0.1:8080/api/public/releases    # 应返回 [] (空列表 JSON)
 ```
+
+### 5.1 开通邮箱验证码(SMTP;对真实用户开放注册前必做)
+
+不配 SMTP 时验证码只打服务器日志(`journalctl -u sync-server`,启动日志显示
+`mail=log`),**邮箱注册 / 找回密码不可用**(已有账号的密码登录不受影响)。
+仅自用 / 测试机阶段可以不配(应急时管理员可从日志代查验证码);公开发布前
+必须开通。防轰炸限流已内建(每邮箱 60s 重发间隔、5 封/时、10 封/天;
+每 IP 10 封/时,`email_codes.rs` 常量),开通后无需额外配置。
+
+1. **准备发信邮箱(已选定,2026-12-21 用户拍板)**:QQ 个人邮箱
+   **`522988349@qq.com`**(官网 footer / privacy.html 联系邮箱同址)。
+   唯一手工前置:QQ 邮箱网页版 设置 → 账号 → 开启 POP3/SMTP 服务 →
+   生成**授权码**(约 2 分钟;授权码不是登录密码)。
+   后续升级路径(无期限):腾讯企业邮 `exmail.qq.com` 免费版绑定
+   `szdcxd.com.cn`(DNSPod 加 MX + 所有权验证)建 `support@szdcxd.com.cn`,
+   届时官网两处与本节 `SMTP_USER`/`SMTP_FROM` 一并替换。
+2. **追加 env**:`nano /opt/pomoflow/pomoflow.env`,文末加五变量
+   (企业邮升级时 HOST 换 `smtp.exmail.qq.com`、USER/FROM 换新址):
+
+   ```ini
+   SMTP_HOST=smtp.qq.com
+   SMTP_PORT=465
+   SMTP_USER=522988349@qq.com
+   SMTP_PASS=<授权码>
+   SMTP_FROM=522988349@qq.com
+   ```
+
+3. **重启生效**:`systemctl restart sync-server`,
+   `journalctl -u sync-server -n 20` 应显示 **mail=smtp**(仍是 mail=log
+   说明 SMTP_HOST 没读到)
+4. **验证**:用真实邮箱在 App/官网触发「发送验证码」→ 收件(含垃圾箱);
+   顺手把「找回密码」流程走一遍
+
+> 腾讯云默认封**出方向 25** 端口,本方案走 465(隐式 TLS)不受影响;
+> 发信失败先查安全组出方向规则与授权码是否正确(465 错用登录密码
+> 是最常见失败原因)。
 
 ---
 
