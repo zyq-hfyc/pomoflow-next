@@ -73,11 +73,23 @@ describe('App 官网单页', () => {
   })
 
   it('顶栏主 CTA 对已探测且有资产的平台直接下载', async () => {
-    render(<App />)
-    await screen.findByText('PomoFlow_0.3.0_x64.exe')
-    // jsdom UA 含 win32 → 探测为 windows,最新版有 windows 资产 → 直下链接
-    const cta = screen.getByRole('link', { name: '立即下载' })
-    expect(cta).toHaveAttribute('href', '/api/public/download/asset-win')
-    expect(cta).toHaveAttribute('download')
+    // jsdom 默认 UA 随宿主 OS 变化(Windows 本机 / Linux CI runner)。
+    // 本用例断言「探测为 windows 且最新版有 windows 资产 → 直下」链路,
+    // 必须显式桩定 Windows UA,否则在 CI(Linux)上探测结果不同、断言必挂
+    // (2026-12-21:v0.2.1 打 tag 前 CI 红就是这个宿主依赖)。
+    const uaSpy = vi
+      .spyOn(Navigator.prototype, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      )
+    try {
+      render(<App />)
+      await screen.findByText('PomoFlow_0.3.0_x64.exe')
+      const cta = screen.getByRole('link', { name: '立即下载' })
+      expect(cta).toHaveAttribute('href', '/api/public/download/asset-win')
+      expect(cta).toHaveAttribute('download')
+    } finally {
+      uaSpy.mockRestore()
+    }
   })
 })
