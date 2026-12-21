@@ -382,6 +382,11 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://pf-backend.szdcxd.com.cn/api/a
 
 > 补齐 §6.2 域名表里两个同源静态托管与后管 BFF 的生产部署。
 > 前置:§5 sync-server 已运行、§6 Caddy 双域名证书签发成功。
+>
+> **本次执行范围(2026-12-21 决策,路线 C)**:§7.1 官网 dist 照常执行;
+> **§7.2–7.5 后管相关暂缓**(OIDC IdP 未选型,登记于协作任务清单),
+> 下个运维窗口与自建 IdP 一并执行。暂缓期的发布/下架走
+> §11「发布运维速查(无后管期通道)」。
 
 ### 7.1 官网 dist(WEBSITE_DIST_DIR)
 
@@ -563,13 +568,33 @@ gunzip < /opt/pomoflow/backups/pomoflow-YYYY-MM-DD.sql.gz | sudo -u postgres psq
 
 ## 10. 部署完成后:GitHub Secrets 收尾(网页操作)
 
-仓库 Settings → Secrets and variables → Actions,确认/更新三项:
+仓库 Settings → Secrets and variables → Actions,确认/更新以下各项:
 
 | Secret | 值 | 来源 |
 |--------|-----|------|
 | `POMOFLOW_PROD_SERVER_URL` | `https://pomoflow.szdcxd.com.cn` | 本次部署;打 tag 时**编译期烘焙进受管版客户端**,务必与实际域名一致 |
 | `TAURI_SIGNING_PRIVATE_KEY` | `pomoflow.key` 文件的**全部文本** | `C:\Users\yongc\.tauri\pomoflow.key`(密码为空,无需 PASSWORD 项) |
 | `INTERNAL_SERVICE_TOKEN` | §4.2 第 4 项的值 | 与服务器 `pomoflow.env` 里完全一致 |
+| `ANDROID_KEYSTORE_B64` | `keystore.b64.txt` 单行全文 | 移动端发布签名 keystore 的 base64(2026-12-21 生成,见下节);**丢失 = 存量设备永远无法升级安装** |
+| `ANDROID_KEYSTORE_PASSWORD` | `keystore-password.txt` 内容 | 同上(store/key 同值;alias 固定 `pomoflow` 已硬编在 CI,无需 secret) |
+
+### 移动端发布签名 keystore(第二把终身钥匙)
+
+> 与 `TAURI_SIGNING_PRIVATE_KEY` 同性质:Android 强制升级安装签名一致
+> (不一致报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`)。**丢失或轮换 = 已装设备
+> 永远升级失败**,只能手动重装。备份离线、永不轮换。
+
+- 2026-12-21 生成:`apps/mobile/android/pomoflow-release.keystore`(PKCS12、
+  alias `pomoflow`、RSA 2048、有效期 10000 天),与 `key.properties` 双双
+  gitignore;密码与 base64 导出在**仓库外** `D:\pomoflow-keys\`
+- 备份三件套:① keystore 文件 ② 密码 ③ base64 文本 —— 拷 U 盘/密码管理器;
+  GitHub secret 是不透明值**下载不回来**,本地文件是唯一真相源
+- CI `build-android` job(release.yml)从 secret 还原 keystore 构建正式签名 APK,
+  命名 `PomoFlow_<版本>-android.apk`,挂 GitHub Release + 入库 sync-server,
+  与桌面同链路;secret 漏配首步防呆失败(宁可不产线,不出 debug 签名包)
+- 存量 debug 直装的测试机:首个正式版发布时**手动卸载重装一次**,之后升级
+  安装/应用内更新即顺滑
+- 换机器构建:从备份还原 keystore,**不要重新生成** —— 重新生成等于抛弃全部存量
 
 全部就绪后的发布链路:打 `v*` tag → CI 三平台构建签名 → GitHub Release 草稿
 + **自动入库本服务器(draft)** → 你在管理面 publish → 存量客户端应用内收到更新。
@@ -604,3 +629,52 @@ du -sh /opt/pomoflow/release-files /opt/pomoflow/backups
 | 客户端连不上同步 | `curl https://pomoflow.szdcxd.com.cn/api/public/releases` 是否通;受管版烘焙地址是否本机(`POMOFLOW_PROD_SERVER_URL`) |
 | 后管页面白屏 / 404 | `chown -R caddy:caddy /opt/pomoflow/admin-dist` 是否执行;Caddyfile 后管块 `root` 路径是否对 |
 | 后管 /api 502 | `systemctl status admin-bff`;`journalctl -u admin-bff -e`(常见:OIDC 三件套未填 fail-fast) |
+
+### 发布运维速查(无后管期通道)
+
+> 后管暂缓期(路线 C,2026-12-21 决策)的发布/上架/下架通道。后管页面只是
+> sync-server `/internal/*` 管理面 API 的 GUI 壳,以下 curl 与页面按钮等价;
+> **全部只在服务器本机回环执行**,`/internal/*` 不经公网。
+> ⚠️ `INTERNAL_SERVICE_TOKEN` 是管理面主钥匙:只存在服务器 env,勿复制到本地明文。
+
+```bash
+# 令牌只进内存变量,不落盘
+TOKEN="$(grep -E '^INTERNAL_SERVICE_TOKEN=' /opt/pomoflow/pomoflow.env | cut -d= -f2-)"
+AUTH="Authorization: Bearer $TOKEN"
+BASE=http://127.0.0.1:8080
+
+# 列版本(draft / published 一览,拿 id)
+curl -sS -H "$AUTH" $BASE/internal/releases | jq '.[] | {id, version, status}'
+
+# 上架 / 下架整个版本
+curl -sS -X POST -H "$AUTH" $BASE/internal/releases/<id>/publish
+curl -sS -X POST -H "$AUTH" $BASE/internal/releases/<id>/unpublish
+
+# 单平台上下架(资产级 list/unlist,如只撤 android)
+curl -sS -X POST -H "$AUTH" $BASE/internal/assets/<asset_id>/unlist
+curl -sS -X POST -H "$AUTH" $BASE/internal/assets/<asset_id>/list
+
+# 首版一条龙(建版本+传安装包+publish,见脚本头注释的目录命名约定)
+cd /opt/pomoflow/services/sync-server/deploy && ./first-release.sh <版本号> <安装包目录>
+```
+
+想要 GUI 而不把后管部署上生产:SSH 隧道 + 本机 BFF(假登录只存在本机,
+生产 8080 依旧不暴露公网):
+
+```bash
+# 终端 1:隧道
+ssh -L 8080:127.0.0.1:8080 root@119.29.172.134
+# 终端 2:本机起 BFF(用本地 PG 存会话/审计;DATABASE_URL 同 dev-up.sh)
+cd services/admin-bff
+ADMIN_DEV_FAKE_LOGIN=true ADMIN_COOKIE_SECURE=false \
+ADMIN_PUBLIC_URL=http://localhost:5173 \
+SYNC_SERVER_URL=http://127.0.0.1:8080 \
+INTERNAL_SERVICE_TOKEN=<与生产 pomoflow.env 同值> \
+DATABASE_URL=postgres://pomoflow:pomoflow-dev@127.0.0.1:5432/pomoflow \
+go run ./cmd/admin-bff
+# 终端 3:cd apps/admin && npm run dev → http://localhost:5173 操作生产发布
+```
+
+> 注意:隧道期的审计日志落在**本机**库,生产后管上线后不回填;重大操作
+> 建议同时在服务器 curl 留痕或截图备查。后管正式上生产(§7.3–7.5 + 自建 IdP)
+> 后,本节退役为应急通道。
