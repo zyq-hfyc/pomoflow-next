@@ -31,8 +31,8 @@ export function Footer() {
           >
             GitHub
           </a>
-          {/* TODO(产品确认):替换为正式支持邮箱(与 public/privacy.html 占位一致) */}
-          <a href="mailto:support@pomoflow.example.com">联系我们</a>
+          {/* 2026-12-21 用户拍板:先用 QQ 个人邮;企业邮上线后换 support@szdcxd.com.cn(与 public/privacy.html 同步) */}
+          <a href="mailto:522988349@qq.com">联系我们</a>
           <a href="#top">回到顶部</a>
         </nav>
         <nav className="footer-col" aria-label="平台">
