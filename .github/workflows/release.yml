@@ -267,14 +267,21 @@ jobs:
       - uses: actions/checkout@v4
 
       # 签名防呆:keystore secret 漏配直接失败 —— debug 签名的包上生产会
-      # 让存量设备升级安装失败,比不出包更糟
-      - name: Verify Android keystore secrets
+      # 让存量设备升级安装失败,比不出包更糟。受管 URL 同查:managed 构建
+      # 烘焙值为空 = App 启动即 StateError(api_client.dart fail-fast),
+      # 必须在产线第一步拦下,而不是等用户装到崩溃包
+      - name: Verify Android keystore + managed URL secrets
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PROD_URL: ${{ secrets.POMOFLOW_PROD_SERVER_URL }}
         run: |
           if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
             echo "::error::secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD 未配置(生成与备份见 deploy-tencent-cloud.md §10 移动端发布签名 keystore)"
+            exit 1
+          fi
+          if [ -z "$PROD_URL" ]; then
+            echo "::error::secret POMOFLOW_PROD_SERVER_URL 未配置(受管版 dart-define 烘焙硬前置,缺失 = 启动即崩的 APK)"
             exit 1
           fi
 
@@ -301,9 +308,18 @@ jobs:
         working-directory: apps/mobile
         run: flutter pub get
 
-      - name: Build release APK(正式签名)
+      # 受管版烘焙(与桌面 job POMOFLOW_MANAGED_BUILD 同语义,见
+      # api_client.dart 头注释):dart-define 注入官方地址,登录页服务器
+      # 输入框不渲染。注意 Dart bool.fromEnvironment 只认字符串 "true"
+      # (桌面 Rust 侧认 "1",两边值不同是各自约定,勿互相照抄)
+      - name: Build release APK(正式签名 + 受管版烘焙)
         working-directory: apps/mobile
-        run: flutter build apk --release
+        env:
+          PROD_URL: ${{ secrets.POMOFLOW_PROD_SERVER_URL }}
+        run: |
+          flutter build apk --release \
+            --dart-define=POMOFLOW_MANAGED_BUILD=true \
+            --dart-define=POMOFLOW_DEFAULT_SERVER_URL="$PROD_URL"
 
       # 命名约定对齐 first-release.sh / 官网下载卡(PomoFlow_<版本>-android.apk)
       - name: Rename APK to release convention
