@@ -129,6 +129,15 @@ jobs:
         working-directory: apps/desktop/ui
         run: npm ci
 
+      # tauri-action 以 `npm run tauri build` 驱动构建,需要本目录
+      # node_modules/.bin/tauri 就绪(v0.2.1 三轮 run 桌面腿共因挂点:
+      # Missing script "tauri" —— script 已补进 package.json,依赖在此装)。
+      # package-lock 按仓库策略 gitignore(.gitignore:31,仅本地刷),
+      # CI 无 lockfile → npm install 而非 npm ci
+      - name: Install desktop root deps(@tauri-apps/cli 供 tauri-action)
+        working-directory: apps/desktop
+        run: npm install --no-package-lock --no-audit --no-fund
+
       # Linux runner 自带镜像缺 webkit2gtk-4.1 / gtk-3 等系统库,
       # Tauri 2 webview 链接时直接挂。macOS / Windows 不需要此步(自带 SDK / WiX)。
       # 用 `if: matrix.os == 'ubuntu-latest'` 限定到 Linux 平台。
