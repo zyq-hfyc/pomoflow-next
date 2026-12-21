@@ -79,7 +79,10 @@ jobs:
       - uses: actions/checkout@v4
 
       # managed 地址防呆:secret 漏配在装工具链之前就失败,不烧三平台时长
+      # shell 必须显式 bash:windows runner 默认 pwsh,`[ -z ]` 是 bash 语法
+      # (v0.2.1 首跑在 windows-x86_64 上因此挂掉,2026-12-22 修复)
       - name: Verify POMOFLOW_PROD_SERVER_URL secret
+        shell: bash
         env:
           PROD_URL: ${{ secrets.POMOFLOW_PROD_SERVER_URL }}
         run: |
@@ -90,6 +93,7 @@ jobs:
 
       # 更新签名私钥防呆:漏配则 tauri build 阶段才炸,提前失败省时长
       - name: Verify TAURI_SIGNING_PRIVATE_KEY secret
+        shell: bash
         env:
           SIGN_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
