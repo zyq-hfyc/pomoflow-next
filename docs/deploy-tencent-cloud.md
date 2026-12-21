@@ -190,9 +190,17 @@ chmod 750 /opt/pomoflow/bin/sync-server
 openssl rand -hex 32   # 🔖 1. SYNC_TOKEN(数据同步令牌)
 openssl rand -hex 32   # 🔖 2. JWT_SECRET(登录会话签名)
 openssl rand -hex 32   # 🔖 3. CODE_PEPPER(邮箱验证码 HMAC)
-openssl rand -hex 32   # 🔖 4. INTERNAL_SERVICE_TOKEN(管理面令牌,之后还要填进 GitHub)
+# 🔖 4. INTERNAL_SERVICE_TOKEN —— 勿现场生成!已预配置,见下方注记
 uuidgen                # 🔖 5. SYNC_USER_ID(同步体系用户 UUID)
 ```
+
+> ⚠️ **第 4 项例外(2026-12-21 晚已预生成并配入 GitHub secrets)**:
+> `INTERNAL_SERVICE_TOKEN` 已提前 `openssl rand -hex 32` 生成,明文存 yongc 机
+> `D:\SoftWareInstall\aDrive_download\pomoflow-keys\internal-service-token.txt`
+> (已列入离线备份清单;部署完成后建议将该明文转入密码管理器保管)。
+> §4.3 的 `INTERNAL_SERVICE_TOKEN=` **直接填该既有值**;若现场重新生成而不同步
+> 更新 GitHub secret,CI 打 tag 入库会被 401 拒绝(§11 故障排查「CI 入库步骤 warn」)。
+> 其余 4 项照常现场生成。
 
 ### 4.3 写环境文件
 
@@ -209,7 +217,7 @@ SYNC_TOKEN=<1. SYNC_TOKEN>
 SYNC_USER_ID=<5. SYNC_USER_ID>
 JWT_SECRET=<2. JWT_SECRET>
 CODE_PEPPER=<3. CODE_PEPPER>
-INTERNAL_SERVICE_TOKEN=<4. INTERNAL_SERVICE_TOKEN>
+INTERNAL_SERVICE_TOKEN=<4. 预生成值,勿重新生成 —— §4.2 注记>
 RELEASE_FILES_DIR=/opt/pomoflow/release-files
 WEBSITE_DIST_DIR=/opt/pomoflow/website-dist
 
@@ -570,11 +578,15 @@ gunzip < /opt/pomoflow/backups/pomoflow-YYYY-MM-DD.sql.gz | sudo -u postgres psq
 
 仓库 Settings → Secrets and variables → Actions,确认/更新以下各项:
 
+> **状态(2026-12-21 晚):下表五项已全部配置完毕**(yongc 机 gh CLI 文件直读写入)。
+> 部署时本节**无需重复操作**,只需按 §4.2 注记把服务器 `pomoflow.env` 的
+> `INTERNAL_SERVICE_TOKEN` 对齐预生成值。
+
 | Secret | 值 | 来源 |
 |--------|-----|------|
 | `POMOFLOW_PROD_SERVER_URL` | `https://pomoflow.szdcxd.com.cn` | 本次部署;打 tag 时**编译期烘焙进受管版客户端**,务必与实际域名一致 |
 | `TAURI_SIGNING_PRIVATE_KEY` | `pomoflow.key` 文件的**全部文本** | `C:\Users\yongc\.tauri\pomoflow.key`(密码为空,无需 PASSWORD 项) |
-| `INTERNAL_SERVICE_TOKEN` | §4.2 第 4 项的值 | 与服务器 `pomoflow.env` 里完全一致 |
+| `INTERNAL_SERVICE_TOKEN` | §4.2 第 4 项的值(**已预生成**) | 与服务器 `pomoflow.env` 里完全一致;部署时 env 反向对齐它,勿重新生成(§4.2 注记) |
 | `ANDROID_KEYSTORE_B64` | `keystore.b64.txt` 单行全文 | 移动端发布签名 keystore 的 base64(2026-12-21 生成,见下节);**丢失 = 存量设备永远无法升级安装** |
 | `ANDROID_KEYSTORE_PASSWORD` | `keystore-password.txt` 内容 | 同上(store/key 同值;alias 固定 `pomoflow` 已硬编在 CI,无需 secret) |
 
