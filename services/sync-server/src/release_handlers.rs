@@ -3,15 +3,20 @@
 //! - 管理面 `/internal/releases*`:Admin BFF 经服务间通道调用(ADR-008),
 //!   由 main.rs 的 service-token route_layer 统一覆盖;上传为**原始字节流**
 //!   (无 multipart),逐帧落盘 + 滚动 sha256。`POST /internal/assets/{id}/sig`
-//!   为资产补传 minisign 签名文本(Tauri 更新清单用)。
+//!   为资产补传 minisign 签名(Tauri 更新清单用;接受 tauri .sig 的 base64
+//!   与 armored 文本两种形态,统一按 base64 存储 —— 插件 `verify_signature`
+//!   先 base64 解码再验签,与 latest.json 同构,2026-12-22 修复)。
 //! - 公开面 `/api/public/*`:无鉴权只读,官网与各端下载入口;
 //!   下载 URL 只暴露资产 UUID,存储路径永不出库。
 //!   单平台上/下架(2026-12-17):资产 `status` listed/unlisted,
 //!   公开列表 / 更新清单 / 下载三处统一只认 listed,版本状态不受影响。
 //! - 更新清单 `GET /api/public/update-manifest/{target}`(检查更新,2026-11-22):
 //!   桌面靶返回 Tauri dynamic JSON(仅含带签名的该平台条目;无可用更新 204,
-//!   插件原生「已是最新」语义);android 靶返回 versionCode 比较所需字段。
-//!   客户端自行比较版本,服务端只报最新。
+//!   插件原生「已是最新」语义),其中 url 为**绝对地址**(Host +
+//!   X-Forwarded-Proto 推导 —— 插件以 `Url` 反序列化该字段,相对路径会让
+//!   检查更新直接失败,2026-12-22 修复);android 靶返回 versionCode 比较
+//!   所需字段(download_path 保持相对路径,Flutter 客户端自拼服务器地址,
+//!   契约不变)。客户端自行比较版本,服务端只报最新。
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -800,15 +805,48 @@ async fn delete_asset(
 
 // ============ 签名补传(检查更新,2026-11-22) ============
 
-/// minisign 签名文本大小上限:真实签名 < 1 KiB,16 KiB 已是百里冗余,
-/// 防止把签名通道当垃圾堆。
+/// minisign 签名大小上限:真实 .sig 文件(base64 单行)< 1 KiB,16 KiB 已是
+/// 百里冗余,防止把签名通道当垃圾堆。
 const SIG_MAX_BYTES: usize = 16 * 1024;
 
-/// 为安装包资产补传 minisign 签名文本(Tauri 更新清单 signature 字段)。
+/// 签名入库的规范形态 = **base64 单行**(即 tauri 产 .sig 文件的内容;更新
+/// 清单原样吐出,tauri-plugin-updater `verify_signature` 先 base64 解码再
+/// 反序列化 minisign 签名,latest.json 的 signature 字段同构)。
+/// 接受两种上传形态并统一归一化:
+/// - base64(CI / first-release.sh 直传的 .sig 文件):解码后必须是 armored
+///   文本,原样入库;
+/// - armored 文本(`untrusted comment:` 头,minisign CLI 直出形态):转
+///   base64 入库。
+///
+/// 其余形态(含解码后非 armored 的 base64、多行、空串)一律拒绝。
+fn normalize_sig_to_base64(text: &str) -> Option<String> {
+    use base64::Engine as _;
+    if text.starts_with("untrusted comment:") {
+        return Some(base64::engine::general_purpose::STANDARD.encode(text));
+    }
+    // .sig 文件是单行 base64:含空白/空串一律视为非法形态
+    if text.is_empty() || text.contains(char::is_whitespace) {
+        return None;
+    }
+    let decoded = base64::engine::general_purpose::STANDARD
+        .decode(text)
+        .ok()?;
+    let decoded_text = std::str::from_utf8(&decoded).ok()?;
+    decoded_text
+        .starts_with("untrusted comment:")
+        .then(|| text.to_string())
+}
+
+/// 为安装包资产补传 minisign 签名(Tauri 更新清单 signature 字段)。
 ///
 /// 语义:签名是资产的**附属**,不是独立资产 —— 直接写资产行的 `sig_content`
 /// 列。重传安装包会整行替换(签名随旧行删除)→ 该平台自动退出更新清单,
 /// 不可能给客户端配出「新包 + 旧签名」的死局。
+///
+/// 形态归一(2026-12-22 修复):插件消费的 signature 是 **base64**(与
+/// latest.json 同构),旧校验却只认 armored 明文 —— CI 直传 .sig 文件必被
+/// 400 拒,桌面靶因 has_sig=false 永远退出更新清单(应用内更新静默不可用)。
+/// 现两种形态都接受、统一按 base64 入库,见 `normalize_sig_to_base64`。
 async fn upload_sig(
     State(app): State<AppState>,
     Path(asset_id): Path<String>,
@@ -830,15 +868,15 @@ async fn upload_sig(
     let text = std::str::from_utf8(&bytes)
         .map_err(|_| (StatusCode::BAD_REQUEST, "签名必须是 UTF-8 文本".to_string()))?
         .trim();
-    if !text.starts_with("untrusted comment:") {
+    let Some(sig_b64) = normalize_sig_to_base64(text) else {
         return Err((
             StatusCode::BAD_REQUEST,
-            "不是 minisign 签名(缺少 untrusted comment: 头)".to_string(),
+            "不是 minisign 签名(既非 tauri .sig 的 base64,也非 armored 文本)".to_string(),
         ));
-    }
+    };
 
     let updated = sqlx::query("UPDATE release_assets SET sig_content = $1 WHERE id = $2")
-        .bind(text)
+        .bind(&sig_b64)
         .bind(&asset_id)
         .execute(&app.pool)
         .await
@@ -993,6 +1031,36 @@ fn pub_date_rfc3339(ms: i64) -> Option<String> {
     chrono::DateTime::from_timestamp_millis(ms).map(|d| d.to_rfc3339())
 }
 
+/// 公网基址(桌面 Tauri 清单的绝对 url 用,2026-12-22 修复):scheme 取
+/// X-Forwarded-Proto 首个合法值(Caddy 反代必写;回环直连冒烟缺省 http),
+/// host 取 Host 头。插件以 `Url` 反序列化清单 url 字段,相对路径会让检查
+/// 更新在反序列化阶段直接报错。
+///
+/// 信任边界:清单响应本身无签名,但 URL 被篡改也无法通过插件的 minisign
+/// 验签(签名锚定的是工件字节,不是地址);且 8080 仅监听回环、公网流量
+/// 必经 Caddy(Host 即真实域名),Header 注入面收敛。
+fn public_base_url(headers: &HeaderMap) -> Result<String, ApiError> {
+    let host = headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|h| {
+            !h.is_empty()
+                && h.len() <= 253
+                && !h.contains(['/', '\\'])
+                && !h.contains(char::is_whitespace)
+        })
+        .ok_or((StatusCode::BAD_REQUEST, "Host 头缺失或非法".to_string()))?;
+    let scheme = headers
+        .get("x-forwarded-proto")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(',').next())
+        .map(str::trim)
+        .filter(|s| *s == "http" || *s == "https")
+        .unwrap_or("http");
+    Ok(format!("{scheme}://{host}"))
+}
+
 #[derive(Serialize)]
 struct TauriPlatformJson {
     signature: String,
@@ -1094,6 +1162,7 @@ async fn manifest_candidates(
 async fn update_manifest(
     Path(target): Path<String>,
     State(app): State<AppState>,
+    headers: HeaderMap,
 ) -> Result<Response, ApiError> {
     let Some(target) = parse_target(&target) else {
         return Err((StatusCode::NOT_FOUND, "未知更新靶".to_string()));
@@ -1114,12 +1183,15 @@ async fn update_manifest(
                     "发布时间非法".to_string(),
                 ));
             };
+            // 插件按绝对 Url 反序列化(ReleaseManifestPlatform.url: Url),
+            // 相对路径会让检查更新直接失败 —— 用反代头拼公网基址
+            let base = public_base_url(&headers)?;
             let mut platforms = HashMap::new();
             platforms.insert(
                 tauri_key,
                 TauriPlatformJson {
                     signature: c.sig_content.unwrap_or_default(),
-                    url: format!("/api/public/download/{}", c.asset_id),
+                    url: format!("{base}/api/public/download/{}", c.asset_id),
                 },
             );
             Ok((
@@ -1357,10 +1429,49 @@ mod tests {
     }
 
     #[test]
-    fn minisign_prefix_is_required_shape() {
-        // upload_sig 的校验逻辑锚点:真实 minisign 签名以 untrusted comment: 开头
-        let real = "untrusted comment: signature from minisign secret key\nRWQabcd=\n";
-        assert!(real.starts_with("untrusted comment:"));
-        assert!(!"dGhpcyBpcyBub3QgYSBzaWc=".starts_with("untrusted comment:"));
+    fn sig_normalization_canonicalizes_to_base64() {
+        use base64::Engine as _;
+        let armored = "untrusted comment: signature from tauri secret key\n\
+                       RURrZ1Z6\n\
+                       trusted comment: timestamp:1797874510\tfile:a.exe\tversion:0.2.1\n\
+                       Z2xvYmFs\n";
+        let b64 = base64::engine::general_purpose::STANDARD.encode(armored);
+        // tauri .sig 文件(base64 单行,CI/first-release.sh 直传)→ 原样入库
+        assert_eq!(normalize_sig_to_base64(&b64).as_deref(), Some(b64.as_str()));
+        // armored 明文(minisign CLI 直出)→ 转 base64 入库
+        assert_eq!(
+            normalize_sig_to_base64(armored).as_deref(),
+            Some(b64.as_str())
+        );
+        // 解码后非 armored 的 base64 / 垃圾文本 / 空串 / 多行 base64 → 拒
+        let not_sig = base64::engine::general_purpose::STANDARD.encode("hello world");
+        assert_eq!(normalize_sig_to_base64(&not_sig), None);
+        assert_eq!(normalize_sig_to_base64("dGhpcyBpcyBub3QgYSBzaWc="), None);
+        assert_eq!(normalize_sig_to_base64(""), None);
+        assert_eq!(normalize_sig_to_base64(&format!("{b64}\n{b64}")), None);
+    }
+
+    #[test]
+    fn public_base_url_follows_forwarded_headers() {
+        let mut h = HeaderMap::new();
+        h.insert(header::HOST, "pomoflow.szdcxd.com.cn".parse().unwrap());
+        h.insert("x-forwarded-proto", "https".parse().unwrap());
+        assert_eq!(
+            public_base_url(&h).unwrap(),
+            "https://pomoflow.szdcxd.com.cn"
+        );
+        // 多跳代理:X-Forwarded-Proto 取首个合法值
+        h.insert("x-forwarded-proto", "https, http".parse().unwrap());
+        assert_eq!(
+            public_base_url(&h).unwrap(),
+            "https://pomoflow.szdcxd.com.cn"
+        );
+        // 回环直连(本机冒烟):无 XFP → http + Host 原样
+        let loopback = HeaderMap::from_iter([(header::HOST, "127.0.0.1:8080".parse().unwrap())]);
+        assert_eq!(public_base_url(&loopback).unwrap(), "http://127.0.0.1:8080");
+        // Host 缺失 / Host 注入路径 → 400
+        assert!(public_base_url(&HeaderMap::new()).is_err());
+        let evil = HeaderMap::from_iter([(header::HOST, "evil.com/x".parse().unwrap())]);
+        assert!(public_base_url(&evil).is_err());
     }
 }
