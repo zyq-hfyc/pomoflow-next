@@ -28,9 +28,11 @@
 | 备份脚本 + cron(systemd 形态,7 天滚动) | `deploy/backup.sh` + `deploy/cron.d/pomoflow-backup` | §9 |
 | 首发脚本(**12-22 修订**:工件+.sig 对齐 CI) | `services/sync-server/deploy/first-release.sh` | §11 收尾① |
 
-> 备用物料(白天机 12-22 上午已制备):`D:\pomoflow-transfer\pomoflow-server-src.tgz`
-> (git archive tracked 全包 ≈18MB,sha256 同目录留底)—— 手册 §3.2 方式 B 用;
-> 仓库 PUBLIC,默认走方式 A 服务器直接 clone,该包仅应急。
+> ⚠️ 白天机 12-22 上午曾制 `D:\pomoflow-transfer\pomoflow-server-src.tgz`
+> (源码离线包)—— **已过期勿用,建议删除**:不含当晚更新链修复(c6e743b)
+> 与 deploy/ 物料,拿它部署会编出带 bug 的 sync-server。仓库 PUBLIC,默认
+> 方式 A 服务器直接 clone;真需离线包(服务器连不上 GitHub)时,先
+> `git pull` 到最新 main 再按手册 §3.2 现场 `git archive` 重制。
 >
 > 已退役旧物料(**勿用**):`services/sync-server/deploy/` 下的
 > `docker-compose.prod.yml` / `nginx-pomoflow.conf` / `backup.sh`(docker 形态),
