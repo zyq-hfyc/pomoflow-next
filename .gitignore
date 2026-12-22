@@ -111,3 +111,6 @@ apps/mobile/android/pomoflow-release.keystore
 
 # 本地 dev 构建的 admin-bff 可执行文件(手工重启后管用,绝不入仓)
 .dev-bin/
+
+# 本地 go build 产物(联调脚本在仓库内构建,不入仓)
+services/admin-bff/admin-bff.exe
