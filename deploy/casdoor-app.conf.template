@@ -1,0 +1,66 @@
+# Casdoor v4.38.0 生产 conf/app.conf 模板(手册 §7.6 步骤 4)
+# 基线 = 2026-12-22 本地全链路联调通过的配置(五坑全实测);
+# 用法:放 /opt/casdoor/conf/app.conf,替换两处 <...>,chown casdoor + chmod 600。
+# 红线:含库密码与首启管理员密码,权限必须 600;改完密码轮换不落仓库。
+
+appname = casdoor
+# 仅回环监听,由 Caddy 反代 idp.szdcxd.com.cn;安全组【不开】8000
+httpport = 8000
+# beego 运行模式:prod 抑制错误页堆栈外泄(联调期为 dev;若行为异常可改回 dev 对照)
+runmode = prod
+copyrequestbody = true
+
+# ⚠️ 坑1(实测):DSN 必须 URL 式!官方文档的带引号空格式
+# ("user=... password=...")会让 beego ini 解析在该行断掉、后续键全空,
+# 启动直接 panic: dbname is empty(v4.38.0)。
+driverName = postgres
+dataSourceName = postgres://casdoor:<casdoor库密码>@127.0.0.1:5432/casdoor?sslmode=disable
+dbName = casdoor
+
+# 🔖 首启前生成(openssl rand -hex 16)并抄密码管理器;仅首次初始化 admin 账户时
+# 生效,之后控制台改密为准。不设 = admin 无密码(红线)。
+initAdminPassword = <首启管理员密码>
+
+tableNamePrefix =
+showSql = false
+redisEndpoint =
+defaultStorageProvider =
+isCloudIntranet = false
+authState = "casdoor"
+
+# 生产置空(联调机因本机网络环境配过 socks5;服务器直连,不走代理)
+socks5Proxy = ""
+
+verificationCodeTimeout = 10
+initScore = 0
+logPostOnly = true
+isUsernameLowered = false
+
+# ⚠️ 坑2(实测):origin 必须配!不配则 OIDC discovery 的 authorization_endpoint
+# 回落默认 http://<host>:7001,登录跳转全断。
+origin = https://idp.szdcxd.com.cn
+originFrontend =
+staticBaseUrl = "https://cdn.casbin.org"
+isDemoMode = false
+batchSize = 100
+showGithubCorner = false
+forceLanguage = ""
+defaultLanguage = "en"
+defaultApplication = "app-built-in"
+maxItemsForFlatMenu = 7
+enableErrorMask = false
+enableGzip = true
+inactiveTimeoutMinutes =
+ldapServerPort = 389
+ldapsCertId = ""
+ldapsServerPort = 636
+radiusServerPort = 1812
+radiusDefaultOrganization = "built-in"
+radiusSecret = "secret"
+quota = {"organization": -1, "user": -1, "application": -1, "provider": -1}
+# logs/ 目录须对 casdoor 用户可写(部署时 chown -R casdoor:casdoor /opt/casdoor)
+logConfig = {"adapter":"file", "filename": "logs/casdoor.log", "maxdays":99999, "perm":"0770"}
+initDataNewOnly = false
+initDataFile = "./init_data.json"
+# 随包默认值,勿改(前端实际内嵌于二进制,此行为 v4 出厂遗留)
+frontendBaseDir = "../cc_0"

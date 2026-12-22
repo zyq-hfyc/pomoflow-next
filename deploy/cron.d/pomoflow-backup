@@ -1,0 +1,3 @@
+# PomoFlow PG 每日备份 cron(手册 §9)—— 每天 03:17,输出进日志
+# 用法:cp 本文件到 /etc/cron.d/pomoflow-backup(文件名不能带点,cron.d 会忽略)
+17 3 * * * root /opt/pomoflow/backup.sh >> /var/log/pomoflow-backup.log 2>&1

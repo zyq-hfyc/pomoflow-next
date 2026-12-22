@@ -1,0 +1,21 @@
+# PomoFlow sync-server(手册 §5)
+# 用法:cp /opt/pomoflow-next/deploy/systemd/sync-server.service /etc/systemd/system/
+#      systemctl daemon-reload && systemctl enable --now sync-server
+[Unit]
+Description=PomoFlow sync-server
+After=network.target postgresql.service
+
+[Service]
+User=pomoflow
+Group=pomoflow
+EnvironmentFile=/opt/pomoflow/pomoflow.env
+ExecStart=/opt/pomoflow/bin/sync-server
+Restart=always
+RestartSec=3
+# 加固:只允许写 release-files 与 backups
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/pomoflow/release-files /opt/pomoflow/backups
+
+[Install]
+WantedBy=multi-user.target

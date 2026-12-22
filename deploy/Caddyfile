@@ -1,0 +1,30 @@
+# PomoFlow 生产 Caddyfile(手册 §6.2;IdP 站点见 §7.6,窗口 2 取消注释)
+# 用法:覆盖 /etc/caddy/Caddyfile(清空发行版示例内容)→ systemctl reload caddy
+#      → journalctl -u caddy -n 20 应见 certificate obtained successfully
+# 前置:DNS A 记录已生效、备案已生效、安全组 80/443 放行、系统时间正常(§6.2 checklist)。
+#
+# 注:pf-backend 块的 root 目录在窗口 1 就要存在(admin-dist 上传见 §7.2,
+# 纯静态无安全面,建议窗口 1 顺手传好,否则该域名请求 500 且 §6.3 冒烟不过)。
+
+pomoflow.szdcxd.com.cn {
+    # sync-server:官网 dist 静态托管 + 同步/public API 同源
+    reverse_proxy 127.0.0.1:8080
+}
+
+pf-backend.szdcxd.com.cn {
+    root * /opt/pomoflow/admin-dist
+    # /api/* 同源反代 admin-bff(窗口 2 §7.5 起服务;未起时 502 属预期)
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8090
+    }
+    # 其余路径 SPA 静态回退
+    handle {
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+# ===== 窗口 2(手册 §7.6 Casdoor IdP)取消注释 =====
+#idp.szdcxd.com.cn {
+#    reverse_proxy 127.0.0.1:8000
+#}

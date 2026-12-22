@@ -1,0 +1,19 @@
+# PomoFlow admin-bff(手册 §7.5)
+# 用法:cp /opt/pomoflow-next/deploy/systemd/admin-bff.service /etc/systemd/system/
+#      systemctl daemon-reload && systemctl enable --now admin-bff
+[Unit]
+Description=PomoFlow admin-bff
+After=network.target postgresql.service sync-server.service
+
+[Service]
+User=pomoflow
+Group=pomoflow
+EnvironmentFile=/opt/pomoflow/admin-bff.env
+ExecStart=/opt/pomoflow/bin/admin-bff
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

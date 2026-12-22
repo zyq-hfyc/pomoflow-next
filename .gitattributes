@@ -1,0 +1,6 @@
+# 部署物料在 Linux 服务器直接被 bash / systemd / Caddy / beego(Casdoor ini)消费,
+# CRLF 会炸:bash 报 `$'\r': command not found`、systemd unit 解析错、ini 键值带 \r。
+# 开发机 core.autocrlf=true(Windows),这里强制入仓与检出都是 LF。
+# (2026-12-22 物料化批:deploy/ 模板 + first-release.sh 跨机消费的防线)
+*.sh text eol=lf
+deploy/** text eol=lf

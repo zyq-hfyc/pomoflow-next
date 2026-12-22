@@ -1,0 +1,16 @@
+# Casdoor OIDC IdP(手册 §7.6 步骤 3)
+# 用法:cp /opt/pomoflow-next/deploy/systemd/casdoor.service /etc/systemd/system/
+#      systemctl daemon-reload && systemctl enable --now casdoor
+# 前置:/opt/casdoor 整目录 chown -R casdoor:casdoor(logs/ 与 conf/ 需可写/可读)
+[Unit]
+Description=Casdoor OIDC IdP
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/casdoor
+ExecStart=/opt/casdoor/casdoor
+Restart=on-failure
+User=casdoor
+
+[Install]
+WantedBy=multi-user.target
