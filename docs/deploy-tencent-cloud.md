@@ -5,8 +5,28 @@
 > **`pomoflow.szdcxd.com.cn`**,后管 + 后台 API 服务 **`pf-backend.szdcxd.com.cn`**
 > (同源挂载两公网域名,映射见 §6.2 域名表;历史上曾用 `119.29.172.134.nip.io`
 > 过渡,已退役 —— 0.2.1 受管版尚未发布,无存量客户端,切换零迁移成本)。
-> 写作日期:2026-11-23(域名版更新:2026-12-12)。本文是**操作手册**,每个代码块都可直接 SSH 进服务器后
+> 写作日期:2026-11-23(域名版更新:2026-12-12;**物料化修订:2026-12-22** ——
+> 配置全部模板化入仓 `deploy/`,构建产物预制为物料包,§0–§2 已完成)。
+> 本文是**操作手册**,每个代码块都可直接 SSH 进服务器后
 > 原样粘贴执行;标 ⚠️ 的地方停下来看清再敲,标 🔖 的值要**当场抄进密码管理器**。
+
+## 部署物料总览(2026-12-22 物料化修订)
+
+> 物料清单(BOM)权威版 → **[deploy/MATERIALS.md](../deploy/MATERIALS.md)**:
+> 每项物料的位置/状态/传输方式/归属窗口,部署前对照打勾。
+
+- **进度基线**:§0–§2 ✅ 已完成(2026-12-22)—— 安全组 22/80/443、SSH、
+  系统确认、基础工具 + swap + Rust 工具链、PostgreSQL + 库账号全部就绪
+- **配置物料**(仓库内 `deploy/`,随 §3.1 clone 自动到位):pomoflow.env /
+  admin-bff.env / casdoor app.conf 三模板 + Caddyfile + systemd unit ×3 +
+  backup.sh + cron —— 本手册 §4.3 起**一律 cp 模板改占位符,不再手工粘贴**
+- **实物物料包**(仓库外,yongc 机制备于 2026-12-22):
+  `D:\SoftWareInstall\deploy-bundle-v0.2.1\` —— website/admin dist(tar.gz)、
+  admin-bff Linux 静态二进制、Casdoor v4.38.0 Linux 包(sha256 已核对)、
+  v0.2.1 发布工件七件套(exe/AppImage/app.tar.gz/apk + 3 个 .sig,与 CI 入库
+  工件集对齐);含 MANIFEST.txt + sha256sums.txt,**经云盘/U 盘传到部署机**
+- **秘密物料**:INTERNAL_SERVICE_TOKEN(预生成,§4.2 注记)、PG 密码(§2.2
+  已抄录)、**QQ SMTP 授权码 = 当前唯一缺口**(用户 QQ 邮箱网页版生成,§5.1 前置)
 
 ## 架构(部署完成后的样子)
 
@@ -23,7 +43,7 @@ sync-server 另挂静态安装包卷 /opt/pomoflow/release-files(更新分发)
 
 ---
 
-## 0. 开始之前
+## 0. 开始之前 ✅ 已完成(2026-12-22,留档复核用)
 
 ### 0.1 腾讯云控制台:配置安全组(网页操作,不是命令)
 
@@ -60,7 +80,7 @@ free -h          # 看内存多大,决定 §1.2 的 swap 要不要做
 
 ---
 
-## 1. 基础环境
+## 1. 基础环境 ✅ 已完成(2026-12-22,留档复核用)
 
 ### 1.1 系统更新 + 基础工具
 
@@ -90,7 +110,7 @@ rustc --version    # 应输出 1.8x 以上
 
 ---
 
-## 2. PostgreSQL
+## 2. PostgreSQL ✅ 已完成(2026-12-22;PG 密码已抄密码管理器,留档复核用)
 
 ### 2.1 安装并启动
 
@@ -131,7 +151,11 @@ CREATE DATABASE pomoflow OWNER pomoflow;
 ## 3. 拿到源码并构建 sync-server
 
 `sync-server` 依赖同仓库的 `crates/core`(workspace path 依赖),所以要上传
-的不是单个目录,而是最小 workspace 子集。二选一:
+的不是单个目录,而是最小 workspace 子集。
+
+**仓库 PUBLIC 已确认(2026-12-22 实测):方式 A 为唯一默认路径**;方式 B 仅留
+作日后仓库转私有时的应急预案。clone 同时把 `deploy/` 配置物料一并带上服务器
+(§4.3 起全部 cp 模板,不再手工粘贴)。
 
 ### 3.1 方式 A:服务器直接 git clone(仓库为 public 时最省事)
 
@@ -212,28 +236,16 @@ uuidgen                # 🔖 5. SYNC_USER_ID(同步体系用户 UUID)
 
 ### 4.3 写环境文件
 
+模板在仓库里(随 §3.1 clone 到位),cp 后把 5 个 `<...>` 占位符换成 4.2 抄下的值
+(`SYNC_USER_ID` 用 uuidgen 的输出;`INTERNAL_SERVICE_TOKEN` 用**预生成值**):
+
 ```bash
+cp /opt/pomoflow-next/deploy/pomoflow.env.template /opt/pomoflow/pomoflow.env
 nano /opt/pomoflow/pomoflow.env
 ```
 
-粘贴以下内容并把 5 个 `<...>` 换成 4.2 抄下的值(`SYNC_USER_ID` 用 uuidgen 的输出):
-
-```ini
-# === 必填 ===
-DATABASE_URL=postgres://pomoflow:<PG密码>@127.0.0.1:5432/pomoflow
-SYNC_TOKEN=<1. SYNC_TOKEN>
-SYNC_USER_ID=<5. SYNC_USER_ID>
-JWT_SECRET=<2. JWT_SECRET>
-CODE_PEPPER=<3. CODE_PEPPER>
-INTERNAL_SERVICE_TOKEN=<4. 预生成值,勿重新生成 —— §4.2 注记>
-RELEASE_FILES_DIR=/opt/pomoflow/release-files
-WEBSITE_DIST_DIR=/opt/pomoflow/website-dist
-
-# === 可调(默认即可)===
-PORT=8080
-MAX_RELEASE_UPLOAD_BYTES=536870912
-```
-
+> - 模板尾部已带**注释状态的 SMTP 五变量**(§5.1 用):QQ 授权码就绪后去掉
+>   注释、填 `SMTP_PASS`、重启即启用;各变量语义与红线见模板头注释。
 > - `WEBSITE_DIST_DIR` 让 sync-server 同源静态托管官网 dist(生产官网域名
 >   `pomoflow.szdcxd.com.cn` 的 `/api/public/*` 与静态资源同 origin,免 CORS)。
 >   **目录必须事先存在**,否则 sync-server fail-fast:
@@ -255,31 +267,11 @@ chmod 600 /opt/pomoflow/pomoflow.env
 
 ## 5. systemd 常驻服务
 
+unit 文件在仓库里(加固项:`NoNewPrivileges` + `ProtectSystem=strict` +
+只允许写 release-files/backups),cp 即用:
+
 ```bash
-nano /etc/systemd/system/sync-server.service
-```
-
-粘贴:
-
-```ini
-[Unit]
-Description=PomoFlow sync-server
-After=network.target postgresql.service
-
-[Service]
-User=pomoflow
-Group=pomoflow
-EnvironmentFile=/opt/pomoflow/pomoflow.env
-ExecStart=/opt/pomoflow/bin/sync-server
-Restart=always
-RestartSec=3
-# 加固:只允许写 release-files 与 backups
-NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/opt/pomoflow/release-files /opt/pomoflow/backups
-
-[Install]
-WantedBy=multi-user.target
+cp /opt/pomoflow-next/deploy/systemd/sync-server.service /etc/systemd/system/
 ```
 
 启动并设开机自启:
@@ -315,17 +307,9 @@ curl -sS http://127.0.0.1:8080/api/public/releases    # 应返回 [] (空列表 
    后续升级路径(无期限):腾讯企业邮 `exmail.qq.com` 免费版绑定
    `szdcxd.com.cn`(DNSPod 加 MX + 所有权验证)建 `support@szdcxd.com.cn`,
    届时官网两处与本节 `SMTP_USER`/`SMTP_FROM` 一并替换。
-2. **追加 env**:`nano /opt/pomoflow/pomoflow.env`,文末加五变量
-   (企业邮升级时 HOST 换 `smtp.exmail.qq.com`、USER/FROM 换新址):
-
-   ```ini
-   SMTP_HOST=smtp.qq.com
-   SMTP_PORT=465
-   SMTP_USER=522988349@qq.com
-   SMTP_PASS=<授权码>
-   SMTP_FROM=522988349@qq.com
-   ```
-
+2. **启用 env**:`nano /opt/pomoflow/pomoflow.env`,把模板尾部**注释状态的五条
+   SMTP 行取消注释**,`SMTP_PASS` 填授权码(企业邮升级时 HOST 换
+   `smtp.exmail.qq.com`、USER/FROM 换新址)
 3. **重启生效**:`systemctl restart sync-server`,
    `journalctl -u sync-server -n 20` 应显示 **mail=smtp**(仍是 mail=log
    说明 SMTP_HOST 没读到)
@@ -363,37 +347,20 @@ apt update && apt install -y caddy
 本文其余位置(§6.3 冒烟、§10 Secrets 表、§11 故障排查)已直接使用真实域名,
 无占位符。受管客户端编译期烘焙地址 = `https://pomoflow.szdcxd.com.cn`(§10)。
 
-```bash
-nano /etc/caddy/Caddyfile
-```
-
-**清空示例内容**,只保留以下两个站点块:
-
-```caddyfile
-pomoflow.szdcxd.com.cn {
-    reverse_proxy 127.0.0.1:8080
-}
-
-pf-backend.szdcxd.com.cn {
-    root * /opt/pomoflow/admin-dist
-    handle /api/* {
-        reverse_proxy 127.0.0.1:8090
-    }
-    handle {
-        try_files {path} /index.html
-        file_server
-    }
-}
-```
-
-> 后管块语义:`/api/*` 同源反代到 admin-bff(后台 API 服务生产域名即
-> `pf-backend.szdcxd.com.cn`),其余路径走 SPA 静态回退;`admin-dist` 目录
-> 与上传见 §7.2。
+Caddyfile 在仓库里(两站点完整配置 + §7.6 的 idp 注释块已预置),覆盖发行版
+示例内容:
 
 ```bash
+cp /opt/pomoflow-next/deploy/Caddyfile /etc/caddy/Caddyfile
 systemctl reload caddy
 journalctl -u caddy -n 20 --no-pager   # 应看到 certificate obtained successfully 字样
 ```
+
+> 后管块语义:`/api/*` 同源反代到 admin-bff(后台 API 服务生产域名即
+> `pf-backend.szdcxd.com.cn`),其余路径走 SPA 静态回退。⚠️ 后管块的 `root`
+> 指向 `/opt/pomoflow/admin-dist`,**窗口 1 该目录就必须存在** —— 建议顺手
+> 执行 §7.2 把静态壳传上(纯静态无安全面),否则该域名请求 500 且 §6.3
+> 冒烟不全过。idp 注释块在窗口 2(§7.6)取消注释后 reload。
 
 Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 端口)并自动续期。
 
@@ -443,45 +410,66 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://pf-backend.szdcxd.com.cn/api/a
 
 ### 7.1 官网 dist(WEBSITE_DIST_DIR)
 
-本地(自己电脑):
+**方式一(默认):用物料包预制件** —— `website-dist.tar.gz`(yongc 机
+2026-12-22 从 main 构建,含联系邮箱修复等全部最新改动):
 
 ```bash
-cd apps/website && npm ci && npm run build
-scp -r dist/* root@119.29.172.134:/opt/pomoflow/website-dist/
+# 部署机(物料包路径按实际位置)
+scp <物料包>/website-dist.tar.gz root@119.29.172.134:/tmp/
 ```
 
-服务器:
-
 ```bash
+# 服务器
 mkdir -p /opt/pomoflow/website-dist
+tar xzf /tmp/website-dist.tar.gz -C /opt/pomoflow/website-dist
 chown -R pomoflow:pomoflow /opt/pomoflow/website-dist
 systemctl restart sync-server
 journalctl -u sync-server -n 5 --no-pager    # 启动行应含 website=on
 curl -sS http://127.0.0.1:8080/ | head -3    # 应返回官网 index.html
 ```
 
-### 7.2 后管 dist(admin-dist)
-
-本地:
+**方式二(备选,物料包制备后官网源码又改过才用)**:本地重建上传。⚠️ 仓库
+策略 package-lock 不入仓,**不能用 `npm ci`**(无 lockfile 必失败,旧版手册
+此处有误),用 `npm install --no-package-lock`(与 CI 同款):
 
 ```bash
-cd apps/admin && npm ci && npm run build
-scp -r dist/* root@119.29.172.134:/opt/pomoflow/admin-dist/
+cd apps/website && npm install --no-package-lock && npm run build
+scp -r dist/* root@119.29.172.134:/opt/pomoflow/website-dist/
 ```
 
-服务器(Caddy `file_server` 以 caddy 用户读):
+### 7.2 后管 dist(admin-dist)
+
+> 路线 C 注记:本节是**纯静态壳**(BFF/IdP 未上线前登录按钮 502,无安全面),
+> 建议**窗口 1 顺手上传** —— §6.2 Caddy 后管块的 `root` 目录必须存在,§6.3
+> 冒烟才能全过。BFF 与 IdP 仍按路线 C 留在窗口 2。
+
+**方式一(默认):用物料包预制件** —— `admin-dist.tar.gz`:
 
 ```bash
+# 部署机
+scp <物料包>/admin-dist.tar.gz root@119.29.172.134:/tmp/
+```
+
+```bash
+# 服务器(Caddy file_server 以 caddy 用户读)
 mkdir -p /opt/pomoflow/admin-dist
+tar xzf /tmp/admin-dist.tar.gz -C /opt/pomoflow/admin-dist
 chown -R caddy:caddy /opt/pomoflow/admin-dist
 ```
 
-### 7.3 admin-bff 编译与安装(本地交叉编译,服务器不装 Go)
+**方式二(备选,源码又改过才用)**:`cd apps/admin && npm install --no-package-lock
+&& npm run build`,再 `scp -r dist/* root@119.29.172.134:/opt/pomoflow/admin-dist/`
+(同 §7.1,**不能用 `npm ci`**)。
+
+### 7.3 admin-bff 安装(物料包已预制,服务器不装 Go)
+
+**方式一(默认):用物料包预编译件** —— `bin/admin-bff`(yongc 机 2026-12-22
+从 main 交叉编译:`CGO_ENABLED=0 GOOS=linux GOARCH=amd64 -trimpath -ldflags="-s -w"`,
+静态链接 ELF 已验证,无运行时依赖):
 
 ```bash
-cd services/admin-bff
-GOOS=linux GOARCH=amd64 go build -o admin-bff ./cmd/admin-bff
-scp admin-bff root@119.29.172.134:/opt/pomoflow/bin/admin-bff
+# 部署机
+scp <物料包>/bin/admin-bff root@119.29.172.134:/opt/pomoflow/bin/admin-bff
 ```
 
 服务器:
@@ -491,23 +479,26 @@ chown pomoflow:pomoflow /opt/pomoflow/bin/admin-bff
 chmod 755 /opt/pomoflow/bin/admin-bff
 ```
 
+**方式二(备选,BFF 源码又改过才用)**:本地(有 Go 的机器)
+`cd services/admin-bff && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath
+-ldflags="-s -w" -o admin-bff ./cmd/admin-bff` 再 scp;上传前跑 `go test ./...` 保绿。
+
 ### 7.4 环境文件(独立文件,不与 sync-server 混用)
 
+模板在仓库里(含 OIDC 六件套 + bootstrap 两变量 + 下载基址,占位符与红线注释
+齐全),cp 后填 `<...>`:
+
 ```bash
+cp /opt/pomoflow-next/deploy/admin-bff.env.template /opt/pomoflow/admin-bff.env
 nano /opt/pomoflow/admin-bff.env
 ```
 
-```ini
-PORT=8090
-DATABASE_URL=postgres://pomoflow:<PG密码>@127.0.0.1:5432/pomoflow
-INTERNAL_SERVICE_TOKEN=<与 §4.2 第 4 项同值>
-ADMIN_PUBLIC_URL=https://pf-backend.szdcxd.com.cn
-ADMIN_OIDC_ISSUER=<IdP issuer URL>
-ADMIN_OIDC_CLIENT_ID=<IdP 客户端 ID>
-ADMIN_OIDC_CLIENT_SECRET=<IdP 客户端密钥>
-ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/callback
-```
-
+> ⚠️ 模板比旧版手册多三行,均为 2026-12-22 审计新增:
+> `ADMIN_BOOTSTRAP_SUBJECT` / `ADMIN_BOOTSTRAP_DISPLAY_NAME`(§7.6 步骤 7 的
+> bootstrap 一次性窗口)与 **`RELEASE_DOWNLOAD_BASE_URL=https://pomoflow.szdcxd.com.cn`**
+> —— 后者 config.go 缺省 `http://127.0.0.1:8080`,生产不显式配置的话管理面
+> 「复制下载链接」复制出来的是**回环地址**(真缺口,本次物料化时补上)。
+>
 > - 与 sync-server 共库不共表(`admin_*` 四表启动时自动迁移,见
 >   `services/admin-bff/schema.sql`)。
 > - `ADMIN_COOKIE_SECURE` 保持默认 true(已全站 HTTPS);`ADMIN_IP_ALLOWLIST`
@@ -525,30 +516,10 @@ chmod 600 /opt/pomoflow/admin-bff.env
 
 ### 7.5 systemd 常驻
 
-```bash
-nano /etc/systemd/system/admin-bff.service
-```
-
-```ini
-[Unit]
-Description=PomoFlow admin-bff
-After=network.target postgresql.service sync-server.service
-
-[Service]
-User=pomoflow
-Group=pomoflow
-EnvironmentFile=/opt/pomoflow/admin-bff.env
-ExecStart=/opt/pomoflow/bin/admin-bff
-Restart=always
-RestartSec=3
-NoNewPrivileges=true
-ProtectSystem=strict
-
-[Install]
-WantedBy=multi-user.target
-```
+unit 文件在仓库里,cp 即用:
 
 ```bash
+cp /opt/pomoflow-next/deploy/systemd/admin-bff.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now admin-bff
 systemctl status admin-bff --no-pager
@@ -572,35 +543,31 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/api/auth/me   # 
    sudo -u postgres createdb -O casdoor casdoor
    ```
 
-3. **二进制部署**:下载 `casdoor_Linux_x86_64.tar.gz`(v4.38.0,**核对
-   checksums.txt**)→ 解压 `/opt/casdoor` → 专用用户
-   `useradd -r -s /usr/sbin/nologin casdoor` → systemd unit(同 §5/§7.5 模式):
+3. **二进制部署**:物料包已含 `casdoor_Linux_x86_64.tar.gz`(v4.38.0,sha256
+   `5373897854c1308e28695f8087e8b4cf0ea931cbb3193c80192ac0b6c931dfb2` 已在
+   yongc 机对照官方 checksums.txt 核验)→ scp 上传、解压 `/opt/casdoor` →
+   专用用户 `useradd -r -s /usr/sbin/nologin casdoor` →
+   `chown -R casdoor:casdoor /opt/casdoor`(logs/ 要可写、conf/ 要可读)→
+   systemd unit 在仓库里:`cp /opt/pomoflow-next/deploy/systemd/casdoor.service
+   /etc/systemd/system/`(与 §5/§7.5 同模式)
 
-   ```ini
-   [Unit]
-   Description=Casdoor OIDC IdP
-   After=network.target postgresql.service
+4. **conf/app.conf**:模板在仓库里(完整可用配置,基于 2026-12-22 本地全链路
+   联调通过版,五个实测坑已写成行内注释):
 
-   [Service]
-   WorkingDirectory=/opt/casdoor
-   ExecStart=/opt/casdoor/casdoor
-   Restart=on-failure
-   User=casdoor
-
-   [Install]
-   WantedBy=multi-user.target
+   ```bash
+   cp /opt/pomoflow-next/deploy/casdoor-app.conf.template /opt/casdoor/conf/app.conf
+   # 改两处 <...>:casdoor 库密码、initAdminPassword(🔖 openssl rand -hex 16 首启前生成)
+   chown casdoor:casdoor /opt/casdoor/conf/app.conf && chmod 600 /opt/casdoor/conf/app.conf
    ```
 
-4. **conf/app.conf 要点**(⚠️ 五条全为联调实测坑):
-   - `driverName = postgres`
-   - `dataSourceName = postgres://casdoor:<密码>@127.0.0.1:5432/casdoor?sslmode=disable`
-     —— **必须 URL 式**!官方文档的带引号空格式会让 beego ini 解析在该行断掉、
-     后续键全空,启动直接 panic `dbname is empty`(v4.38.0 实测)
-   - `origin = https://idp.szdcxd.com.cn` —— 不配则 discovery 的
+   五坑摘要(详见模板行内注释,全部 v4.38.0 实测):
+   - `dataSourceName` **必须 URL 式** DSN —— 官方文档的带引号空格式会让 beego
+     ini 解析在该行断掉、后续键全空,启动直接 panic `dbname is empty`
+   - `origin = https://idp.szdcxd.com.cn` 必配 —— 不配则 discovery 的
      authorization_endpoint 回落默认 7001 端口,OIDC 流程全断
-   - `httpport = 8000`(仅回环,Caddy 反代;**安全组不开 8000**)
-   - `initAdminPassword = <🔖 首启前生成>` —— 首启不设则 admin 无密码
-   - `socks5Proxy = ""`
+   - `httpport = 8000` 仅回环(Caddy 反代;**安全组不开 8000**)
+   - `initAdminPassword` 首启前必须设 —— 首启不设则 admin 无密码
+   - `socks5Proxy = ""` —— 生产不走代理(联调机因本机网络配过,模板已置空)
 5. **Caddy 第三站点块**(并入 §6.2 的 Caddyfile 后 reload,证书同前自动签):
 
    ```caddyfile
@@ -657,30 +624,14 @@ curl -sS http://127.0.0.1:8080/internal/releases
 
 ## 9. PostgreSQL 每日备份
 
-```bash
-nano /opt/pomoflow/backup.sh
-```
-
-粘贴:
+脚本与 cron 都在仓库里,cp 即用(每天 03:17,保留 7 天,输出进日志)。
+⚠️ `services/sync-server/deploy/backup.sh` 是**已退役 docker 形态**的旧脚本
+(读 POSTGRES_PASSWORD、pg_dump -Fc、14 天),生产用 `deploy/backup.sh`,勿混:
 
 ```bash
-#!/bin/bash
-# PomoFlow PG 每日备份:保留 7 天
-set -euo pipefail
-OUT=/opt/pomoflow/backups/pomoflow-$(date +%F).sql.gz
-sudo -u postgres pg_dump pomoflow | gzip > "$OUT"
-find /opt/pomoflow/backups -name 'pomoflow-*.sql.gz' -mtime +7 -delete
-```
-
-```bash
+cp /opt/pomoflow-next/deploy/backup.sh /opt/pomoflow/backup.sh
 chmod 700 /opt/pomoflow/backup.sh
-nano /etc/cron.d/pomoflow-backup
-```
-
-粘贴(每天 03:17 执行,输出进日志):
-
-```cron
-17 3 * * * root /opt/pomoflow/backup.sh >> /var/log/pomoflow-backup.log 2>&1
+cp /opt/pomoflow-next/deploy/cron.d/pomoflow-backup /etc/cron.d/pomoflow-backup
 ```
 
 手动验证一次:
@@ -790,8 +741,13 @@ curl -sS -X POST -H "$AUTH" $BASE/internal/releases/<id>/unpublish
 curl -sS -X POST -H "$AUTH" $BASE/internal/assets/<asset_id>/unlist
 curl -sS -X POST -H "$AUTH" $BASE/internal/assets/<asset_id>/list
 
-# 首版一条龙(建版本+传安装包+publish,见脚本头注释的目录命名约定)
-cd /opt/pomoflow/services/sync-server/deploy && ./first-release.sh <版本号> <安装包目录>
+# 首版一条龙(建版本+传安装包+publish)。2026-12-22 修订:工件集与 .sig
+# 对齐 CI(release.yml)—— 桌面三平台 exe/AppImage/app.tar.gz 必须带同名 .sig
+# (更新清单端点只认有签名条目),安装包目录 = 物料包 release-artifacts/ 七件套。
+# 脚本从 services/sync-server/.env 读令牌 —— 生产先做一次性软链(旧版手册此处
+# 路径误写 /opt/pomoflow/...,clone 实际在 /opt/pomoflow-next):
+ln -sf /opt/pomoflow/pomoflow.env /opt/pomoflow-next/services/sync-server/.env
+cd /opt/pomoflow-next/services/sync-server/deploy && ./first-release.sh <版本号> <安装包目录>
 ```
 
 想要 GUI 而不把后管部署上生产:SSH 隧道 + 本机 BFF(假登录只存在本机,

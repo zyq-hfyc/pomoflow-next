@@ -28,6 +28,10 @@
 | 备份脚本 + cron(systemd 形态,7 天滚动) | `deploy/backup.sh` + `deploy/cron.d/pomoflow-backup` | §9 |
 | 首发脚本(**12-22 修订**:工件+.sig 对齐 CI) | `services/sync-server/deploy/first-release.sh` | §11 收尾① |
 
+> 备用物料(白天机 12-22 上午已制备):`D:\pomoflow-transfer\pomoflow-server-src.tgz`
+> (git archive tracked 全包 ≈18MB,sha256 同目录留底)—— 手册 §3.2 方式 B 用;
+> 仓库 PUBLIC,默认走方式 A 服务器直接 clone,该包仅应急。
+>
 > 已退役旧物料(**勿用**):`services/sync-server/deploy/` 下的
 > `docker-compose.prod.yml` / `nginx-pomoflow.conf` / `backup.sh`(docker 形态),
 > `docs/腾讯云部署runbook.md`(头部已注退役)。
