@@ -393,7 +393,8 @@ Caddy 会自动向 Let's Encrypt 申请证书(HTTP-01 验证走安全组的 80 �
 
 1. DNS:注册商处**两条** A 记录 `pomoflow` / `pf-backend` → `119.29.172.134`,
    均已生效(`ping pomoflow.szdcxd.com.cn` 与 `ping pf-backend.szdcxd.com.cn`
-   都返回该 IP 即生效)
+   都返回该 IP 即生效;12-21 已配并实测)。第三条 `idp`(§7.6 IdP 用)属
+   下个运维窗口,可提前加
 2. **备案已生效**:管局审核通过且腾讯云接入备案完成 —— 未备案的域名解析到
    国内服务器,80/443 会被服务商标记阻断(表现为连接超时而非报错)
 3. 安全组 80/443 放行(§0.1)
@@ -427,8 +428,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://pf-backend.szdcxd.com.cn/api/a
 > 前置:§5 sync-server 已运行、§6 Caddy 双域名证书签发成功。
 >
 > **本次执行范围(2026-12-21 决策,路线 C)**:§7.1 官网 dist 照常执行;
-> **§7.2–7.5 后管相关暂缓**(OIDC IdP 未选型,登记于协作任务清单),
-> 下个运维窗口与自建 IdP 一并执行。暂缓期的发布/下架走
+> **§7.2–7.6 后管与 IdP 相关暂缓**,下个运维窗口一并执行(IdP 选型已定案
+> Casdoor v4.38.0,ADR-014,12-22 晚本地联调全通,部署步骤见 §7.6 ——
+> §7.6 是 §7.2–7.5 的前置)。暂缓期的发布/下架走
 > §11「发布运维速查(无后管期通道)」。
 
 ### 7.1 官网 dist(WEBSITE_DIST_DIR)
@@ -495,7 +497,7 @@ ADMIN_PUBLIC_URL=https://pf-backend.szdcxd.com.cn
 ADMIN_OIDC_ISSUER=<IdP issuer URL>
 ADMIN_OIDC_CLIENT_ID=<IdP 客户端 ID>
 ADMIN_OIDC_CLIENT_SECRET=<IdP 客户端密钥>
-ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/oidc/callback
+ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/callback
 ```
 
 > - 与 sync-server 共库不共表(`admin_*` 四表启动时自动迁移,见
@@ -504,8 +506,9 @@ ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/oidc/callback
 >   保持默认仅 127.0.0.1 —— 公网流量全走 Caddy 同源反代,源地址即本机回环。
 > - ⚠️ `ADMIN_DEV_FAKE_LOGIN` **生产禁止设置**(admin-bff README 硬约束:
 >   生产配置到不了假登录路径)。
-> - OIDC IdP 选型与客户端登记为遗留项(协作清单登记):三件套未填前
->   admin-bff fail-fast,后管生产登录不可用。
+> - OIDC IdP 选型已定案 **Casdoor v4.38.0**(ADR-014;12-22 晚本地联调全通):
+>   生产部署步骤见 §7.6。§7.6 未执行前四件套未填,admin-bff fail-fast,
+>   后管生产登录不可用(设计如此)。
 
 ```bash
 chown pomoflow:pomoflow /opt/pomoflow/admin-bff.env
@@ -544,6 +547,84 @@ systemctl status admin-bff --no-pager
 journalctl -u admin-bff -n 20 --no-pager
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/api/auth/me   # 401 = 正常在跑
 ```
+
+### 7.6 IdP(Casdoor)生产部署 —— §7.2–7.5 的前置,同属下个运维窗口
+
+> 选型定案:**Casdoor v4.38.0**(理由见 `pomoflow/docs/architecture.md`
+> **ADR-014**)。2026-12-22 晚已在 yongc 机全链路联调通过(登录 → bootstrap
+> 超管 → RBAC → 审计 → 二次登录),下列坑位均实测;本机可复现栈
+> `scripts/dev-up-oidc.sh`(portable PG + Casdoor + 真 OIDC)。
+
+1. **第三条 DNS A 记录**:DNSPod 加 `idp` → `119.29.172.134`(操作同 §6.2;
+   可提前加,不影响本批部署)。
+2. **PG 库**(复用 §2 既有 PostgreSQL):
+
+   ```bash
+   sudo -u postgres createuser -P casdoor          # 🔖 密码进密码管理器
+   sudo -u postgres createdb -O casdoor casdoor
+   ```
+
+3. **二进制部署**:下载 `casdoor_Linux_x86_64.tar.gz`(v4.38.0,**核对
+   checksums.txt**)→ 解压 `/opt/casdoor` → 专用用户
+   `useradd -r -s /usr/sbin/nologin casdoor` → systemd unit(同 §5/§7.5 模式):
+
+   ```ini
+   [Unit]
+   Description=Casdoor OIDC IdP
+   After=network.target postgresql.service
+
+   [Service]
+   WorkingDirectory=/opt/casdoor
+   ExecStart=/opt/casdoor/casdoor
+   Restart=on-failure
+   User=casdoor
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+4. **conf/app.conf 要点**(⚠️ 五条全为联调实测坑):
+   - `driverName = postgres`
+   - `dataSourceName = postgres://casdoor:<密码>@127.0.0.1:5432/casdoor?sslmode=disable`
+     —— **必须 URL 式**!官方文档的带引号空格式会让 beego ini 解析在该行断掉、
+     后续键全空,启动直接 panic `dbname is empty`(v4.38.0 实测)
+   - `origin = https://idp.szdcxd.com.cn` —— 不配则 discovery 的
+     authorization_endpoint 回落默认 7001 端口,OIDC 流程全断
+   - `httpport = 8000`(仅回环,Caddy 反代;**安全组不开 8000**)
+   - `initAdminPassword = <🔖 首启前生成>` —— 首启不设则 admin 无密码
+   - `socks5Proxy = ""`
+5. **Caddy 第三站点块**(并入 §6.2 的 Caddyfile 后 reload,证书同前自动签):
+
+   ```caddyfile
+   idp.szdcxd.com.cn {
+       reverse_proxy 127.0.0.1:8000
+   }
+   ```
+
+6. **组织 + 应用 + 用户登记**(Casdoor 控制台 `https://idp.szdcxd.com.cn`):
+   - 新建组织 `pomoflow` —— **管理员用户不放 built-in**(v4 策略:built-in 组织
+     全员全局管理员且禁止加用户)
+   - 新建应用 `pomoflow-admin`(挂组织 pomoflow):**Signin methods 手动勾
+     Password**(联调实测:克隆应用会丢登录方式只剩 Face ID);Redirect URI 填
+     `https://pf-backend.szdcxd.com.cn/api/auth/callback`(**无 `/oidc` 段**,
+     BFF 实际路由即此);clientId / clientSecret 🔖 记密码管理器
+   - 组织 pomoflow 下建管理员用户;**记下其 Id(UUID,非用户名)** —— 即 OIDC sub
+7. **§7.4 env 填真值**:
+
+   ```ini
+   ADMIN_OIDC_ISSUER=https://idp.szdcxd.com.cn
+   ADMIN_OIDC_CLIENT_ID=<clientId>
+   ADMIN_OIDC_CLIENT_SECRET=<clientSecret>
+   ADMIN_OIDC_REDIRECT_URL=https://pf-backend.szdcxd.com.cn/api/auth/callback
+   ADMIN_BOOTSTRAP_SUBJECT=<管理员用户 UUID>      # 一次性窗口,首登成功即关闭
+   ADMIN_BOOTSTRAP_DISPLAY_NAME=<显示名>
+   ```
+
+   重启 admin-bff → 访问 `https://pf-backend.szdcxd.com.cn` → Casdoor 登录 →
+   首登 bootstrap 为 emergency_admin(全权限矩阵),后续成员走后管「后台授权」页授权流。
+8. **红线**:initAdminPassword 仅首启生效,之后控制台改密并入密码管理器;
+   client secret / 库密码不落盘;IdP 仅经 idp 域暴露登录页,`/internal/*` 与
+   8000/8090 照旧不暴露公网。
 
 ---
 
