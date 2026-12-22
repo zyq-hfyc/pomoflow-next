@@ -143,23 +143,31 @@ cd pomoflow-next
 
 ### 3.2 方式 B:本地打包上传(私有仓库时)
 
-**在你自己的电脑上**(Git Bash):
+**在你自己的电脑上**(Git Bash):用 `git archive` 打包(只含 tracked 文件,
+自然排除 .git / node_modules / target / dist,约 18MB):
 
 ```bash
-cd /d/study/ai_coding/myproject/pomoflow-next
-tar czf /tmp/pomoflow-src.tgz \
-  Cargo.toml Cargo.lock rust-toolchain.toml \
-  crates/core services/sync-server
+cd d:/pomoflow-next
+git archive --format=tar.gz --prefix=pomoflow-src/ -o /tmp/pomoflow-src.tgz HEAD
+sha256sum /tmp/pomoflow-src.tgz          # 抄下,上传后服务器核对
 scp /tmp/pomoflow-src.tgz root@119.29.172.134:/opt/
 ```
 
-**回到服务器**:
+**回到服务器**(先核对校验和再解包):
 
 ```bash
-cd /opt && tar xzf pomoflow-src.tgz -C pomoflow-src --one-top-level 2>/dev/null || \
-  (mkdir -p pomoflow-src && tar xzf pomoflow-src.tgz -C pomoflow-src)
+cd /opt && sha256sum pomoflow-src.tgz     # 与本地值一致才继续
+mkdir -p pomoflow-src && tar xzf pomoflow-src.tgz -C pomoflow-src --strip-components=1
 cd pomoflow-src
 ```
+
+> ⚠️ **不要手写「只含 sync-server」的剥离包**(2026-12-22 两度实测踩坑):
+> cargo 解析根 manifest 后会加载**全部 workspace members** —— 缺
+> `apps/desktop` / `tools/migrate-v1` 目录直接报 failed to load manifest;
+> 只保留这两个成员的 `Cargo.toml` 仍报(`[lib]` / `[[bin]]` 声明的靶文件
+> src/lib.rs / src/main.rs 不存在)。服务器确实不编译任何 app 代码(见 §3.3
+> 只 build `-p sync-server`),但源码包必须 workspace 完整 —— 「剥离」发生在
+> 构建产物层(§7.1 官网 dist、§7.3 BFF 二进制都是本地产物上传),不在源码包层。
 
 ### 3.3 编译(约 3~8 分钟,有 swap 就不怕)
 
