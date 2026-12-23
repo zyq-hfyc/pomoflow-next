@@ -211,6 +211,22 @@ cargo build --release -p sync-server --locked
 cp target/release/sync-server /opt/sync-server-bin    # 先放到 /opt,后面搬进正式目录
 ```
 
+> ⚠️ **国内服务器 crates.io 直连易被掐**(2026-12-23 实测:HTTP/2
+> PROTOCOL_ERROR 反复重试失败)。换字节 rsproxy 镜像后 2m38s 编译通过,
+> 已下载缓存不浪费,`--locked` 零漂移:
+>
+> ```bash
+> mkdir -p ~/.cargo && cat > ~/.cargo/config.toml <<'EOF'
+> [source.crates-io]
+> replace-with = 'rsproxy-sparse'
+> [source.rsproxy-sparse]
+> registry = "sparse+https://rsproxy.cn/index/"
+> EOF
+> cargo build --release -p sync-server --locked
+> ```
+>
+> (文件在 root 家目录,不在仓库 —— 符合「工具链配置不入仓」约定。)
+
 🔖 无需抄写;记好产物路径 `/opt/sync-server-bin`。
 
 ---
