@@ -20,11 +20,22 @@
 - **配置物料**(仓库内 `deploy/`,随 §3.1 clone 自动到位):pomoflow.env /
   admin-bff.env / casdoor app.conf 三模板 + Caddyfile + systemd unit ×3 +
   backup.sh + cron —— 本手册 §4.3 起**一律 cp 模板改占位符,不再手工粘贴**
-- **实物物料包**(仓库外,yongc 机制备于 2026-12-22):
-  `D:\SoftWareInstall\deploy-bundle-v0.2.1\` —— website/admin dist(tar.gz)、
-  admin-bff Linux 静态二进制、Casdoor v4.38.0 Linux 包(sha256 已核对)、
-  v0.2.1 发布工件七件套(exe/AppImage/app.tar.gz/apk + 3 个 .sig,与 CI 入库
-  工件集对齐);含 MANIFEST.txt + sha256sums.txt,**经云盘/U 盘传到部署机**
+- **实物物料包**(仓库外,yongc 机制备于 2026-12-22;**12-23 起部署机 = yongc
+  机**,原地即用免跨机传输):`D:\SoftWareInstall\deploy-bundle-v0.2.1\` ——
+  website/admin dist(tar.gz)、admin-bff Linux 静态二进制、Casdoor v4.38.0
+  Linux 包(sha256 已核对)、v0.2.1 发布工件七件套(exe/AppImage/app.tar.gz/
+  apk + 3 个 .sig,与 CI 入库工件集对齐);含 MANIFEST.txt + sha256sums.txt。
+  **服务器落包约定**(Git Bash 三步,校验和以打包输出为准):
+
+  ```bash
+  echo "0cc59539ebf7d9ce150ebfa99ba8c70512bdf356b595dbc9ee2421fbb2b0d2f0 *deploy-bundle-v0.2.1.tar.gz" | sha256sum -c
+  scp D:/SoftWareInstall/deploy-bundle-v0.2.1.tar.gz root@119.29.172.134:/root/
+  # 服务器:mkdir -p /root/deploy-bundle && tar xzf /root/deploy-bundle-v0.2.1.tar.gz \
+  #   -C /root/deploy-bundle --strip-components=1 && cd /root/deploy-bundle && sha256sum -c sha256sums.txt
+  ```
+
+  11 项全 ✔ 后,下文所有 `<物料包>` 均指 `/root/deploy-bundle`,各章就地
+  `cp /root/deploy-bundle/<文件> /tmp/` 取用。
 - **秘密物料**:INTERNAL_SERVICE_TOKEN(预生成,§4.2 注记)、PG 密码(§2.2
   已抄录)、**QQ SMTP 授权码 = 当前唯一缺口**(用户 QQ 邮箱网页版生成,§5.1 前置)
 
@@ -414,8 +425,8 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://pf-backend.szdcxd.com.cn/api/a
 2026-12-22 从 main 构建,含联系邮箱修复等全部最新改动):
 
 ```bash
-# 部署机(物料包路径按实际位置)
-scp <物料包>/website-dist.tar.gz root@119.29.172.134:/tmp/
+# 物料包已按总览落包约定在服务器上,就地取用
+cp /root/deploy-bundle/website-dist.tar.gz /tmp/
 ```
 
 ```bash
@@ -446,8 +457,8 @@ scp -r dist/* root@119.29.172.134:/opt/pomoflow/website-dist/
 **方式一(默认):用物料包预制件** —— `admin-dist.tar.gz`:
 
 ```bash
-# 部署机
-scp <物料包>/admin-dist.tar.gz root@119.29.172.134:/tmp/
+# 物料包已按总览落包约定在服务器上,就地取用
+cp /root/deploy-bundle/admin-dist.tar.gz /tmp/
 ```
 
 ```bash
@@ -468,8 +479,8 @@ chown -R caddy:caddy /opt/pomoflow/admin-dist
 静态链接 ELF 已验证,无运行时依赖):
 
 ```bash
-# 部署机
-scp <物料包>/bin/admin-bff root@119.29.172.134:/opt/pomoflow/bin/admin-bff
+# 物料包已按总览落包约定在服务器上,就地取用
+cp /root/deploy-bundle/bin/admin-bff /opt/pomoflow/bin/admin-bff
 ```
 
 服务器:
