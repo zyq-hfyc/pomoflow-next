@@ -92,4 +92,23 @@ describe('App 官网单页', () => {
       uaSpy.mockRestore()
     }
   })
+
+  it('Android 卡片带悬停扫码二维码浮层(绝对地址),桌面平台没有', async () => {
+    render(<App />)
+    await screen.findByText('PomoFlow_0.3.0.apk')
+    const androidWrap = screen
+      .getByText('PomoFlow_0.3.0.apk')
+      .closest('.platform-card-wrap')
+    expect(androidWrap).not.toBeNull()
+    const popover = androidWrap!.querySelector('.qr-popover')
+    expect(popover).not.toBeNull()
+    expect(popover!.querySelector('svg')).not.toBeNull()
+    expect(popover!.getAttribute('data-url')).toBe(
+      `${window.location.origin}/api/public/download/asset-apk`,
+    )
+    const windowsWrap = screen
+      .getByText('PomoFlow_0.3.0_x64.exe')
+      .closest('.platform-card-wrap')
+    expect(windowsWrap!.querySelector('.qr-popover')).toBeNull()
+  })
 })

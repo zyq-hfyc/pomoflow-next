@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import { assetDownloadUrl, type PublicAsset, type PublicRelease } from '../api'
 import { formatBytes, formatDate } from '../lib/format'
 import {
@@ -6,6 +7,7 @@ import {
   detectPlatform,
   isPlatformId,
   platformLabel,
+  supportsQrDownload,
   type PlatformId,
 } from '../lib/platforms'
 import { PlatformIcon } from './PlatformIcon'
@@ -20,27 +22,19 @@ interface DownloadsProps {
   onRetry: () => void
 }
 
+/** 二维码内容必须是绝对 URL —— 手机扫码时相对路径打不开。 */
+function qrDownloadUrl(asset: PublicAsset): string {
+  return `${window.location.origin}${assetDownloadUrl(asset)}`
+}
+
 function PlatformCard({ platform, asset, detected }: {
   platform: (typeof PLATFORMS)[number]
   asset: PublicAsset | undefined
   detected: boolean
 }) {
-  if (!asset) {
-    return (
-      <div className="platform-card is-unavailable" aria-disabled="true">
-        <div className="platform-head">
-          <span className="platform-label">
-            <PlatformIcon id={platform.id} />
-            {platform.label}
-          </span>
-          {detected && <span className="platform-tag">当前平台</span>}
-        </div>
-        <span className="platform-note">{platform.note}</span>
-        <span className="platform-cta is-missing">敬请期待</span>
-      </div>
-    )
-  }
-  return (
+  const qrShown = asset !== undefined && supportsQrDownload(platform.id)
+
+  const card = asset ? (
     <a
       className={detected ? 'platform-card is-detected' : 'platform-card'}
       href={assetDownloadUrl(asset)}
@@ -65,6 +59,35 @@ function PlatformCard({ platform, asset, detected }: {
         </svg>
       </span>
     </a>
+  ) : (
+    <div className="platform-card is-unavailable" aria-disabled="true">
+      <div className="platform-head">
+        <span className="platform-label">
+          <PlatformIcon id={platform.id} />
+          {platform.label}
+        </span>
+        {detected && <span className="platform-tag">当前平台</span>}
+      </div>
+      <span className="platform-note">{platform.note}</span>
+      <span className="platform-cta is-missing">敬请期待</span>
+    </div>
+  )
+
+  return (
+    <div className="platform-card-wrap">
+      {card}
+      {qrShown && asset && (
+        <div
+          className="qr-popover"
+          role="tooltip"
+          aria-label={`手机扫码下载 ${platform.label} 版安装包`}
+          data-url={qrDownloadUrl(asset)}
+        >
+          <QRCodeSVG value={qrDownloadUrl(asset)} size={124} marginSize={0} />
+          <span className="qr-popover-hint">手机扫码 · 直接下载</span>
+        </div>
+      )}
+    </div>
   )
 }
 

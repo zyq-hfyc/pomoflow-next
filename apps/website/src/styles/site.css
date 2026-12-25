@@ -496,6 +496,61 @@ svg {
   margin-top: 2rem;
 }
 
+/* 移动平台下载卡 hover 弹扫码二维码浮层(2026-12-25,第一版效果保留):
+   桌面用户拿手机扫码直达 APK/ipa/HAP 下载。
+   弹出方向 = 卡片【下方】:移动三平台(android/ios/harmony)按 PLATFORMS
+   顺序固定落在网格最后一行,下方没有相邻卡片,向下弹零遮挡(触屏无
+   hover,用户直接点卡片下载不受影响)。 */
+.platform-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.platform-card-wrap .platform-card {
+  flex: 1;
+  /* 关键:允许卡片收缩到网格轨道宽 —— 缺这条时长文件名会把卡片撑破轨道,
+     DOM 靠后的相邻卡片绘制在上层,视觉上「后面的卡片盖住前面的一部分」
+     (2026-12-25 真机/桌面实测)。 */
+  min-width: 0;
+}
+
+.qr-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.9rem 0.7rem;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-xl);
+  background: var(--neutral-0);
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(-6px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out-expo),
+    transform var(--duration-fast) var(--ease-out-expo),
+    visibility var(--duration-fast) var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.platform-card-wrap:hover .qr-popover,
+.platform-card-wrap:focus-within .qr-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.qr-popover-hint {
+  font-size: 0.78rem;
+  color: var(--neutral-500);
+  white-space: nowrap;
+}
+
 .platform-card {
   display: flex;
   flex-direction: column;

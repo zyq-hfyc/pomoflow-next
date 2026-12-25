@@ -25,6 +25,20 @@ export function isPlatformId(value: string): value is PlatformId {
   return PLATFORMS.some((p) => p.id === value)
 }
 
+/**
+ * 移动平台:下载卡片 hover 弹「扫码下载」二维码浮层 —— 桌面平台不适用
+ * (手机扫不了 exe/deb)。iOS / 鸿蒙安装包上架后自动获得同样交互。
+ */
+export const QR_DOWNLOAD_PLATFORMS: readonly PlatformId[] = [
+  'android',
+  'ios',
+  'harmony',
+]
+
+export function supportsQrDownload(id: PlatformId): boolean {
+  return QR_DOWNLOAD_PLATFORMS.includes(id)
+}
+
 export function platformLabel(id: PlatformId): string {
   return PLATFORMS.find((p) => p.id === id)?.label ?? id
 }
