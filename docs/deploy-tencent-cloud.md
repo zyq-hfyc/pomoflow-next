@@ -250,7 +250,7 @@ openssl rand -hex 32   # 🔖 1. SYNC_TOKEN(数据同步令牌)
 openssl rand -hex 32   # 🔖 2. JWT_SECRET(登录会话签名)
 openssl rand -hex 32   # 🔖 3. CODE_PEPPER(邮箱验证码 HMAC)
 # 🔖 4. INTERNAL_SERVICE_TOKEN —— 勿现场生成!已预配置,见下方注记
-uuidgen                # 🔖 5. SYNC_USER_ID(同步体系用户 UUID)
+uuidgen                # 🔖 5. SYNC_USER_ID(同步体系用户 UUID;⚠️ 语义见下方注记)
 ```
 
 > ⚠️ **第 4 项例外(2026-12-21 晚已预生成并配入 GitHub secrets)**:
@@ -260,6 +260,14 @@ uuidgen                # 🔖 5. SYNC_USER_ID(同步体系用户 UUID)
 > §4.3 的 `INTERNAL_SERVICE_TOKEN=` **直接填该既有值**;若现场重新生成而不同步
 > 更新 GitHub secret,CI 打 tag 入库会被 401 拒绝(§11 故障排查「CI 入库步骤 warn」)。
 > 其余 4 项照常现场生成。
+>
+> ⚠️ **第 5 项 SYNC_USER_ID 语义(2026-12-24 生产实测教训)**:它不是随手随机值
+> —— 单账号体系里它应与「主力桌面端本地库的归属 ID」对齐(桌面库
+> `%APPDATA%\pomoflow\store.db` 的 `meta.user_id`)。按随机值部署时,受管桌面
+> **v0.2.1 及以下**首登/首注会被归属守卫拒绝(账号 ID 与本地归属永远对不上,
+> 死锁);修复流程见 §11 排障表「归属不一致」行。**v0.2.2 起桌面端已有空库
+> 自动采纳**(守卫对空库放行并采纳首个登录账号),全新设备不再依赖此对齐;
+> 静态 Token 同步通道(P1a 兼容回落)仍以它为账号 id。
 
 ### 4.3 写环境文件
 
@@ -350,6 +358,12 @@ curl -sS http://127.0.0.1:8080/api/public/releases    # 应返回 [] (空列表 
 ---
 
 ## 6. Caddy(HTTPS 反代,生产域名)
+
+> **⚠️ 执行顺序提示(与章节编号不同,2026-12-24 补)**:本章与 §7 的实际
+> 执行序 = **§6.1 → §7.2(后管静态壳,提前)→ §6.2 → §7.1 → §6.3 冒烟**。
+> 原因:Caddyfile 后管块的 `root` 目录(`/opt/pomoflow/admin-dist`)必须在
+> reload 前存在,否则该域名请求 500、§6.3 第三条冒烟必挂;§7.2 仅三行命令,
+> 提前执行成本为零(物料就地 `tar xzf`)。
 
 ### 6.1 安装
 
@@ -738,11 +752,12 @@ du -sh /opt/pomoflow/release-files /opt/pomoflow/backups
 |------|------|
 | `systemctl start sync-server` 失败 | `journalctl -u sync-server -e`:必需 env 缺失 / DATABASE_URL 密码错 |
 | Caddy 签证书失败 | 安全组 80 是否开放;DNS A 记录是否生效;**备案是否已生效**(未备案 80/443 被服务商标记阻断) |
-| 外部 curl 超时 | 安全组 443 未放行;Caddy 未起(`systemctl status caddy`);备案未生效 |
+| 外部 curl 超时 | 安全组 443 未放行(判别:**80 通而 443 连服务器自连公网也超时 = 典型漏配**,12-24 实测,控制台补规则立即生效);Caddy 未起(`systemctl status caddy`);备案未生效 |
 | CI 入库步骤 warn | GitHub secret `INTERNAL_SERVICE_TOKEN` 与服务器不一致 |
 | 客户端连不上同步 | `curl https://pomoflow.szdcxd.com.cn/api/public/releases` 是否通;受管版烘焙地址是否本机(`POMOFLOW_PROD_SERVER_URL`) |
 | 后管页面白屏 / 404 | `chown -R caddy:caddy /opt/pomoflow/admin-dist` 是否执行;Caddyfile 后管块 `root` 路径是否对 |
 | 后管 /api 502 | `systemctl status admin-bff`;`journalctl -u admin-bff -e`(常见:OIDC 三件套未填 fail-fast) |
+| 受管桌面首登/首注报「归属不一致」 | **v0.2.2 起空库已自动采纳**,仅本机有历史数据时报错(按错误信息备份清理即可)。v0.2.1 修复四步:① 桌面退出,读 `%APPDATA%\pomoflow\store.db` 的 meta.user_id(py -3 sqlite3);② 服务器 `pomoflow.env` 的 SYNC_USER_ID 对齐该值后 restart;③ 带 `Authorization: Bearer <SYNC_TOKEN>` 调 `/v1/auth/email/send-code` + `/v1/auth/register-email` **服务器侧预建 owner**(服务端首账号采纳:users 空且带有效静态 Token → 账号 id = SYNC_USER_ID);④ 桌面登录(勿再注册) |
 
 ### 发布运维速查(无后管期通道)
 
