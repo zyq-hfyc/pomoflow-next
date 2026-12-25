@@ -37,8 +37,9 @@ def apply(path: str, map_path: str) -> None:
     ns: dict = {}
     exec(io.open(map_path, encoding="utf-8").read(), ns)
     mapping = ns["MAP"]
-    i18n_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))),
-                             "i18n.dart")
+    abs_p = os.path.abspath(path)
+    lib_root = abs_p.split(os.sep + "lib" + os.sep)[0]
+    i18n_path = os.path.join(lib_root, "lib", "i18n.dart")
     i18n_s = io.open(i18n_path, encoding="utf-8").read()
 
     # 词典同步:DICT 里的新键批量插到 i18n.dart 的 _dict 闭合前

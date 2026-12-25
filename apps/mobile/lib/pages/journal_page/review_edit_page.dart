@@ -7,6 +7,7 @@ import '../../models/review_period.dart';
 import '../../providers/task_provider.dart';
 import '../../theme/tokens.dart';
 import '../review_page.dart';
+import '../../i18n.dart';
 
 /// 写复盘编辑页(改版原型「写复盘.png」):圆形返回 + 居中标题 + 右上历史入口;
 /// 日期步进胶囊(‹ 9月5日 周六 · 今天 ›)+ 日/周/月/年胶囊分段 +
@@ -55,9 +56,24 @@ class ReviewEditPage extends StatefulWidget {
 
 class _ReviewEditPageState extends State<ReviewEditPage> {
   /// 段标记(存储格式,四周期共用;改动需兼容旧文本解析)。
-  static const _markers = ['【进展】', '【亮点】', '【阻塞】', '【计划】'];
+  // 存储格式段标记(写入复盘文本,**保持中文不参与双语** —— 改动会破坏
+  // 旧文本解析;UI 展示层双语由词典负责)。
+  static const _markers = [
+    '【进展】',
+    '【亮点】',
+    '【阻塞】',
+    '【计划】',
+  ];
 
-  static const _weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  static List<String> get _weekdayLabels => [
+    I18n.t('journal.wdMon'),
+    I18n.t('journal.wdTue'),
+    I18n.t('journal.wdWed'),
+    I18n.t('journal.wdThu'),
+    I18n.t('journal.wdFri'),
+    I18n.t('journal.wdSat'),
+    I18n.t('journal.wdSun'),
+  ];
 
   late ReviewPeriod _period = widget.initialPeriod;
   late String _key =
@@ -193,38 +209,40 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
   /// 周期名(日:今天 / 周:这一周 / 月:这个月 / 年:今年)。
   String get _periodSpan => switch (_period) {
     ReviewPeriod.daily => '今天',
-    ReviewPeriod.weekly => '这一周',
-    ReviewPeriod.monthly => '这个月',
-    ReviewPeriod.yearly => '今年',
+    ReviewPeriod.weekly => I18n.t('review.thisWeek'),
+    ReviewPeriod.monthly => I18n.t('review.thisMonth'),
+    ReviewPeriod.yearly => I18n.t('review.thisYear'),
   };
 
   String get _nextSpan => switch (_period) {
     ReviewPeriod.daily => '明天',
-    ReviewPeriod.weekly => '下周',
-    ReviewPeriod.monthly => '下个月',
-    ReviewPeriod.yearly => '明年',
+    ReviewPeriod.weekly => I18n.t('review.nextWeek'),
+    ReviewPeriod.monthly => I18n.t('review.nextMonth'),
+    ReviewPeriod.yearly => I18n.t('review.nextYear'),
   };
 
   /// 进展段标题(日:今日 / 周:本周 / 月:本月 / 年:今年)。
   String get _progressSpan => switch (_period) {
-    ReviewPeriod.daily => '今日',
-    ReviewPeriod.weekly => '本周',
-    ReviewPeriod.monthly => '本月',
-    ReviewPeriod.yearly => '今年',
+    ReviewPeriod.daily => I18n.t('tasks.today'),
+    ReviewPeriod.weekly => I18n.t('tasks.thisWeek'),
+    ReviewPeriod.monthly => I18n.t('stats.thisMonth'),
+    ReviewPeriod.yearly => I18n.t('review.thisYear'),
   };
 
   List<String> get _sectionTitles => [
-    '$_progressSpan进展',
-    '学到什么 / 亮点',
-    '问题与阻塞',
-    '$_nextSpan计划',
+    I18n.t('review.progressSpan').replaceFirst('%s', _progressSpan),
+    I18n.t('review.highlightsLabel'),
+    I18n.t('review.blockersLabel'),
+    I18n.t('review.nextSpanPlan').replaceFirst('%s', _nextSpan),
   ];
 
   List<String> get _sectionHints => [
-    _period == ReviewPeriod.daily ? '今天完成了什么?' : '$_periodSpan推进了什么?',
-    '$_periodSpan哪部分做得顺手?有什么可复用的方法?',
-    '卡在哪里?需要谁的支持?',
-    '$_nextSpan最重要的 1–3 件事…',
+    _period == ReviewPeriod.daily
+        ? I18n.t('review.qDay')
+        : I18n.t('review.qPeriodPush').replaceFirst('%s', _periodSpan),
+    I18n.t('review.qPeriodSmooth').replaceFirst('%s', _periodSpan),
+    I18n.t('review.qBlockersQ'),
+    I18n.t('review.qNextTop3').replaceFirst('%s', _nextSpan),
   ];
 
   static const _sectionEmojis = ['📈', '💡', '🧱', '🎯'];
@@ -235,7 +253,9 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
     if (_period == ReviewPeriod.daily && anchor != null) {
       final base =
           '${anchor.month}月${anchor.day}日 ${_weekdayLabels[anchor.weekday - 1]}';
-      return _key == currentReviewKey(ReviewPeriod.daily) ? '$base · 今天' : base;
+      return _key == currentReviewKey(ReviewPeriod.daily)
+          ? I18n.t('journal.baseToday').replaceFirst('%s', base)
+          : base;
     }
     return reviewKeyLabel(_period, _key);
   }
@@ -298,10 +318,10 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
             ),
             onTap: () => Navigator.pop(context),
           ),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Text(
-                '写复盘',
+                I18n.t('review.writeReview'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ),
@@ -410,7 +430,7 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
     return Row(
       children: [
         Text(
-          '$_wordCount 字',
+          I18n.t('review.wordCount').replaceFirst('%s', _wordCount.toString()),
           style: TextStyle(fontSize: 12, color: theme.pfMuted),
         ),
         const Spacer(),
@@ -422,7 +442,7 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
           ),
           const SizedBox(width: 6),
           Text(
-            '已自动保存 $_savedAt',
+            I18n.t('review.autoSavedAt').replaceFirst('%s', _savedAt ?? ''),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,

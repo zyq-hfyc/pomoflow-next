@@ -8,6 +8,7 @@ import '../../sheets/journal_edit_sheet.dart';
 import '../../sheets/task_create_sheet.dart' show showTaskDetailSheet;
 import '../../theme/tokens.dart';
 import 'review_edit_page.dart';
+import '../../i18n.dart';
 
 /// 手账页 · 月历 segment(2026-09-15 月历改造批)。
 ///
@@ -57,7 +58,15 @@ class _MonthCalendarCardState extends State<_MonthCalendarCard> {
   Set<String>? _weeklyReviewKeys;
   bool? _hasMonthlyReview;
 
-  static const _weekdayLabels = ['一', '二', '三', '四', '五', '六', '日'];
+  static List<String> get _weekdayLabels => [
+    I18n.t('sheet.weekdayMon'),
+    I18n.t('sheet.weekdayTue'),
+    I18n.t('sheet.weekdayWed'),
+    I18n.t('sheet.weekdayThu'),
+    I18n.t('sheet.weekdayFri'),
+    I18n.t('sheet.weekdaySat'),
+    I18n.t('sheet.weekdaySun'),
+  ];
 
   static DateTime _today() {
     final n = DateTime.now();
@@ -217,7 +226,9 @@ class _MonthCalendarCardState extends State<_MonthCalendarCard> {
                   Expanded(
                     child: Center(
                       child: Text(
-                        '$_year年$_month月 · 点击日期切换下方内容',
+                        I18n.t('journal.monthHeader')
+                            .replaceFirst('%s', '$_year')
+                            .replaceFirst('%s', '$_month'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -369,7 +380,9 @@ class _DayGroups extends StatelessWidget {
         todos.isNotEmpty ||
         (reviewContents != null &&
             reviewContents!.values.any((c) => c != null));
-    final dateLabel = '${selected.month}月${selected.day}日';
+    final dateLabel = I18n.t('journal.monthDay')
+        .replaceFirst('%s', '${selected.month}')
+        .replaceFirst('%s', '${selected.day}');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -392,7 +405,9 @@ class _DayGroups extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: theme.pfMuted),
               ),
               Text(
-                hasAny ? '当日内容如下' : '当天没有待办、任务与复盘',
+                hasAny
+                    ? I18n.t('journal.dayContentHere')
+                    : I18n.t('journal.dayEmpty'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -417,7 +432,8 @@ class _DayGroups extends StatelessWidget {
         else ...[
           if (todos.isNotEmpty)
             _DayGroup(
-              title: '☑️ 待办(${todos.length})',
+              title: I18n.t('journal.todosCount')
+                  .replaceFirst('%s', '${todos.length}'),
               children: [
                 for (final j in todos)
                   _TodoRow(
@@ -430,7 +446,8 @@ class _DayGroups extends StatelessWidget {
             ),
           if (tasks.isNotEmpty)
             _DayGroup(
-              title: '📋 任务(${tasks.length})',
+              title: I18n.t('journal.tasksCount')
+                  .replaceFirst('%s', '${tasks.length}'),
               children: [
                 for (final t in tasks)
                   _TaskRow(
@@ -440,7 +457,8 @@ class _DayGroups extends StatelessWidget {
               ],
             ),
           _DayGroup(
-            title: '🪞 复盘($_reviewCount)',
+            title: I18n.t('journal.reviewsCount')
+                .replaceFirst('%s', '$_reviewCount'),
             children: [
               for (final p in ReviewPeriod.values)
                 _ReviewRow(
@@ -601,7 +619,10 @@ class _TaskRow extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                task.completed ? '${task.title}(已完成)' : task.title,
+                task.completed
+                    ? I18n.t('journal.taskDoneSuffix')
+                          .replaceFirst('%s', task.title)
+                    : task.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -644,11 +665,20 @@ class _ReviewRow extends StatelessWidget {
     final has = content != null && content!.isNotEmpty;
     final title = switch (period) {
       // 周:该日所在周是一年中的第几周(ISO 周数)
-      ReviewPeriod.weekly => '周复盘 · 第 ${isoWeekNumber(selected)} 周',
+      ReviewPeriod.weekly => I18n.t(
+        'journal.weekReviewTitle',
+      ).replaceFirst('%s', '${isoWeekNumber(selected)}'),
       // 月:该日属于哪一个月
-      ReviewPeriod.monthly => '月复盘 · ${selected.month} 月',
-      ReviewPeriod.daily => '日复盘 · ${selected.month}月${selected.day}日',
-      ReviewPeriod.yearly => '年复盘 · ${selected.year} 年',
+      ReviewPeriod.monthly => I18n.t(
+        'journal.monthReviewTitle',
+      ).replaceFirst('%s', '${selected.month}'),
+      ReviewPeriod.daily =>
+        I18n.t('journal.dayReviewTitle')
+            .replaceFirst('%s', '${selected.month}')
+            .replaceFirst('%s', '${selected.day}'),
+      ReviewPeriod.yearly => I18n.t(
+        'journal.yearReviewTitle',
+      ).replaceFirst('%s', '${selected.year}'),
     };
     return GestureDetector(
       onTap: onTap,
@@ -675,7 +705,7 @@ class _ReviewRow extends StatelessWidget {
                         ? (content!.length > 40
                               ? '${content!.substring(0, 40)}…'
                               : content!)
-                        : '未写,点击开始',
+                        : I18n.t('journal.notWrittenStart'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

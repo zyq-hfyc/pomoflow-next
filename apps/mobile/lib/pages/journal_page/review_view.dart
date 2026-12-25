@@ -6,6 +6,7 @@ import '../../providers/task_provider.dart';
 import '../../theme/tokens.dart';
 import '../review_page.dart';
 import 'review_edit_page.dart';
+import '../../i18n.dart';
 
 /// 手账页 · 复盘 segment(改版原型「复盘列表.png」):状态卡列表 ——
 /// 🔆 今日复盘卡(已写 X 字 / 尚未撰写)+ 📅 本周复盘卡 +
@@ -18,7 +19,15 @@ class ReviewView extends StatefulWidget {
 }
 
 class _ReviewViewState extends State<ReviewView> {
-  static const _weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  static List<String> get _weekdayLabels => [
+    I18n.t('journal.wdMon'),
+    I18n.t('journal.wdTue'),
+    I18n.t('journal.wdWed'),
+    I18n.t('journal.wdThu'),
+    I18n.t('journal.wdFri'),
+    I18n.t('journal.wdSat'),
+    I18n.t('journal.wdSun'),
+  ];
 
   String? _todayText;
   String? _weekText;
@@ -46,7 +55,9 @@ class _ReviewViewState extends State<ReviewView> {
   /// 卡片副标题:已写 X 字(字符数,与编辑器底部口径一致)/ 尚未撰写。
   String _subtitle(String? text) {
     final n = (text ?? '').trim().length;
-    return n > 0 ? '已写 $n 字 · 点按继续' : '尚未撰写 · 点按开始';
+    return n > 0
+        ? I18n.t('reviewview.writtenTap').replaceFirst('%s', n.toString())
+        : I18n.t('reviewview.notWrittenTap');
   }
 
   String get _todayTitle {
@@ -112,7 +123,7 @@ class _ReviewViewState extends State<ReviewView> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '查看历史复盘(日 / 周 / 月 / 年)',
+                    I18n.t('reviewview.viewHistory'),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

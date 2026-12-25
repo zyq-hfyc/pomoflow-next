@@ -7,6 +7,7 @@ import '../../sheets/journal_create_sheet.dart';
 import '../../sheets/journal_edit_sheet.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pf_sheet.dart';
+import '../../i18n.dart';
 
 /// 手账筛选(记录 segment):kind/tag 精确 + 搜索标题/内容/标签模糊,
 /// 多条件叠加(对齐任务页筛选语义)。纯函数供单测。
@@ -97,7 +98,7 @@ class RecordViewState extends State<RecordView> {
                   _NewJournalChip(onTap: () => showJournalCreateSheet(context)),
                   const SizedBox(width: 8),
                   for (final opt in <(JournalKind?, String)>[
-                    (null, '全部'),
+                    (null, I18n.t('reviewview.allFilter')),
                     for (final k in JournalKind.values)
                       (k, '${k.emoji} ${k.label}'),
                   ])
@@ -316,7 +317,9 @@ class _TodoCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Semantics(
-      label: done ? '待办,取消勾选' : '待办,勾选完成',
+      label: done
+          ? I18n.t('record.todoUnchecked')
+          : I18n.t('record.todoChecked'),
       button: true,
       child: GestureDetector(
         onTap: onTap,
@@ -438,7 +441,7 @@ class _NewJournalChip extends StatelessWidget {
           border: Border.all(color: theme.pfBrand100),
         ),
         child: Text(
-          '＋ 新建',
+          I18n.t('record.newEntry'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -514,7 +517,7 @@ class _JournalSearchFieldState extends State<_JournalSearchField> {
       onChanged: widget.onChanged,
       style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
-        hintText: '搜索标题 / 内容 / 标签…',
+        hintText: I18n.t('record.searchHint'),
         hintStyle: TextStyle(fontSize: 13, color: theme.pfMuted),
         prefixIcon: Icon(Icons.search, size: 18, color: theme.pfMuted),
         isDense: true,
@@ -551,7 +554,10 @@ class _JournalEmpty extends StatelessWidget {
         children: [
           Icon(Icons.edit_note, size: 56, color: theme.pfLine),
           const SizedBox(height: 12),
-          Text('随手记暂无内容', style: TextStyle(fontSize: 13, color: theme.pfMuted)),
+          Text(
+            I18n.t('record.empty'),
+            style: TextStyle(fontSize: 13, color: theme.pfMuted),
+          ),
         ],
       ),
     );

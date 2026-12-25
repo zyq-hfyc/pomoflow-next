@@ -41,10 +41,11 @@ class FocusPage extends StatefulWidget {
 
 enum _TimerMode { focus, short, long }
 
-const _modeLabel = {
-  _TimerMode.focus: '专注时段',
-  _TimerMode.short: '短休息',
-  _TimerMode.long: '长休息',
+// getter 而非 const:文案走 I18n,语言切换需实时反映(2026-12-25)。
+Map<_TimerMode, String> get _modeLabel => {
+  _TimerMode.focus: I18n.t('focus.phaseFocus'),
+  _TimerMode.short: I18n.t('settings.shortBreak'),
+  _TimerMode.long: I18n.t('settings.longBreak'),
 };
 
 class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
@@ -164,7 +165,7 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
       final granted = await NotificationService.requestPermission();
       if (!granted) {
         if (!mounted) return;
-        _hint('需要通知权限才能开启提醒');
+        _hint(I18n.t('focus.needNotifPermission'));
         return;
       }
     }
@@ -442,7 +443,11 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isFocus ? '任务结束' : '休息结束'),
+        title: Text(
+          isFocus
+              ? I18n.t('settings.focusEndSound')
+              : I18n.t('settings.breakEndSound'),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -522,10 +527,12 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
         child: CustomScrollView(
           slivers: [
             PfSliverAppBar(
-              title: '专注',
-              subtitle: '保持节奏，一次只做一件事',
+              title: I18n.t('nav.timer'),
+              subtitle: I18n.t('focus.tagline'),
               action: PillButton(
-                tooltip: _notificationsEnabled ? '关闭提醒' : '开启提醒',
+                tooltip: _notificationsEnabled
+                    ? I18n.t('focus.reminderOff')
+                    : I18n.t('focus.reminderOn'),
                 child: Text(
                   _notificationsEnabled ? '🔔' : '🔕',
                   style: const TextStyle(fontSize: 16),
@@ -539,7 +546,11 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
               sliver: SliverToBoxAdapter(
                 child: PfCapsuleTabs(
-                  options: const [('', '专注'), ('', '短休息'), ('', '长休息')],
+                  options: [
+                    ('', I18n.t('nav.timer')),
+                    ('', I18n.t('settings.shortBreak')),
+                    ('', I18n.t('settings.longBreak')),
+                  ],
                   selected: _mode.index,
                   onSelect: (i) => unawaited(_switchTo(_TimerMode.values[i])),
                 ),
@@ -700,7 +711,9 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '${focusTask.completedPomos}/${focusTask.estimatedPomos} 番茄',
+                      I18n.t('focus.pomodoroProgress')
+                          .replaceFirst('%s', '${focusTask.completedPomos}')
+                          .replaceFirst('%s', '${focusTask.estimatedPomos}'),
                       style: TextStyle(fontSize: 13, color: theme.pfMuted),
                     ),
                   ),
@@ -751,7 +764,7 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      task?.title ?? '选择专注任务',
+                      task?.title ?? I18n.t('tasks.pickFocus'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: PfType.body.copyWith(
@@ -762,14 +775,14 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
                     Text(
                       task != null
                           ? '项目 · ${task.project.isEmpty ? '无清单' : task.project}'
-                          : '从清单中挑一件事开始',
+                          : I18n.t('focus.pickHint'),
                       style: TextStyle(fontSize: 12, color: theme.pfMuted),
                     ),
                   ],
                 ),
               ),
               Text(
-                '切换 ▾',
+                I18n.t('focus.switchLabel'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -802,7 +815,7 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
               _PulsingDot(color: theme.pfBrand),
               const SizedBox(width: 8),
               Text(
-                '今日已完成 ',
+                I18n.t('timer.todayDone'),
                 style: TextStyle(fontSize: 13, color: theme.pfMuted),
               ),
               Text(
@@ -814,7 +827,7 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
                 ),
               ),
               Text(
-                ' 个番茄钟',
+                I18n.t('timer.pomodoros'),
                 style: TextStyle(fontSize: 13, color: theme.pfMuted),
               ),
             ],

@@ -8,6 +8,7 @@ import '../widgets/pf_sheet.dart';
 import 'journal_page/month_view.dart';
 import 'journal_page/record_view.dart';
 import 'journal_page/review_view.dart';
+import '../i18n.dart';
 
 /// 手账页(改版原型「月历.png」/「复盘列表.png」):Dock 第 4 槽。
 /// 头部 = 大标题「手账」+ 副标题(随 segment 变)+ 右上搜索圆钮;
@@ -24,10 +25,11 @@ class JournalPage extends StatefulWidget {
 }
 
 class _JournalPageState extends State<JournalPage> {
-  static const _subtitles = [
-    '记录你的节奏 · 月历 / 记录 / 复盘',
-    '随手一记 · 待办 / 小记 / 愿望 / 规划',
-    '日 / 周 / 月 / 年复盘',
+  // getter 而非 const:文案走 I18n,语言切换需实时反映(2026-12-25)。
+  static List<String> get _subtitles => [
+    I18n.t('journal.heroLine'),
+    I18n.t('journal.heroLine2'),
+    I18n.t('journal.reviewTabsLine'),
   ];
 
   /// 记录 segment 搜索开关(顶栏 🔍 → RecordView)。
@@ -78,7 +80,7 @@ class _JournalPageState extends State<JournalPage> {
                         // 标题字号统一批(2026-09-06):一级页标题全仓收齐
                         // PfType.h1(21/800),与专注/我的同层级同尺寸
                         Text(
-                          '手账',
+                          I18n.t('journal.title'),
                           style: PfType.h1.copyWith(
                             color: theme.colorScheme.onSurface,
                           ),
@@ -95,7 +97,7 @@ class _JournalPageState extends State<JournalPage> {
                     ),
                   ),
                   PillButton(
-                    tooltip: '搜索',
+                    tooltip: I18n.t('tasks.search'),
                     child: const Text('🔍', style: TextStyle(fontSize: 15)),
                     onTap: () {
                       if (segIdx != 1) {
@@ -112,7 +114,11 @@ class _JournalPageState extends State<JournalPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: PfCapsuleTabs(
-                options: const [('📅', '月历'), ('✍️', '记录'), ('🪞', '复盘')],
+                options: [
+                  ('📅', I18n.t('journal.tabMonth')),
+                  ('✍️', I18n.t('journal.tabRecord')),
+                  ('🪞', I18n.t('journal.tabReview')),
+                ],
                 selected: segIdx,
                 onSelect: (i) =>
                     context.read<NavProvider>().selectJournalSeg(i),
