@@ -5,6 +5,7 @@ import '../models/project.dart';
 import '../providers/task_provider.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_sheet.dart';
+import '../i18n.dart';
 
 /// 项目层级管理(P3):3 级嵌套 + display_order 排序 + 新建/编辑/删除 + 改父。
 ///
@@ -13,7 +14,7 @@ import '../widgets/pf_sheet.dart';
 void showProjectManagerSheet(BuildContext context) {
   pfSheet(
     context,
-    title: '项目管理',
+    title: I18n.t('pm.title'),
     heightFactor: .78,
     body: (ctx) => const _ProjectManagerBody(),
   );
@@ -69,10 +70,10 @@ class _ProjectManagerBodyState extends State<_ProjectManagerBody> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除项目'),
+        title: Text(I18n.t('pm.deleteProject')),
         content: Text(
-          '「${p.name}」将被删除,并同步到所有设备。\n'
-          '已有任务保留任务名作为展示列(项目实体墓碑收敛)。',
+          '${I18n.t('pm.deleteConfirm').replaceFirst('%s', p.name)}'
+          '${I18n.t('pm.deleteBody')}',
         ),
         actions: [
           TextButton(
@@ -108,7 +109,10 @@ class _ProjectManagerBodyState extends State<_ProjectManagerBody> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Center(
-              child: Text('暂无项目', style: TextStyle(color: theme.pfMuted)),
+              child: Text(
+                I18n.t('pm.empty'),
+                style: TextStyle(color: theme.pfMuted),
+              ),
             ),
           )
         else
@@ -148,14 +152,14 @@ class _ProjectManagerBodyState extends State<_ProjectManagerBody> {
             children: [
               Expanded(
                 child: Text(
-                  '长按项目:改父/上移/下移(同级排序)',
+                  I18n.t('pm.longPressHint'),
                   style: TextStyle(fontSize: 12, color: theme.pfMuted),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _editProject(null),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('新建顶级'),
+                label: Text(I18n.t('pm.newTop')),
               ),
             ],
           ),
@@ -174,16 +178,18 @@ class _ProjectManagerBodyState extends State<_ProjectManagerBody> {
     final newParent = await showDialog<String?>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('改父'),
+        title: Text(I18n.t('pm.changeParent')),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, ''),
-            child: const Text('置为顶级(无父)'),
+            child: Text(I18n.t('pm.setToTop')),
           ),
           for (final opt in selectable)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, opt.id),
-              child: Text('改为「${opt.name}」下子项目'),
+              child: Text(
+                I18n.t('pm.changeToChild').replaceFirst('%s', opt.name),
+              ),
             ),
         ],
       ),
@@ -200,8 +206,11 @@ class _ProjectManagerBodyState extends State<_ProjectManagerBody> {
     // 单独再更新 display_order 因为 upsertProject 自动追加末尾
     // (上面 upsert 已重排,这里不再需要二次写)
     if (siblings > 0 && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('已将「${p.name}」改父')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(I18n.t('pm.parentChanged').replaceFirst('%s', p.name)),
+        ),
+      );
     }
   }
 
@@ -281,12 +290,12 @@ class _ProjectRow extends StatelessWidget {
               IconButton(
                 onPressed: onAddChild,
                 icon: Icon(Icons.add, size: 18, color: theme.pfBrand700),
-                tooltip: '新增子项目',
+                tooltip: I18n.t('pm.addChild'),
               ),
             IconButton(
               onPressed: onEdit,
               icon: Icon(Icons.edit, size: 16, color: theme.pfMuted),
-              tooltip: '重命名',
+              tooltip: I18n.t('pm.rename'),
             ),
           ],
         ),
@@ -303,7 +312,7 @@ class _ProjectRow extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('重命名'),
+              title: Text(I18n.t('pm.rename')),
               onTap: () {
                 Navigator.pop(ctx);
                 onEdit();
@@ -311,7 +320,7 @@ class _ProjectRow extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.account_tree_outlined),
-              title: const Text('改父'),
+              title: Text(I18n.t('pm.changeParent')),
               onTap: () {
                 Navigator.pop(ctx);
                 onReparent();
@@ -320,7 +329,7 @@ class _ProjectRow extends StatelessWidget {
             // 同级排序(桌面拖拽排序的移动端等价物;邻位不存在时置灰)
             ListTile(
               leading: const Icon(Icons.arrow_upward_outlined),
-              title: const Text('上移(同级)'),
+              title: Text(I18n.t('pm.moveUp')),
               enabled: canMoveUp,
               onTap: canMoveUp
                   ? () {
@@ -331,7 +340,7 @@ class _ProjectRow extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.arrow_downward_outlined),
-              title: const Text('下移(同级)'),
+              title: Text(I18n.t('pm.moveDown')),
               enabled: canMoveDown,
               onTap: canMoveDown
                   ? () {
@@ -379,7 +388,11 @@ class _EditProjectDialogState extends State<_EditProjectDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.existing == null ? '新建项目' : '重命名项目'),
+      title: Text(
+        widget.existing == null
+            ? I18n.t('pm.newProject')
+            : I18n.t('pm.renameProject'),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,7 +401,8 @@ class _EditProjectDialogState extends State<_EditProjectDialog> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                '父项目:${widget.parentName}',
+                I18n.t('pm.parentName')
+                    .replaceFirst('%s', widget.parentName ?? ''),
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ),
@@ -396,7 +410,7 @@ class _EditProjectDialogState extends State<_EditProjectDialog> {
             controller: _ctrl,
             autofocus: true,
             maxLength: 200, // core validate 同款上限
-            decoration: const InputDecoration(hintText: '项目名'),
+            decoration: InputDecoration(hintText: I18n.t('pm.projectName')),
             onSubmitted: (v) => Navigator.pop(context, v.trim()),
           ),
         ],
@@ -411,7 +425,7 @@ class _EditProjectDialogState extends State<_EditProjectDialog> {
             final v = _ctrl.text.trim();
             if (v.isNotEmpty) Navigator.pop(context, v);
           },
-          child: const Text('保存'),
+          child: Text(I18n.t('common.save')),
         ),
       ],
     );

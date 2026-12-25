@@ -31,7 +31,9 @@ void showTaskCreateSheet(
 }) {
   pfSheet(
     context,
-    title: editTask == null ? (isTodo ? I18n.t('sheet.newTodo') : I18n.t('sheet.newTask')) : I18n.t('sheet.editTask'),
+    title: editTask == null
+        ? (isTodo ? I18n.t('sheet.newTodo') : I18n.t('sheet.newTask'))
+        : I18n.t('sheet.editTask'),
     body: (ctx) => TaskCreateForm(
       initial: editTask,
       sourceView: sourceView,
@@ -281,9 +283,15 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   /// 提交前校验(桌面 RepeatCustomDialog needPick 同规则)。
   /// 返回 null = 通过,否则返回错误文案。
   String? _rcValidate() {
-    if (_rcType == 'week' && _rcWeekdays.isEmpty) return I18n.t('sheet.errWeekdays');
-    if (_rcType == 'month' && _rcMonthDays.isEmpty) return I18n.t('sheet.errMonthDays');
-    if (!_rcEnd.isAfter(_rcStart)) return I18n.t('sheet.errEndBeforeStart');
+    if (_rcType == 'week' && _rcWeekdays.isEmpty) {
+      return I18n.t('sheet.errWeekdays');
+    }
+    if (_rcType == 'month' && _rcMonthDays.isEmpty) {
+      return I18n.t('sheet.errMonthDays');
+    }
+    if (!_rcEnd.isAfter(_rcStart)) {
+      return I18n.t('sheet.errEndBeforeStart');
+    }
     return null;
   }
 
@@ -298,8 +306,9 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   Future<void> _submit() async {
     final title = _titleCtrl.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(I18n.t('sheet.errTitleRequired'))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(I18n.t('sheet.errTitleRequired'))));
       return;
     }
     final tags = _tagsCtrl.text
@@ -310,8 +319,9 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
     // 桌面同款联动校验:设了提醒就必须有到期日(picker 出来的日期必然
     // 带时分,桌面「必须含时间」的校验在此天然满足)。
     if (_reminder != 'none' && _dueAt == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(I18n.t('sheet.errReminderNeedsDue'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(I18n.t('sheet.errReminderNeedsDue'))),
+      );
       return;
     }
     final isCustomRepeat = _repeatCore() == 'custom';
@@ -369,7 +379,13 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
     if (!mounted) return;
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(initial == null ? I18n.t('sheet.createdAndListed') : I18n.t('sheet.savedChanges'))),
+      SnackBar(
+        content: Text(
+          initial == null
+              ? I18n.t('sheet.createdAndListed')
+              : I18n.t('sheet.savedChanges'),
+        ),
+      ),
     );
     // 桌面 checkRemindersNow 语义:新建/编辑已过提醒时间点的任务立刻弹,
     // 不用等 30s tick(引擎自带去重,重复调用安全)。
@@ -390,7 +406,9 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
           child: FractionallySizedBox(
             widthFactor: .8,
             child: _SaveButton(
-              label: widget.initial == null ? '保存' : I18n.t('sheet.saveChanges'),
+              label: widget.initial == null
+                  ? '保存'
+                  : I18n.t('sheet.saveChanges'),
               onTap: _submit,
             ),
           ),
@@ -443,7 +461,9 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         title: Text(
-          widget.isTodo ? I18n.t('sheet.moreSettings5') : I18n.t('sheet.moreSettings7'),
+          widget.isTodo
+              ? I18n.t('sheet.moreSettings5')
+              : I18n.t('sheet.moreSettings7'),
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
         tilePadding: EdgeInsets.zero,
@@ -478,7 +498,10 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
                     }
                   });
                 },
-                child: Text(I18n.t('sheet.manage'), style: TextStyle(fontSize: 13)),
+                child: Text(
+                  I18n.t('sheet.manage'),
+                  style: TextStyle(fontSize: 13),
+                ),
               ),
             ),
           ),
@@ -755,7 +778,8 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _kv(I18n.t('sheet.titleField'), task.title, theme),
-        if (task.description.isNotEmpty) _kv(I18n.t('sheet.description'), task.description, theme),
+        if (task.description.isNotEmpty)
+          _kv(I18n.t('sheet.description'), task.description, theme),
         _kv(
           I18n.t('sheet.priority'),
           task.priority.label,
@@ -767,8 +791,16 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
             theme.pfNone,
           ),
         ),
-        _kv(I18n.t('entity.project'), task.project.isEmpty ? I18n.t('sheet.noList') : task.project, theme),
-        _kv(I18n.t('sheet.dueDate'), task.dueAtLabel.isNotEmpty ? task.dueAtLabel : I18n.t('sheet.none'), theme),
+        _kv(
+          I18n.t('entity.project'),
+          task.project.isEmpty ? I18n.t('sheet.noList') : task.project,
+          theme,
+        ),
+        _kv(
+          I18n.t('sheet.dueDate'),
+          task.dueAtLabel.isNotEmpty ? task.dueAtLabel : I18n.t('sheet.none'),
+          theme,
+        ),
         _kv('番茄', '🍅 ${task.pomoLabel}', theme),
         _kv(I18n.t('sheet.reminder'), task.reminderLabel, theme),
         _kv(I18n.t('tasks.repeatFilter'), task.repeatLabel, theme),
@@ -951,7 +983,10 @@ class _SubtaskSection extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: onAdd,
-                    child: Text(I18n.t('sheet.add'), style: TextStyle(fontSize: 12.5)),
+                    child: Text(
+                      I18n.t('sheet.add'),
+                      style: TextStyle(fontSize: 12.5),
+                    ),
                   ),
                 ],
               ),
@@ -1003,7 +1038,9 @@ class _DeleteTaskButton extends StatelessWidget {
       context: sheetContext,
       builder: (dialogContext) => AlertDialog(
         title: Text(I18n.t('sheet.deleteTask')),
-        content: Text(I18n.t('sheet.deleteConfirm').replaceFirst('%s', task.title)),
+        content: Text(
+          I18n.t('sheet.deleteConfirm').replaceFirst('%s', task.title),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1090,7 +1127,10 @@ class _DropdownField extends StatelessWidget {
               PopupMenuItem(
                 enabled: false,
                 height: 44,
-                child: Text(I18n.t('sheet.noOptions'), style: TextStyle(fontSize: 14)),
+                child: Text(
+                  I18n.t('sheet.noOptions'),
+                  style: TextStyle(fontSize: 14),
+                ),
               ),
             ]
           : [
@@ -1319,7 +1359,11 @@ class _RepeatCustomEditor extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _RcDateTimeRow(label: I18n.t('sheet.start'), value: start, onPick: onStart),
+          _RcDateTimeRow(
+            label: I18n.t('sheet.start'),
+            value: start,
+            onPick: onStart,
+          ),
           const SizedBox(height: 8),
           _RcDateTimeRow(label: I18n.t('sheet.end'), value: end, onPick: onEnd),
           const SizedBox(height: 10),

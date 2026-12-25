@@ -6,13 +6,14 @@ import '../providers/task_provider.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
+import '../i18n.dart';
 
 /// 手账编辑器(P3g):预填现有条目,可换四类 / 改标题内容标签;
 /// 删除走二次确认后软删墓碑(跨端收敛,不进任务回收站)。
 void showJournalEditSheet(BuildContext context, PfJournal entry) {
   pfSheet(
     context,
-    title: '编辑${entry.kind.label}',
+    title: I18n.t('jedit.editKind').replaceFirst('%s', entry.kind.label),
     heightFactor: .72,
     body: (ctx) => _JournalEditForm(entry: entry),
   );
@@ -54,8 +55,9 @@ class _JournalEditFormState extends State<_JournalEditForm> {
     final title = _titleCtrl.text.trim();
     final content = _bodyCtrl.text.trim();
     if (title.isEmpty && content.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('标题和内容至少填一项')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(I18n.t('jcreate.errTitleOrContent'))),
+      );
       return;
     }
     final tags = _tagsCtrl.text
@@ -72,16 +74,21 @@ class _JournalEditFormState extends State<_JournalEditForm> {
     );
     if (!mounted) return;
     Navigator.pop(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${_kind.label}已更新')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          I18n.t('jedit.kindUpdated').replaceFirst('%s', _kind.label),
+        ),
+      ),
+    );
   }
 
   Future<void> _delete() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除这条手账?'),
-        content: const Text('删除后将从所有同步设备上消失,无法恢复。'),
+        title: Text(I18n.t('jedit.deleteConfirm')),
+        content: Text(I18n.t('jedit.deleteBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -100,7 +107,7 @@ class _JournalEditFormState extends State<_JournalEditForm> {
     if (!mounted) return;
     Navigator.pop(context);
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('已删除')));
+        .showSnackBar(SnackBar(content: Text(I18n.t('jedit.deleted'))));
   }
 
   @override
@@ -109,32 +116,35 @@ class _JournalEditFormState extends State<_JournalEditForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PfFormField(
-          label: '类型',
+          label: I18n.t('jcreate.type'),
           child: _KindChipRow(
             selected: _kind,
             onSelect: (k) => setState(() => _kind = k),
           ),
         ),
         PfFormField(
-          label: '标题',
+          label: I18n.t('sheet.titleField'),
           child: PfSheetTextField(
             controller: _titleCtrl,
-            hint: '给TA起个名字',
+            hint: I18n.t('jcreate.nameHint'),
             maxLength: 200, // core validate 同款上限
           ),
         ),
         PfFormField(
-          label: '内容',
+          label: I18n.t('jcreate.content'),
           child: PfSheetTextField(
             controller: _bodyCtrl,
-            hint: '补充说明、想法、细节…',
+            hint: I18n.t('jcreate.contentHint'),
             maxLines: 5,
             maxLength: 5000,
           ),
         ),
         PfFormField(
-          label: '标签',
-          child: PfSheetTextField(controller: _tagsCtrl, hint: '可添加多个标签，逗号分隔'),
+          label: I18n.t('sheet.tags'),
+          child: PfSheetTextField(
+            controller: _tagsCtrl,
+            hint: I18n.t('sheet.tagsHint'),
+          ),
         ),
         const SizedBox(height: 6),
         Row(
@@ -148,7 +158,11 @@ class _JournalEditFormState extends State<_JournalEditForm> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: PfPrimaryButton(label: '保存', height: 50, onTap: _save),
+              child: PfPrimaryButton(
+                label: I18n.t('common.save'),
+                height: 50,
+                onTap: _save,
+              ),
             ),
           ],
         ),

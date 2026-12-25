@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../models/review_period.dart';
+import '../i18n.dart';
 
 /// 复盘周期选日期(「+新建 → 复盘」sheet 与复盘页「跳日期」共用)。
 ///
@@ -54,7 +55,7 @@ Future<DateTime?> _pickMonthYear(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('选月份'),
+      title: Text(I18n.t('picker.pickMonth')),
       contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
       content: SizedBox(
         height: _wheelHeight,
@@ -72,7 +73,12 @@ Future<DateTime?> _pickMonthYear(
                 onSelectedItemChanged: (i) => selYear = firstYear + i,
                 children: [
                   for (var i = 0; i < yearCount; i++)
-                    Center(child: Text('${firstYear + i} 年')),
+                    Center(
+                      child: Text(
+                        I18n.t('picker.year')
+                            .replaceFirst('%s', '${firstYear + i}'),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -87,7 +93,12 @@ Future<DateTime?> _pickMonthYear(
                 ),
                 onSelectedItemChanged: (i) => selMonth = i + 1,
                 children: [
-                  for (var m = 1; m <= 12; m++) Center(child: Text('$m 月')),
+                  for (var m = 1; m <= 12; m++)
+                    Center(
+                      child: Text(
+                        I18n.t('picker.month').replaceFirst('%s', '$m'),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -101,7 +112,7 @@ Future<DateTime?> _pickMonthYear(
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('确定'),
+          child: Text(I18n.t('picker.confirm')),
         ),
       ],
     ),
@@ -121,7 +132,7 @@ Future<DateTime?> _pickYear(BuildContext context, int initialYear) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('选年份'),
+      title: Text(I18n.t('picker.pickYear')),
       contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
       content: SizedBox(
         height: _wheelHeight,
@@ -136,7 +147,11 @@ Future<DateTime?> _pickYear(BuildContext context, int initialYear) async {
           onSelectedItemChanged: (i) => selYear = firstYear + i,
           children: [
             for (var i = 0; i < yearCount; i++)
-              Center(child: Text('${firstYear + i} 年')),
+              Center(
+                child: Text(
+                  I18n.t('picker.year').replaceFirst('%s', '${firstYear + i}'),
+                ),
+              ),
           ],
         ),
       ),
@@ -147,7 +162,7 @@ Future<DateTime?> _pickYear(BuildContext context, int initialYear) async {
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('确定'),
+          child: Text(I18n.t('picker.confirm')),
         ),
       ],
     ),

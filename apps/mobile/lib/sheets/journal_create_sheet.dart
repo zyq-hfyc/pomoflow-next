@@ -6,11 +6,16 @@ import '../providers/task_provider.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
+import '../i18n.dart';
 
 /// 随手记统一创建 Sheet(终稿 B2 `journal_create_sheet.dart`):
 /// 四类(待办/小记/愿望/年度规划)chip 切换 + 标题 + 内容 + 标签。
 void showJournalCreateSheet(BuildContext context) {
-  pfSheet(context, title: '新建随手记', body: (ctx) => const JournalCreateForm());
+  pfSheet(
+    context,
+    title: I18n.t('jcreate.newJournal'),
+    body: (ctx) => const JournalCreateForm(),
+  );
 }
 
 /// 随手记创建表单(公开给统一新建流内嵌;独立入口走 [showJournalCreateSheet])。
@@ -47,8 +52,9 @@ class _JournalCreateFormState extends State<JournalCreateForm> {
     final title = _titleCtrl.text.trim();
     final content = _bodyCtrl.text.trim();
     if (title.isEmpty && content.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('标题和内容至少填一项')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(I18n.t('jcreate.errTitleOrContent'))),
+      );
       return;
     }
     final tags = _tagsCtrl.text
@@ -69,8 +75,13 @@ class _JournalCreateFormState extends State<JournalCreateForm> {
     );
     if (!mounted) return;
     Navigator.pop(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${_kind.label}已保存')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          I18n.t('jcreate.kindSaved').replaceFirst('%s', _kind.label),
+        ),
+      ),
+    );
   }
 
   @override
@@ -83,7 +94,7 @@ class _JournalCreateFormState extends State<JournalCreateForm> {
         // 已在入口选过类型 → 隐藏(2026-09-15)
         if (widget.showKindChips)
           PfFormField(
-            label: '类型',
+            label: I18n.t('jcreate.type'),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -119,28 +130,31 @@ class _JournalCreateFormState extends State<JournalCreateForm> {
             ),
           ),
         PfFormField(
-          label: '标题',
+          label: I18n.t('sheet.titleField'),
           child: PfSheetTextField(
             controller: _titleCtrl,
-            hint: '给TA起个名字',
+            hint: I18n.t('jcreate.nameHint'),
             maxLength: 200, // core validate 同款上限
           ),
         ),
         PfFormField(
-          label: '内容',
+          label: I18n.t('jcreate.content'),
           child: PfSheetTextField(
             controller: _bodyCtrl,
-            hint: '补充说明、想法、细节…',
+            hint: I18n.t('jcreate.contentHint'),
             maxLines: 5,
             maxLength: 5000,
           ),
         ),
         PfFormField(
-          label: '标签',
-          child: PfSheetTextField(controller: _tagsCtrl, hint: '可添加多个标签，逗号分隔'),
+          label: I18n.t('sheet.tags'),
+          child: PfSheetTextField(
+            controller: _tagsCtrl,
+            hint: I18n.t('sheet.tagsHint'),
+          ),
         ),
         const SizedBox(height: 6),
-        PfPrimaryButton(label: '保存', onTap: _submit),
+        PfPrimaryButton(label: I18n.t('common.save'), onTap: _submit),
       ],
     );
   }

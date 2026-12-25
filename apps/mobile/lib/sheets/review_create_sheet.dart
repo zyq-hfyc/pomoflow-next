@@ -6,6 +6,7 @@ import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
 import 'review_period_picker.dart';
+import '../i18n.dart';
 
 /// 复盘入口 sheet(「+新建 → 复盘」):四种粒度各选日期后进入编辑。
 ///
@@ -15,43 +16,43 @@ import 'review_period_picker.dart';
 Future<void> showReviewCreateSheet(BuildContext context) {
   return pfSheet(
     context,
-    title: '复盘',
+    title: I18n.t('journal.tabReview'),
     heightFactor: .52,
     body: (ctx) => Column(
       children: [
         _PeriodRow(
           emoji: '☀️',
-          title: '日复盘',
-          desc: '回顾某一天的专注与收获',
+          title: I18n.t('jcreate.daily'),
+          desc: I18n.t('jcreate.dailyDesc'),
           period: ReviewPeriod.daily,
           onTap: () => _pickAndOpen(ctx, ReviewPeriod.daily),
         ),
         const SizedBox(height: 10),
         _PeriodRow(
           emoji: '📅',
-          title: '周复盘',
-          desc: '按周总结节奏,选日自动对齐周一',
+          title: I18n.t('jcreate.weekly'),
+          desc: I18n.t('jcreate.weeklyDesc'),
           period: ReviewPeriod.weekly,
           onTap: () => _pickAndOpen(ctx, ReviewPeriod.weekly),
         ),
         const SizedBox(height: 10),
         _PeriodRow(
           emoji: '🌗',
-          title: '月复盘',
-          desc: '按月盘点趋势与偏差',
+          title: I18n.t('jcreate.monthly'),
+          desc: I18n.t('jcreate.monthlyDesc'),
           period: ReviewPeriod.monthly,
           onTap: () => _pickAndOpen(ctx, ReviewPeriod.monthly),
         ),
         const SizedBox(height: 10),
         _PeriodRow(
           emoji: '🏆',
-          title: '年复盘',
-          desc: '年度总结与来年方向',
+          title: I18n.t('jcreate.yearly'),
+          desc: I18n.t('jcreate.yearlyDesc'),
           period: ReviewPeriod.yearly,
           onTap: () => _pickAndOpen(ctx, ReviewPeriod.yearly),
         ),
         const SizedBox(height: 12),
-        const PfNote(text: '四种粒度都可选日期;写过的日期再进入会带出内容继续编辑。'),
+        PfNote(text: I18n.t('jcreate.granularityNote')),
       ],
     ),
   );

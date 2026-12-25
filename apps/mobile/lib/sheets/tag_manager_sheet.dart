@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../providers/task_provider.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_sheet.dart';
+import '../i18n.dart';
 
 /// 标签管理(I3 批,桌面 TagManager 移动端等价):
 /// 列表(色点+名称)+ 新建(名称 + 莫兰迪色板)+ 重命名/换色 + 删除。
@@ -16,7 +17,7 @@ import '../widgets/pf_sheet.dart';
 void showTagManagerSheet(BuildContext context) {
   pfSheet(
     context,
-    title: '标签管理',
+    title: I18n.t('settings.tagManager'),
     heightFactor: .75,
     body: (ctx) => const _TagManagerBody(),
   );
@@ -99,7 +100,7 @@ class _TagManagerBodyState extends State<_TagManagerBody> {
                 maxLength: 200, // core validate 同款上限
                 style: const TextStyle(fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: '新标签名,回车创建',
+                  hintText: I18n.t('tag.hint'),
                   isDense: true,
                   counterText: '',
                   filled: true,
@@ -129,7 +130,7 @@ class _TagManagerBodyState extends State<_TagManagerBody> {
                   vertical: 12,
                 ),
               ),
-              child: const Text('添加'),
+              child: Text(I18n.t('tag.add')),
             ),
           ],
         ),
@@ -152,7 +153,7 @@ class _TagManagerBodyState extends State<_TagManagerBody> {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Center(
               child: Text(
-                '暂无标签 —— 输入名称点「添加」',
+                I18n.t('tag.empty'),
                 style: TextStyle(fontSize: 13, color: theme.pfMuted),
               ),
             ),
@@ -176,7 +177,7 @@ class _TagManagerBodyState extends State<_TagManagerBody> {
                     IconButton(
                       icon: const Icon(Icons.edit_outlined, size: 17),
                       color: theme.pfMuted,
-                      tooltip: '重命名 / 换色',
+                      tooltip: I18n.t('tag.renameRecolor'),
                       onPressed: () => unawaited(_editTag(t)),
                     ),
                     IconButton(
@@ -216,8 +217,8 @@ class _TagManagerBodyState extends State<_TagManagerBody> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除标签'),
-        content: Text('「${t.name}」将从所有任务上移除,并同步到所有设备。'),
+        title: Text(I18n.t('tag.deleteTitle')),
+        content: Text(I18n.t('tag.deleteConfirm').replaceFirst('%s', t.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -322,7 +323,7 @@ class _EditTagDialogState extends State<_EditTagDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('编辑标签'),
+      title: Text(I18n.t('tag.editTitle')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,7 +332,7 @@ class _EditTagDialogState extends State<_EditTagDialog> {
             controller: _ctrl,
             autofocus: true,
             maxLength: 200,
-            decoration: const InputDecoration(hintText: '标签名'),
+            decoration: InputDecoration(hintText: I18n.t('tag.nameField')),
           ),
           const SizedBox(height: 8),
           _ColorPalette(
@@ -351,7 +352,7 @@ class _EditTagDialogState extends State<_EditTagDialog> {
             if (v.isEmpty) return;
             Navigator.pop(context, (name: v, color: _color));
           },
-          child: const Text('保存'),
+          child: Text(I18n.t('common.save')),
         ),
       ],
     );
