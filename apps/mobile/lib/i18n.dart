@@ -94,7 +94,7 @@ class I18n {
     ),
     'auth.errEmailEmpty': (zh: '请填写邮箱', en: 'Please enter your email'),
     'auth.errUserEmpty': (zh: '请填写用户名', en: 'Please enter your username'),
-    'auth.errEmailFormat': (zh: '邮箱格式不正确', en: 'Invalid email format'),
+    'auth.errEmailFormat': (zh: '邮箱格式不正确', en: 'Invalid email address'),
     'auth.welcomeBack': (zh: '欢迎回来', en: 'Welcome back'),
     'auth.createAccount': (zh: '创建账号', en: 'Create account'),
     'auth.loginSubtitle': (
@@ -105,8 +105,8 @@ class I18n {
       zh: '几分钟开始你的专注之旅',
       en: 'Start your focus journey in minutes',
     ),
-    'auth.login': (zh: '登录', en: 'Log in'),
-    'auth.register': (zh: '注册', en: 'Sign up'),
+    'auth.login': (zh: '登录', en: 'Sign in'),
+    'auth.register': (zh: '注册', en: 'Register'),
     'auth.serverFixed': (zh: '服务器地址 · 出厂固定', en: 'Server URL · factory-set'),
     'auth.serverHint': (
       zh: '服务器地址 http://192.168.1.10:8080',
@@ -119,15 +119,15 @@ class I18n {
     'auth.forgotPassword': (zh: '忘记密码?', en: 'Forgot password?'),
     'auth.registerEmailTab': (zh: '邮箱注册', en: 'Email sign-up'),
     'auth.registerAccountTab': (zh: '账号注册', en: 'Username sign-up'),
-    'auth.code': (zh: '验证码', en: 'Verification code'),
+    'auth.code': (zh: '验证码', en: 'Code'),
     'auth.sendCode': (zh: '发送验证码', en: 'Send code'),
     'auth.usernameHint': (
       zh: '用户名(3-32 位字母/数字/_/-)',
-      en: 'Username (3-32 chars: letters/digits/_/-)',
+      en: '3-32 chars: letters/digits/_/-',
     ),
     'auth.passwordHint': (
       zh: '密码(至少 8 位)',
-      en: 'Password (at least 8 characters)',
+      en: 'At least 8 chars, letters and digits recommended',
     ),
     'auth.confirmPassword': (zh: '确认密码', en: 'Confirm password'),
     'auth.registerAndLogin': (zh: '注册并登录', en: 'Sign up & log in'),
@@ -412,9 +412,9 @@ class I18n {
       zh: '扫码添加 PomoFlow 好友',
       en: 'Scan to add a PomoFlow friend',
     ),
-    'help.userManual': (zh: '用户手册', en: 'User manual'),
+    'help.userManual': (zh: '用户手册', en: 'User Manual'),
     'help.faq': (zh: '常见问题', en: 'FAQ'),
-    'help.contactUs': (zh: '联系我们', en: 'Contact us'),
+    'help.contactUs': (zh: '联系我们', en: 'Contact Us'),
     'trash.grouped': (zh: '「%s」等 %s 个任务', en: '"%s" and %s more tasks'),
     'trash.restored': (zh: '已恢复 %s', en: 'Restored %s'),
     'trash.groupedDupes': (
@@ -567,7 +567,7 @@ class I18n {
     'sheet.parentProject': (zh: '所属项目', en: 'Project'),
     'sheet.manage': (zh: '管理', en: 'Manage'),
     'sheet.reminder': (zh: '提醒', en: 'Reminder'),
-    'sheet.estimatedPomodoros': (zh: '预计番茄数', en: 'Estimated pomodoros'),
+    'sheet.estimatedPomodoros': (zh: '预计番茄数', en: 'Est. Pomodoros'),
     'sheet.pomodoroDuration': (zh: '单番茄时长(分钟)', en: 'Pomodoro duration (min)'),
     'sheet.tags': (zh: '标签', en: 'Tags'),
     'sheet.tagsHint': (
@@ -585,10 +585,7 @@ class I18n {
     'sheet.addSubtaskHint': (zh: '添加子任务,回车确认', en: 'Add subtask, press Enter'),
     'sheet.add': (zh: '添加', en: 'Add'),
     'sheet.deleteTask': (zh: '删除任务', en: 'Delete task'),
-    'sheet.deleteConfirm': (
-      zh: '「%s」将被删除,并同步到所有设备。',
-      en: '"%s" will be deleted and synced to all devices.',
-    ),
+    'sheet.deleteConfirm': (zh: '「%s」将被删除,并同步到所有设备。', en: 'Delete task "%s"?'),
     'sheet.noOptions': (zh: '暂无选项', en: 'No options'),
     'sheet.current': (zh: '当前:%s', en: 'Current: %s'),
     'sheet.weekdayMon': (zh: '一', en: 'Mon'),
@@ -1111,13 +1108,13 @@ class I18n {
     ),
     'help.contactLead': (
       zh: '如有商务合作或其他事项,可通过以下方式联系我们:',
-      en: 'For business or other matters, reach us via:',
+      en: 'For business cooperation or other matters, reach us via:',
     ),
     'help.phone': (zh: '电话', en: 'Phone'),
     'help.workHours': (zh: '工作时间', en: 'Working hours'),
     'help.workHoursValue': (
       zh: '周一至周五 7:00-8:50 | 18:30-22:00\n周末 7:00-22:00',
-      en: 'Mon-Fri 7:00-8:50 | 18:30-22:00\nWeekends 7:00-22:00',
+      en: 'Mon–Fri 7:00 - 08:50 | 18:30 - 22:00 ; Weekend: 07:00 - 22:00',
     ),
     'help.feedbackTitle': (
       zh: '问题反馈 / 功能建议',
@@ -1169,6 +1166,10 @@ class I18n {
       zh: '联系方式:user@example.com',
       en: 'Contact: user@example.com',
     ),
+    'models.priorityHigh': (zh: '高', en: 'High'),
+    'models.priorityMed': (zh: '中', en: 'Medium'),
+    'models.priorityLow': (zh: '低', en: 'Low'),
+    'models.priorityNone': (zh: '无', en: 'None'),
   };
 
   /// 取文案;未知键回退键本身(开发期可见,避免静默丢文案)。
