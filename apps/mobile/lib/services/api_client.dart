@@ -27,10 +27,12 @@ class ApiClient {
   // 地址,登录页服务器输入框不渲染,地址通道整体关闭 —— 与桌面端
   // POMOFLOW_MANAGED_BUILD / POMOFLOW_DEFAULT_SERVER_URL 同语义。
   // dart-define 值不属机密,这里只烘地址不烘任何密钥。
-  static const bool kManagedBuild =
-      bool.fromEnvironment('POMOFLOW_MANAGED_BUILD');
-  static const String kDefaultServerUrl =
-      String.fromEnvironment('POMOFLOW_DEFAULT_SERVER_URL');
+  static const bool kManagedBuild = bool.fromEnvironment(
+    'POMOFLOW_MANAGED_BUILD',
+  );
+  static const String kDefaultServerUrl = String.fromEnvironment(
+    'POMOFLOW_DEFAULT_SERVER_URL',
+  );
 
   String _baseUrl = '';
   String? _accessToken;
@@ -113,8 +115,10 @@ class ApiClient {
   Future<List<dynamic>> postList(String path, Map<String, dynamic> body) =>
       _requestList('POST', path, body: body);
 
-  /// 数组响应版请求(GET/POST;401 不在此重试 —— 列表端点均为幂等读,
-  /// 过期时直接抛「登录已过期」交给上层重登)。
+  /// 数组响应版请求(GET/POST;401 与 Map 版同款:refresh 一次并重试。
+  /// 2026-12-26 修复:v0.2.1 此路径 401 直接抛「登录已过期」不走刷新,
+  /// 后台切回后「我的」页列表请求全部静默失败 —— 设备列表空/头像问号,
+  /// 而登录态 UI 未清,状态分裂)。
   Future<List<dynamic>> _requestList(
     String method,
     String path, {
@@ -138,7 +142,23 @@ class ApiClient {
       throw ApiException('网络错误: $e');
     }
     if (resp.statusCode == 401) {
-      throw ApiException('登录已过期,请重新登录');
+      final refreshed = await _tryRefresh();
+      if (refreshed) {
+        headers['Authorization'] = 'Bearer $_accessToken';
+        try {
+          resp = await _send(
+            method,
+            uri,
+            headers,
+            body,
+          ).timeout(const Duration(seconds: 15));
+        } catch (e) {
+          throw ApiException('网络错误: $e');
+        }
+      } else {
+        await clearTokens();
+        throw ApiException('登录已过期,请重新登录');
+      }
     }
     if (resp.statusCode >= 400) {
       throw ApiException(_parseErrorMessage(resp));
