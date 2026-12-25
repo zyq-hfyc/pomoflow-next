@@ -58,8 +58,8 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   android: true
   ios: false
-  # Android 8+ 自适应图标:黑底 + 番茄前景(缩至 80% 留出裁切安全区)
-  adaptive_icon_background: "#000000"
+  # Android 8+ 自适应图标:品牌橙底 + 白 P 前景(缩至 50% 留出裁切安全区)
+  adaptive_icon_background: "#E8590C"
   adaptive_icon_foreground: "assets/icon/app_icon_adaptive_fg.png"
   web:
     generate: true
