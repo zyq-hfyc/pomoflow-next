@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
@@ -35,9 +36,6 @@ class MePage extends StatefulWidget {
   @override
   State<MePage> createState() => _MePageState();
 }
-
-/// 与 pubspec.yaml version 保持同步(无 package_info_plus 依赖,手工对齐)。
-const _kAppVersion = '0.2.0';
 
 class _MePageState extends State<MePage> {
   bool _syncing = false;
@@ -852,6 +850,9 @@ class _DataManagePage extends StatelessWidget {
 class _AboutPage extends StatelessWidget {
   const _AboutPage();
 
+  /// PackageInfo 只取一次(App 生命周期内版本不变)。
+  static final Future<PackageInfo> _pkgInfo = PackageInfo.fromPlatform();
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -888,9 +889,21 @@ class _AboutPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        'v$_kAppVersion',
-                        style: TextStyle(fontSize: 14, color: theme.pfMuted),
+                      FutureBuilder<PackageInfo>(
+                        future: _pkgInfo,
+                        builder: (context, snap) {
+                          final v = snap.data?.version;
+                          if (v == null || v.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Text(
+                            'v$v',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: theme.pfMuted,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
