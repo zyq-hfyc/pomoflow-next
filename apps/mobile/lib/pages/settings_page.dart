@@ -8,7 +8,7 @@ import '../sheets/tag_manager_sheet.dart';
 import '../theme/tokens.dart';
 import 'trash_page.dart';
 import '../widgets/pf_sheet.dart';
-import '../widgets/update_card.dart';
+import '../i18n.dart';
 
 /// 设置页:计时(休息时长 + 长休息间隔)+ 行为偏好 + 提示铃音 + 主题 + 关于。
 /// 专注时长不在此设置 —— 新建/编辑任务可设「单番茄时长」,全局兜底 25 分钟
@@ -27,7 +27,10 @@ class SettingsPage extends StatelessWidget {
       color: theme.pfBg,
       child: CustomScrollView(
         slivers: [
-          PfSliverAppBar(title: '设置', subtitle: '计时与偏好'),
+          PfSliverAppBar(
+            title: I18n.t('settings.title'),
+            subtitle: I18n.t('settings.subtitle'),
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -38,7 +41,7 @@ class SettingsPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        '计时',
+                        I18n.t('settings.timerSection'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -47,17 +50,17 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     _OptionStepper(
-                      label: '短休息(分钟)',
+                      label: I18n.t('settings.shortBreak'),
                       value: settings.shortBreakMinutes,
                       onChanged: settings.setShortBreak,
                     ),
                     _OptionStepper(
-                      label: '长休息(分钟)',
+                      label: I18n.t('settings.longBreak'),
                       value: settings.longBreakMinutes,
                       onChanged: settings.setLongBreak,
                     ),
                     _RowStepper(
-                      label: '长休息间隔(个番茄)',
+                      label: I18n.t('settings.longInterval'),
                       value: settings.longBreakInterval,
                       min: SettingsProvider.longIntervalRange.min,
                       max: SettingsProvider.longIntervalRange.max,
@@ -66,9 +69,7 @@ class SettingsPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        '长休息间隔:每完成 N 个番茄进入一次长休息;'
-                        '修改不重置进行中的倒计时,下一次开始生效;'
-                        '任务设置了「单番茄时长」时以任务为准。',
+                        I18n.t('settings.longIntervalHint'),
                         style: TextStyle(fontSize: 11.5, color: theme.pfMuted),
                       ),
                     ),
@@ -87,7 +88,7 @@ class SettingsPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        '行为偏好',
+                        I18n.t('settings.behaviorSection'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -96,14 +97,14 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     _SwitchRow(
-                      label: '自动开始下个番茄',
-                      description: '完成一个番茄后立即开始下一个',
+                      label: I18n.t('settings.autoStartNext'),
+                      description: I18n.t('settings.autoStartNextDesc'),
                       value: settings.autoStartNextPomodoro,
                       onChanged: settings.setAutoStartNextPomodoro,
                     ),
                     _SwitchRow(
-                      label: '自动开始休息',
-                      description: '番茄完成后自动进入休息时段',
+                      label: I18n.t('settings.autoStartBreak'),
+                      description: I18n.t('settings.autoStartBreakDesc'),
                       value: settings.autoStartBreak,
                       // 禁用休息开启时被联动置关,且不可再开
                       onChanged: settings.disableBreak
@@ -111,8 +112,8 @@ class SettingsPage extends StatelessWidget {
                           : settings.setAutoStartBreak,
                     ),
                     _SwitchRow(
-                      label: '禁用休息',
-                      description: '开启后将跳过所有休息时段',
+                      label: I18n.t('settings.disableBreak'),
+                      description: I18n.t('settings.disableBreakDesc'),
                       value: settings.disableBreak,
                       onChanged: settings.setDisableBreak,
                     ),
@@ -131,7 +132,7 @@ class SettingsPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        '提示铃音',
+                        I18n.t('settings.soundSection'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -140,12 +141,12 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     _SoundRow(
-                      label: '任务结束',
+                      label: I18n.t('settings.focusEndSound'),
                       value: settings.focusEndSound,
                       onChanged: settings.setFocusEndSound,
                     ),
                     _SoundRow(
-                      label: '休息结束',
+                      label: I18n.t('settings.breakEndSound'),
                       value: settings.breakEndSound,
                       onChanged: settings.setBreakEndSound,
                     ),
@@ -160,12 +161,14 @@ class SettingsPage extends StatelessWidget {
               child: _Card(
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    '外观',
+                  title: Text(
+                    I18n.t('settings.appearance'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    themeProv.mode == ThemeMode.dark ? '深色' : '浅色',
+                    themeProv.mode == ThemeMode.dark
+                        ? I18n.t('settings.dark')
+                        : I18n.t('settings.light'),
                     style: TextStyle(fontSize: 12, color: theme.pfMuted),
                   ),
                   trailing: Switch(
@@ -182,12 +185,12 @@ class SettingsPage extends StatelessWidget {
               child: _Card(
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    '回收站',
+                  title: Text(
+                    I18n.t('settings.trash'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    '恢复或彻底删除已删任务',
+                    I18n.t('settings.trashDesc'),
                     style: TextStyle(fontSize: 12, color: theme.pfMuted),
                   ),
                   trailing: Icon(
@@ -209,12 +212,12 @@ class SettingsPage extends StatelessWidget {
               child: _Card(
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    '标签管理',
+                  title: Text(
+                    I18n.t('settings.tagManager'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    '新建 / 重命名 / 换色 / 删除标签(I3)',
+                    I18n.t('settings.tagManagerDesc'),
                     style: TextStyle(fontSize: 12, color: theme.pfMuted),
                   ),
                   trailing: Icon(
@@ -233,8 +236,8 @@ class SettingsPage extends StatelessWidget {
               child: _Card(
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    '语言',
+                  title: Text(
+                    I18n.t('settings.language'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
@@ -266,32 +269,8 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: _Card(
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    '关于',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    'PomoFlow Mobile · 本地优先 + 云端同步',
-                    style: TextStyle(fontSize: 12, color: theme.pfMuted),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // 检查更新(2026-11-22 更新批):当前版本取 PackageInfo(单一来源),
-          // 清单比较 / 下载 / 安装在 UpdateCard 内闭环
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: _Card(child: const UpdateCard()),
-            ),
-          ),
+          // 「关于 / 检查更新」两卡已并入一级「关于 PomoFlow」页(2026-12-25
+          // 用户反馈重复;真 UpdateCard 随迁到该页,本页不再重复展示)。
           const SliverToBoxAdapter(child: SizedBox(height: 76)),
         ],
       ),

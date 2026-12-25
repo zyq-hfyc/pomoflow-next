@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/conflict_provider.dart';
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
 /// P2 冲突可视化 · 列表页:从 conflict_log 读「近期 50 条」,按时间倒序。
 /// 每行展示:实体类型 / 标题 / 方向(覆盖 or 我方输)/ 设备 / 时间。
@@ -33,16 +34,16 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('清空同步记录?'),
-        content: const Text('清空后无法恢复,只能等下一次同步冲突再记录。'),
+        title: Text(I18n.t('conflict.clearTitle')),
+        content: Text(I18n.t('conflict.clearBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(I18n.t('common.cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('清空'),
+            child: Text(I18n.t('conflict.clearAction')),
           ),
         ],
       ),
@@ -62,7 +63,11 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
     try {
       provider = context.watch<ConflictProvider>();
     } on ProviderNotFoundException {
-      return _emptyScaffold(theme, '暂未开启同步', '登录并同步一次后,这里会显示被覆盖或冲突的记录。');
+      return _emptyScaffold(
+        theme,
+        I18n.t('conflict.syncOffTitle'),
+        I18n.t('conflict.syncOffBody'),
+      );
     }
     final rows = provider.conflicts;
     return Scaffold(
@@ -73,8 +78,8 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
-          '同步记录',
+        title: Text(
+          I18n.t('me.syncLogEntry'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
         leading: Padding(
@@ -114,7 +119,7 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
                     border: Border.all(color: theme.pfLine),
                   ),
                   child: Text(
-                    '清空',
+                    I18n.t('conflict.clearAction'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -145,7 +150,7 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
           Text('🛡', style: TextStyle(fontSize: 56, color: theme.pfMuted)),
           const SizedBox(height: 12),
           Text(
-            '近期没有冲突',
+            I18n.t('conflict.noConflicts'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -156,7 +161,7 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
-              '多设备同步时,只有当两端同时改了同一个字段时才会触发覆盖;这里会显示被覆盖的实体。',
+              I18n.t('conflict.explain'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: theme.pfMuted),
             ),
@@ -175,8 +180,8 @@ class _ConflictLogPageState extends State<ConflictLogPage> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
-          '同步记录',
+        title: Text(
+          I18n.t('me.syncLogEntry'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
       ),
@@ -264,7 +269,9 @@ class _ConflictCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
-                        isLost ? '我方输' : '被覆盖',
+                        isLost
+                            ? I18n.t('conflict.oursLost')
+                            : I18n.t('conflict.overwritten'),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
@@ -283,7 +290,7 @@ class _ConflictCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  title.isEmpty ? '(无标题)' : title,
+                  title.isEmpty ? I18n.t('conflict.noTitle') : title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -308,21 +315,21 @@ class _ConflictCard extends StatelessWidget {
   static String _entityLabel(String entity) {
     switch (entity) {
       case 'task':
-        return '任务';
+        return I18n.t('entity.task');
       case 'project':
-        return '项目';
+        return I18n.t('entity.project');
       case 'tag':
-        return '标签';
+        return I18n.t('entity.tag');
       case 'sub_task':
-        return '子任务';
+        return I18n.t('entity.subtask');
       case 'daily_review':
-        return '日复盘';
+        return I18n.t('entity.dailyReview');
       case 'motto':
-        return '座右铭';
+        return I18n.t('entity.motto');
       case 'pomodoro_session':
-        return '番茄';
+        return I18n.t('entity.pomodoro');
       case 'task_tag':
-        return '任务标签';
+        return I18n.t('entity.taskTag');
       default:
         return entity;
     }
@@ -333,10 +340,18 @@ class _ConflictCard extends StatelessWidget {
     final dt = DateTime.fromMillisecondsSinceEpoch(ms);
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return '刚刚';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} 分钟前';
-    if (diff.inHours < 24) return '${diff.inHours} 小时前';
-    if (diff.inDays < 7) return '${diff.inDays} 天前';
+    if (diff.inMinutes < 1) return I18n.t('time.justNow');
+    if (diff.inMinutes < 60) {
+      return I18n.t('time.minutesAgo')
+          .replaceFirst('%s', diff.inMinutes.toString());
+    }
+    if (diff.inHours < 24) {
+      return I18n.t('time.hoursAgo')
+          .replaceFirst('%s', diff.inHours.toString());
+    }
+    if (diff.inDays < 7) {
+      return I18n.t('time.daysAgo').replaceFirst('%s', diff.inDays.toString());
+    }
     String two(int n) => n.toString().padLeft(2, '0');
     return '${dt.year}-${two(dt.month)}-${two(dt.day)} '
         '${two(dt.hour)}:${two(dt.minute)}';

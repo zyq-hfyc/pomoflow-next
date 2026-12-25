@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
 /// 「我的二维码」占位页(2026-09-06 反馈):类似微信「我的二维码」,
 /// 他人扫码加好友。**当前为占位** —— 真实二维码生成待接入 qr_flutter;
@@ -17,7 +18,9 @@ class AccountQrPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
-    final name = auth.shownName.isNotEmpty ? auth.shownName : 'PomoFlow 用户';
+    final name = auth.shownName.isNotEmpty
+        ? auth.shownName
+        : I18n.t('me.defaultUser');
     final email = auth.email ?? '';
     return Scaffold(
       backgroundColor: theme.pfBg,
@@ -26,8 +29,8 @@ class AccountQrPage extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        title: const Text(
-          '我的二维码',
+        title: Text(
+          I18n.t('accountQr.myQr'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
         leading: Padding(
@@ -122,7 +125,7 @@ class AccountQrPage extends StatelessWidget {
                           ),
                         const SizedBox(height: 6),
                         Text(
-                          '用户标识 · 占位',
+                          I18n.t('accountQr.idPlaceholder'),
                           style: TextStyle(fontSize: 10, color: theme.pfMuted),
                         ),
                       ],
@@ -148,7 +151,7 @@ class AccountQrPage extends StatelessWidget {
           ],
           const SizedBox(height: 14),
           Text(
-            '扫码添加 PomoFlow 好友',
+            I18n.t('accountQr.scanToAdd'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
           ),

@@ -12,6 +12,7 @@ import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
 import '../widgets/seg_browser_bar.dart';
 import 'stats_page.dart';
+import '../i18n.dart';
 
 /// 任务屏(终稿 §2/P1/P3/P4):浏览器页签「任务 / 统计」即标题 +
 /// 5 视图 chips + 4 统计卡 + 筛选 chips + 任务卡列表(无扩展 FAB,
@@ -30,7 +31,7 @@ class TasksPage extends StatefulWidget {
 }
 
 class _TasksPageState extends State<TasksPage> {
-  String _view = '今天';
+  String _view = I18n.t('tasks.today');
   int _segIdx = 0; // 0=任务 1=统计
   bool _searching = false;
   String _query = '';
@@ -123,10 +124,10 @@ class _TasksPageState extends State<TasksPage> {
     );
     final done = filtered.where((t) => t.completed).length;
     final statCells = [
-      ('$estMinutes', '预计分钟'),
-      ('$doing', '进行中'),
-      ('$focusedMinutes', '已专注'),
-      ('$done', '已完成'),
+      ('$estMinutes', I18n.t('tasks.estimatedMin')),
+      ('$doing', I18n.t('tasks.inProgress')),
+      ('$focusedMinutes', I18n.t('tasks.focused')),
+      ('$done', I18n.t('tasks.completed')),
     ];
 
     return Container(
@@ -163,16 +164,16 @@ class _TasksPageState extends State<TasksPage> {
           const SizedBox(width: 6),
           Expanded(
             child: BtabsBar(
-              items: const [
+              items: [
                 BtabItem(
                   key: 'tasks',
                   icon: Icons.check_circle_outline,
-                  label: '任务',
+                  label: I18n.t('tasks.tabTasks'),
                 ),
                 BtabItem(
                   key: 'stats',
                   icon: Icons.bar_chart_rounded,
-                  label: '统计',
+                  label: I18n.t('tasks.tabStats'),
                 ),
               ],
               activeKey: _segIdx == 0 ? 'tasks' : 'stats',
@@ -183,7 +184,7 @@ class _TasksPageState extends State<TasksPage> {
             padding: const EdgeInsets.only(right: 14, top: 4),
             child: _segIdx == 0
                 ? PillButton(
-                    tooltip: '搜索',
+                    tooltip: I18n.t('tasks.search'),
                     child: Text(
                       _searching ? '✕' : '🔍',
                       style: const TextStyle(fontSize: 15),
@@ -194,7 +195,7 @@ class _TasksPageState extends State<TasksPage> {
                     }),
                   )
                 : PillButton(
-                    tooltip: '导出',
+                    tooltip: I18n.t('tasks.export'),
                     child: const Text('⤓', style: TextStyle(fontSize: 16)),
                     onTap: () => _statsKey.currentState?.exportCurrent(),
                   ),
@@ -220,17 +221,17 @@ class _TasksPageState extends State<TasksPage> {
           ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(top: 14),
+            padding: EdgeInsets.only(top: 14),
             child: PfChipsRow(
               // 终稿 P1:chips 7→5(手账/随手记迁至手账页);
               // 2026-09-08 追加「重复」:只列重复模板(源头任务)。
-              options: const [
-                ('今天', '今天'),
-                ('明天', '明天'),
-                ('本周', '本周'),
-                ('计划', '计划'),
-                ('已完成', '已完成'),
-                ('重复', '重复'),
+              options: [
+                (I18n.t('tasks.today'), I18n.t('tasks.today')),
+                (I18n.t('tasks.tomorrow'), I18n.t('tasks.tomorrow')),
+                (I18n.t('tasks.thisWeek'), I18n.t('tasks.thisWeek')),
+                (I18n.t('tasks.planned'), I18n.t('tasks.planned')),
+                (I18n.t('tasks.completed'), I18n.t('tasks.completed')),
+                (I18n.t('tasks.repeatFilter'), I18n.t('tasks.repeatFilter')),
               ],
               selected: _view,
               onSelect: (v) => setState(() {
@@ -269,23 +270,23 @@ class _TasksPageState extends State<TasksPage> {
               runSpacing: 8,
               children: [
                 _FilterChip(
-                  label: '📁 ${_filterProject ?? '全部项目'}',
+                  label: '📁 ${_filterProject ?? I18n.t('tasks.allProjects')}',
                   active: _filterProject != null,
                   onTap: () => _pickProject(context.read<TaskProvider>()),
                 ),
                 _FilterChip(
-                  label: '🔥 ${_filterPriority?.label ?? '优先级'}',
+                  label: '🔥 ${_filterPriority?.label ?? I18n.t('sheet.priority')}',
                   active: _filterPriority != null,
                   onTap: () => _pickPriority(),
                 ),
                 _FilterChip(
-                  label: '🏷 ${_filterTag ?? '标签'}',
+                  label: '🏷 ${_filterTag ?? I18n.t('sheet.tags')}',
                   active: _filterTag != null,
                   onTap: () => _pickTag(context.read<TaskProvider>()),
                 ),
-                if (_view == '计划' || _view == '已完成') ...[
+                if (_view == I18n.t('tasks.planned') || _view == I18n.t('tasks.completed')) ...[
                   _FilterChip(
-                    label: '📅 本周',
+                    label: I18n.t('tasks.filterWeek'),
                     active: _presetFilter == 'week',
                     onTap: () => setState(
                       () => _presetFilter = _presetFilter == 'week'
@@ -294,7 +295,7 @@ class _TasksPageState extends State<TasksPage> {
                     ),
                   ),
                   _FilterChip(
-                    label: '📅 本月',
+                    label: I18n.t('tasks.filterMonth'),
                     active: _presetFilter == 'month',
                     onTap: () => setState(
                       () => _presetFilter = _presetFilter == 'month'
@@ -308,13 +309,13 @@ class _TasksPageState extends State<TasksPage> {
                     onTap: _pickDateRange,
                   ),
                   _FilterChip(
-                    label: '🔁 重复任务',
+                    label: I18n.t('tasks.filterRepeat'),
                     active: _filterRepeat,
                     onTap: () => setState(() => _filterRepeat = !_filterRepeat),
                   ),
-                  if (_view == '计划')
+                  if (_view == I18n.t('tasks.planned'))
                     _FilterChip(
-                      label: '☐ 未完成',
+                      label: I18n.t('tasks.filterUnfinished'),
                       active: _filterIncomplete,
                       onTap: () => setState(
                         () => _filterIncomplete = !_filterIncomplete,
@@ -324,9 +325,9 @@ class _TasksPageState extends State<TasksPage> {
                       _dateFrom != null ||
                       _dateTo != null ||
                       _filterRepeat ||
-                      (_view == '计划' && _filterIncomplete))
+                      (_view == I18n.t('tasks.planned') && _filterIncomplete))
                     _FilterChip(
-                      label: '✕ 清除',
+                      label: I18n.t('tasks.filterClear'),
                       active: true,
                       onTap: () => setState(() {
                         _presetFilter = null;
@@ -373,13 +374,13 @@ class _TasksPageState extends State<TasksPage> {
   /// 标签/日期/重复任务/未完成,桌面 applyExtraFilters 同款独立 AND)。
   List<PfTask> _applyFilters(List<PfTask> src) {
     final q = _query.trim().toLowerCase();
-    final dateFilterOn = _view == '计划' || _view == '已完成';
+    final dateFilterOn = _view == I18n.t('tasks.planned') || _view == I18n.t('tasks.completed');
     final presetActive = dateFilterOn && _presetFilter != null;
     final rangeActive = dateFilterOn && (_dateFrom != null || _dateTo != null);
     // 重复任务:计划/已完成两视图生效;未完成:仅计划视图生效(state
     // 切视图保留但不渲染不生效,与桌面「已完成不传 setter」同语义)。
     final repeatActive = dateFilterOn && _filterRepeat;
-    final incompleteActive = _view == '计划' && _filterIncomplete;
+    final incompleteActive = _view == I18n.t('tasks.planned') && _filterIncomplete;
     return src.where((t) {
       if (_filterProject != null && t.project != _filterProject) return false;
       if (_filterPriority != null && t.priority != _filterPriority) {
@@ -438,7 +439,7 @@ class _TasksPageState extends State<TasksPage> {
       initialDate: _dateFrom ?? DateTime(now.year, now.month, now.day),
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5),
-      helpText: '自定义起始日期(取消 = 不限)',
+      helpText: I18n.t('tasks.customStart'),
     );
     if (from == null || !mounted) return;
     final to = await showDatePicker(
@@ -446,7 +447,7 @@ class _TasksPageState extends State<TasksPage> {
       initialDate: _dateTo ?? from,
       firstDate: from,
       lastDate: DateTime(now.year + 5),
-      helpText: '自定义结束日期(取消 = 不限)',
+      helpText: I18n.t('tasks.customEnd'),
     );
     if (!mounted) return;
     setState(() => _dateFrom = from);
@@ -461,7 +462,7 @@ class _TasksPageState extends State<TasksPage> {
         '${d.day.toString().padLeft(2, '0')}';
     final from = _dateFrom == null ? '' : fmt(_dateFrom!);
     final to = _dateTo == null ? '' : fmt(_dateTo!);
-    if (from.isEmpty && to.isEmpty) return '📅 自定义';
+    if (from.isEmpty && to.isEmpty) return I18n.t('tasks.filterCustom');
     return '📅 $from~$to';
   }
 
@@ -474,10 +475,10 @@ class _TasksPageState extends State<TasksPage> {
             .toList()
           ..sort();
     final picked = await _pickSheet<String?>(
-      title: '按项目筛选',
+      title: I18n.t('tasks.byProject'),
       options: [null, ...projects],
       selected: _filterProject,
-      labelOf: (p) => p ?? '全部项目',
+      labelOf: (p) => p ?? I18n.t('tasks.allProjects'),
     );
     if (picked != null) {
       setState(() => _filterProject = picked.$1);
@@ -486,7 +487,7 @@ class _TasksPageState extends State<TasksPage> {
 
   Future<void> _pickPriority() async {
     final picked = await _pickSheet<PfPriority?>(
-      title: '按优先级筛选',
+      title: I18n.t('tasks.byPriority'),
       options: [
         null,
         PfPriority.high,
@@ -495,7 +496,7 @@ class _TasksPageState extends State<TasksPage> {
         PfPriority.none,
       ],
       selected: _filterPriority,
-      labelOf: (p) => p?.label ?? '全部优先级',
+      labelOf: (p) => p?.label ?? I18n.t('tasks.allPriorities'),
     );
     if (picked != null) {
       setState(() => _filterPriority = picked.$1);
@@ -505,10 +506,10 @@ class _TasksPageState extends State<TasksPage> {
   Future<void> _pickTag(TaskProvider tasks) async {
     final tags = tasks.tasks.expand((t) => t.tags).toSet().toList()..sort();
     final picked = await _pickSheet<String?>(
-      title: '按标签筛选',
+      title: I18n.t('tasks.byTag'),
       options: [null, ...tags],
       selected: _filterTag,
-      labelOf: (t) => t ?? '全部标签',
+      labelOf: (t) => t ?? I18n.t('tasks.allTags'),
     );
     if (picked != null) {
       setState(() => _filterTag = picked.$1);
@@ -587,7 +588,7 @@ class _TasksPageState extends State<TasksPage> {
     // 切到「重复」视图不算用户切视图,不能顺手清掉。
     setState(() {
       _focusedId = id;
-      if (!inCurrent) _view = '重复';
+      if (!inCurrent) _view = I18n.t('tasks.repeatFilter');
     });
 
     if (inCurrent) {
@@ -715,7 +716,7 @@ class _SearchFieldState extends State<_SearchField> {
       onChanged: widget.onChanged,
       style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
-        hintText: '搜索标题 / 项目 / 标签…',
+        hintText: I18n.t('tasks.searchHint'),
         hintStyle: TextStyle(fontSize: 13, color: theme.pfMuted),
         prefixIcon: Icon(Icons.search, size: 18, color: theme.pfMuted),
         isDense: true,
@@ -900,7 +901,7 @@ class _TaskCard extends StatelessWidget {
                         // 重复模板徽章(2026-09-08):标识"源头任务",
                         // 样式对齐项目 pill;实例卡不加(靠 repeatParentId 区分)。
                         // repeatLabel 对未知脏值回「不重复」,双保险防空pill。
-                        if (task.isRepeatTemplate && task.repeatLabel != '不重复')
+                        if (task.isRepeatTemplate && task.repeatLabel != I18n.t('tasks.noRepeat'))
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -923,7 +924,7 @@ class _TaskCard extends StatelessWidget {
                         // datetime);无 dueAt 的老数据回退 due_label 文本。
                         if (task.dueAt != null || task.dueLabel.isNotEmpty)
                           Text(
-                            '· 到期 ${task.dueAtLabel.isNotEmpty ? task.dueAtLabel : task.dueLabel}',
+                            I18n.t('tasks.dueLabel').replaceFirst('%s', task.dueAtLabel.isNotEmpty ? task.dueAtLabel : task.dueLabel),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.pfMuted,
@@ -991,7 +992,7 @@ class _EmptyView extends StatelessWidget {
           Icon(Icons.check_circle_outline, size: 56, color: theme.pfLine),
           const SizedBox(height: 12),
           Text(
-            '$view暂无内容',
+            I18n.t('tasks.emptyView').replaceFirst('%s', view),
             style: TextStyle(fontSize: 13, color: theme.pfMuted),
           ),
         ],
@@ -1008,10 +1009,10 @@ class TaskPickerSheet {
     final theme = Theme.of(context);
     return pfSheet<PfTask>(
       context,
-      title: '选择专注任务',
+      title: I18n.t('tasks.pickFocus'),
       heightFactor: .7,
       body: (ctx) => list.isEmpty
-          ? const PfNote(text: '当前没有活动任务,先去新建一个吧。')
+          ? PfNote(text: I18n.t('tasks.noActiveTask'))
           : Column(
               children: [
                 for (final t in list)

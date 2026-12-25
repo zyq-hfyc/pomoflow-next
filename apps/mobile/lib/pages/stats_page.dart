@@ -9,6 +9,7 @@ import '../services/stats_export.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
+import '../i18n.dart';
 
 /// 统计内容(终稿 B1):6 维度 chips + 4 统计卡 + 3 亮点行 + 趋势柱状图 +
 /// 项目分布环形图。
@@ -26,7 +27,7 @@ class StatsPage extends StatefulWidget {
 }
 
 class _StatsPageState extends State<StatsPage> {
-  String _dim = '本周';
+  String _dim = I18n.t('tasks.thisWeek');
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +38,10 @@ class _StatsPageState extends State<StatsPage> {
       child: CustomScrollView(
         slivers: [
           PfSliverAppBar(
-            title: '统计',
-            subtitle: '看见你的专注轨迹',
+            title: I18n.t('stats.title'),
+            subtitle: I18n.t('stats.subtitle'),
             action: PillButton(
-              tooltip: '导出',
+              tooltip: I18n.t('tasks.export'),
               child: const Text('⤓', style: TextStyle(fontSize: 16)),
               onTap: () => exportStatsSummary(context, s, _dim),
             ),
@@ -66,7 +67,7 @@ class StatsBody extends StatefulWidget {
 }
 
 class StatsBodyState extends State<StatsBody> {
-  String _dim = '本周';
+  String _dim = I18n.t('tasks.thisWeek');
 
   /// 导出当前维度 CSV(任务页统计 segment 顶栏 ⤓ 按钮触发)。
   Future<void> exportCurrent() =>
@@ -108,18 +109,22 @@ Future<void> exportStatsSummary(
     await StatsExporter.shareCsv(s, dim);
   } catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('导出失败 · $e')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(I18n.t('stats.exportFail').replaceFirst('%s', '$e')),
+      ),
+    );
   }
 }
 
-const _dimOptions = [
-  ('今天', '今天'),
-  ('本周', '本周'),
-  ('本月', '本月'),
-  ('本季', '本季'),
-  ('半年', '半年'),
-  ('全年', '全年'),
+// 语言切换需实时反映:getter 而非 const 缓存(2026-12-25 全量双语批)。
+List<(String, String)> get _dimOptions => [
+  (I18n.t('tasks.today'), I18n.t('tasks.today')),
+  (I18n.t('tasks.thisWeek'), I18n.t('tasks.thisWeek')),
+  (I18n.t('stats.thisMonth'), I18n.t('stats.thisMonth')),
+  (I18n.t('stats.thisQuarter'), I18n.t('stats.thisQuarter')),
+  (I18n.t('stats.halfYear'), I18n.t('stats.halfYear')),
+  (I18n.t('me.fullYear'), I18n.t('me.fullYear')),
 ];
 
 /// 统计内容 slivers(StatsPage / StatsBody 共用,单一渲染实现)。
@@ -145,13 +150,25 @@ List<Widget> buildStatsSlivers(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Row(
           children: [
-            _StatCell(value: '${s.totalMinutes}', label: '专注分钟'),
+            _StatCell(
+              value: '${s.totalMinutes}',
+              label: I18n.t('stats.focusMinutes'),
+            ),
             const SizedBox(width: 9),
-            _StatCell(value: '${s.pomos}', label: '番茄数'),
+            _StatCell(
+              value: '${s.pomos}',
+              label: I18n.t('stats.pomodoroCount'),
+            ),
             const SizedBox(width: 9),
-            _StatCell(value: '${s.doneTasks}', label: '完成任务'),
+            _StatCell(
+              value: '${s.doneTasks}',
+              label: I18n.t('stats.completedTasks'),
+            ),
             const SizedBox(width: 9),
-            _StatCell(value: '${s.avgMinutes}', label: '日均分钟'),
+            _StatCell(
+              value: '${s.avgMinutes}',
+              label: I18n.t('stats.dailyMinutes'),
+            ),
           ],
         ),
       ),
@@ -162,15 +179,24 @@ List<Widget> buildStatsSlivers(
         child: Row(
           children: [
             Expanded(
-              child: _HlCell(value: '${s.activeDays}', label: '活跃天数'),
+              child: _HlCell(
+                value: '${s.activeDays}',
+                label: I18n.t('stats.activeDays'),
+              ),
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: _HlCell(value: '${s.streak}', label: '最长连续'),
+              child: _HlCell(
+                value: '${s.streak}',
+                label: I18n.t('stats.longestStreak'),
+              ),
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: _HlCell(value: s.trendPct, label: '环比上期'),
+              child: _HlCell(
+                value: s.trendPct,
+                label: I18n.t('stats.vsPrevPeriod'),
+              ),
             ),
           ],
         ),
@@ -182,7 +208,7 @@ List<Widget> buildStatsSlivers(
         child: _TrendCard(
           mins: s.trendMins,
           labels: s.trendLabels,
-          title: '专注趋势(${s.trendTitle})',
+          title: I18n.t('stats.trend').replaceFirst('%s', s.trendTitle),
         ),
       ),
     ),
@@ -306,7 +332,7 @@ class _TrendCard extends StatelessWidget {
               height: 136,
               child: Center(
                 child: Text(
-                  '本维度还没有专注记录',
+                  I18n.t('stats.emptyTrend'),
                   style: TextStyle(fontSize: 13, color: theme.pfMuted),
                 ),
               ),
@@ -419,11 +445,11 @@ class _ProjectDonutCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 10),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              '项目分布',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              I18n.t('stats.projectDistribution'),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
           if (shares.isEmpty)
@@ -431,7 +457,7 @@ class _ProjectDonutCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 22),
               child: Center(
                 child: Text(
-                  '该时段还没有专注记录',
+                  I18n.t('stats.emptyDistribution'),
                   style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
                 ),
               ),
@@ -452,7 +478,7 @@ class _ProjectDonutCard extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text(
-                        '专注',
+                        I18n.t('stats.focus'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

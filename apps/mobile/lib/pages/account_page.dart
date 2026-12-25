@@ -11,6 +11,7 @@ import '../providers/auth_provider.dart';
 import '../services/api_client.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
+import '../i18n.dart';
 
 /// 账号管理(§4.4 + 2026-09-06 修正):支持两种模式 —— 概览 home(默认,
 /// 显示五模块入口列表,点哪进哪)与单模块 profile/security/thirdparty/
@@ -47,13 +48,13 @@ class AccountPage extends StatelessWidget {
 
   _SectionCfg _sectionCfg(String key) {
     return switch (key) {
-      'home' => _SectionCfg('账号与安全'),
-      'profile' => _SectionCfg('个人资料'),
-      'security' => _SectionCfg('安全设置'),
-      'thirdparty' => _SectionCfg('第三方账号'),
-      'devices' => _SectionCfg('登录设备'),
-      'danger' => _SectionCfg('账号注销'),
-      _ => _SectionCfg('账号与安全'),
+      'home' => _SectionCfg(I18n.t('me.accountSecurity')),
+      'profile' => _SectionCfg(I18n.t('account.profile')),
+      'security' => _SectionCfg(I18n.t('account.security')),
+      'thirdparty' => _SectionCfg(I18n.t('account.thirdParty')),
+      'devices' => _SectionCfg(I18n.t('account.devices')),
+      'danger' => _SectionCfg(I18n.t('account.deleteAccount')),
+      _ => _SectionCfg(I18n.t('me.accountSecurity')),
     };
   }
 
@@ -131,11 +132,11 @@ class _AccountHelpers {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: Text(I18n.t('common.cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('保存'),
+            child: Text(I18n.t('common.save')),
           ),
         ],
       ),
@@ -212,11 +213,41 @@ class _AccountHomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rows = [
-      ('👤', '个人资料', '昵称 / 头像 / 邮箱', 'profile', false),
-      ('🛡', '安全设置', '密码 / 二次验证', 'security', false),
-      ('🔗', '第三方账号', '微信 / GitHub 绑定', 'thirdparty', false),
-      ('📱', '登录设备', '当前登录的设备列表', 'devices', false),
-      ('⚠', '账号注销', '注销账号,不可恢复', 'danger', true),
+      (
+        '👤',
+        I18n.t('account.profile'),
+        I18n.t('account.profileNote'),
+        'profile',
+        false,
+      ),
+      (
+        '🛡',
+        I18n.t('account.security'),
+        I18n.t('account.securityNote'),
+        'security',
+        false,
+      ),
+      (
+        '🔗',
+        I18n.t('account.thirdParty'),
+        I18n.t('account.thirdPartyNote'),
+        'thirdparty',
+        false,
+      ),
+      (
+        '📱',
+        I18n.t('account.devices'),
+        I18n.t('account.devicesNote'),
+        'devices',
+        false,
+      ),
+      (
+        '⚠',
+        I18n.t('account.deleteAccount'),
+        I18n.t('account.deleteNote'),
+        'danger',
+        true,
+      ),
     ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -384,15 +415,15 @@ class _ProfileBodyState extends State<_ProfileBody> {
   Future<void> _editNickname() async {
     final val = await _AccountHelpers.showEditDialog(
       context,
-      title: '修改昵称',
-      label: '显示名称',
+      title: I18n.t('account.editNickname'),
+      label: I18n.t('account.displayName'),
       initial: _s('display_name') ?? '',
     );
     if (val == null) return;
     await ApiClient.instance.post('/v1/auth/profile', {'display_name': val});
     if (mounted) {
       context.read<AuthProvider>().updateDisplayName(val);
-      _AccountHelpers.hint(context, '昵称已更新');
+      _AccountHelpers.hint(context, I18n.t('account.nicknameUpdated'));
     }
     _load();
   }
@@ -400,14 +431,14 @@ class _ProfileBodyState extends State<_ProfileBody> {
   Future<void> _editBio() async {
     final val = await _AccountHelpers.showEditDialog(
       context,
-      title: '修改个性签名',
-      label: '一句话介绍自己',
+      title: I18n.t('account.editBio'),
+      label: I18n.t('account.bioHint'),
       initial: _s('bio') ?? '',
       maxLength: 120,
     );
     if (val == null) return;
     await ApiClient.instance.post('/v1/auth/profile', {'bio': val});
-    if (mounted) _AccountHelpers.hint(context, '签名已更新');
+    if (mounted) _AccountHelpers.hint(context, I18n.t('account.bioUpdated'));
     _load();
   }
 
@@ -426,13 +457,13 @@ class _ProfileBodyState extends State<_ProfileBody> {
     final bytes = await picked.readAsBytes();
     if (bytes.length > 2 * 1024 * 1024) {
       if (!mounted) return;
-      _AccountHelpers.hint(context, '头像需在 2MB 以内');
+      _AccountHelpers.hint(context, I18n.t('account.avatarTooLarge'));
       return;
     }
     final mime = _detectMime(bytes);
     if (mime == null) {
       if (!mounted) return;
-      _AccountHelpers.hint(context, '仅支持 JPG / PNG');
+      _AccountHelpers.hint(context, I18n.t('account.avatarFormat'));
       return;
     }
     final b64 = base64Encode(bytes);
@@ -443,7 +474,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
       });
       if (!mounted) return;
       setState(() => _avatarDataUrl = 'data:$mime;base64,$b64');
-      _AccountHelpers.hint(context, '头像已更新');
+      _AccountHelpers.hint(context, I18n.t('account.avatarUpdated'));
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
     }
@@ -454,16 +485,16 @@ class _ProfileBodyState extends State<_ProfileBody> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('移除头像'),
-        content: const Text('确定要移除当前头像?'),
+        title: Text(I18n.t('account.removeAvatar')),
+        content: Text(I18n.t('account.removeAvatarConfirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(I18n.t('common.cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('移除'),
+            child: Text(I18n.t('account.remove')),
           ),
         ],
       ),
@@ -473,7 +504,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
       await ApiClient.instance.delete('/v1/auth/avatar');
       if (!mounted) return;
       setState(() => _avatarDataUrl = null);
-      _AccountHelpers.hint(context, '头像已移除');
+      _AccountHelpers.hint(context, I18n.t('account.avatarRemoved'));
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
     }
@@ -513,27 +544,34 @@ class _ProfileBodyState extends State<_ProfileBody> {
           onTapUpload: _pickAndUploadAvatar,
           onTapRemove: _deleteAvatar,
         ),
-        _AccountHelpers.sectionNote(theme, '昵称与签名会同步到所有设备。'),
+        _AccountHelpers.sectionNote(theme, I18n.t('account.profileSyncNote')),
         _AccountHelpers.kv(
           context,
-          '昵称',
+          I18n.t('account.nickname'),
           _s('display_name') ?? _s('username'),
           onTap: _editNickname,
         ),
-        _AccountHelpers.kv(context, '用户名', _s('username')),
+        _AccountHelpers.kv(context, I18n.t('auth.username'), _s('username')),
         _AccountHelpers.kv(
           context,
-          '邮箱',
-          _s('email') ?? '未绑定',
+          I18n.t('auth.email'),
+          _s('email') ?? I18n.t('account.notBound'),
           trailing: _AccountHelpers.pillBadge(
             theme,
-            _profile!['email_verified'] == true ? '已验证' : '未验证',
+            _profile!['email_verified'] == true
+                ? I18n.t('account.verified')
+                : I18n.t('account.unverified'),
             _profile!['email_verified'] == true
                 ? theme.colorScheme.tertiary
                 : theme.pfMuted,
           ),
         ),
-        _AccountHelpers.kv(context, '个性签名', _s('bio'), onTap: _editBio),
+        _AccountHelpers.kv(
+          context,
+          I18n.t('account.bio'),
+          _s('bio'),
+          onTap: _editBio,
+        ),
       ],
     );
   }
@@ -599,7 +637,7 @@ class _AvatarBlock extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '头像',
+                  I18n.t('account.avatar'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -608,7 +646,9 @@ class _AvatarBlock extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  dataUrl == null ? '点击上传' : '点击更换 · 长按移除',
+                  dataUrl == null
+                      ? I18n.t('account.tapUpload')
+                      : I18n.t('account.tapReplaceLongPressRemove'),
                   style: TextStyle(fontSize: 12, color: theme.pfMuted),
                 ),
               ],
@@ -617,7 +657,9 @@ class _AvatarBlock extends StatelessWidget {
           TextButton(
             onPressed: onTapUpload,
             child: Text(
-              dataUrl == null ? '上传' : '更换',
+              dataUrl == null
+                  ? I18n.t('account.upload')
+                  : I18n.t('account.replace'),
               style: TextStyle(
                 fontSize: 13,
                 color: theme.pfBrand700,
@@ -667,29 +709,29 @@ class _SecurityBodyState extends State<_SecurityBody> {
   Future<void> _changePassword() async {
     final old = await _AccountHelpers.showEditDialog(
       context,
-      title: '当前密码',
-      label: '输入当前密码',
+      title: I18n.t('account.currentPassword'),
+      label: I18n.t('account.currentPasswordHint'),
       obscure: true,
     );
     if (old == null || old.isEmpty) return;
     if (!mounted) return;
     final neu = await _AccountHelpers.showEditDialog(
       context,
-      title: '新密码',
-      label: '至少 8 位',
+      title: I18n.t('account.newPassword'),
+      label: I18n.t('account.atLeast8'),
       obscure: true,
     );
     if (neu == null || neu.length < 8) return;
     if (!mounted) return;
     final neu2 = await _AccountHelpers.showEditDialog(
       context,
-      title: '确认新密码',
-      label: '再次输入',
+      title: I18n.t('auth.confirmNewPassword'),
+      label: I18n.t('account.retypeHint'),
       obscure: true,
     );
     if (!mounted) return;
     if (neu != neu2) {
-      _AccountHelpers.hint(context, '两次密码不一致');
+      _AccountHelpers.hint(context, I18n.t('auth.errPasswordMismatch'));
       return;
     }
     try {
@@ -699,7 +741,9 @@ class _SecurityBodyState extends State<_SecurityBody> {
         'device_id': 'flutter-mobile-001',
         'device_name': 'Flutter Mobile',
       });
-      if (mounted) _AccountHelpers.hint(context, '密码已修改,其他设备已下线');
+      if (mounted) {
+        _AccountHelpers.hint(context, I18n.t('account.passwordChanged'));
+      }
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
     }
@@ -715,21 +759,29 @@ class _SecurityBodyState extends State<_SecurityBody> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 40),
       children: [
-        _AccountHelpers.sectionNote(theme, '修改密码后,除本机外所有设备将被强制下线。'),
-        _AccountHelpers.kv(context, '登录密码', '已设置', onTap: _changePassword),
+        _AccountHelpers.sectionNote(
+          theme,
+          I18n.t('account.passwordChangedNote'),
+        ),
         _AccountHelpers.kv(
           context,
-          '绑定邮箱',
-          _s('email') ?? '未绑定',
+          I18n.t('account.loginPassword'),
+          I18n.t('account.set'),
+          onTap: _changePassword,
+        ),
+        _AccountHelpers.kv(
+          context,
+          I18n.t('auth.bindEmail'),
+          _s('email') ?? I18n.t('account.notBound'),
           trailing: _AccountHelpers.pillBadge(
             theme,
-            verified ? '已验证' : '未绑定',
+            verified ? I18n.t('account.verified') : I18n.t('account.notBound'),
             verified ? theme.colorScheme.tertiary : theme.pfWarn,
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: PfNote(text: '两步验证(2FA)与企业微信应用密码 暂未支持,见 ADR-012 裁剪清单。'),
+          child: PfNote(text: I18n.t('account.twofaNote')),
         ),
       ],
     );
@@ -747,28 +799,40 @@ class _ThirdPartyBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 40),
       children: [
-        _AccountHelpers.sectionNote(theme, '微信 / QQ / 企业微信 绑定与解绑(本期仅展示入口)。'),
+        _AccountHelpers.sectionNote(theme, I18n.t('account.thirdPartyNote2')),
         _AccountHelpers.kv(
           context,
-          '微信',
-          '待开放',
-          trailing: _AccountHelpers.pillBadge(theme, '待资质', theme.pfMuted),
+          I18n.t('account.wechat'),
+          I18n.t('account.comingSoon'),
+          trailing: _AccountHelpers.pillBadge(
+            theme,
+            I18n.t('account.pendingLicense'),
+            theme.pfMuted,
+          ),
         ),
         _AccountHelpers.kv(
           context,
           'QQ',
-          '待开放',
-          trailing: _AccountHelpers.pillBadge(theme, '待资质', theme.pfMuted),
+          I18n.t('account.comingSoon'),
+          trailing: _AccountHelpers.pillBadge(
+            theme,
+            I18n.t('account.pendingLicense'),
+            theme.pfMuted,
+          ),
         ),
         _AccountHelpers.kv(
           context,
-          '企业微信',
-          '待开放',
-          trailing: _AccountHelpers.pillBadge(theme, '待资质', theme.pfMuted),
+          I18n.t('account.wework'),
+          I18n.t('account.comingSoon'),
+          trailing: _AccountHelpers.pillBadge(
+            theme,
+            I18n.t('account.pendingLicense'),
+            theme.pfMuted,
+          ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: PfNote(text: '第三方账号绑定需企业资质,规划见 ADR-012。'),
+          child: PfNote(text: I18n.t('account.thirdPartyLicenseNote')),
         ),
       ],
     );
@@ -893,18 +957,27 @@ class _DevicesBodyState extends State<_DevicesBody> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 40),
       children: [
-        _AccountHelpers.sectionNote(theme, '当前设备管理、单台下线、一键退出其他设备。'),
+        _AccountHelpers.sectionNote(theme, I18n.t('account.devicesDesc')),
         for (final (s, ids) in devices)
           _AccountHelpers.kv(
             context,
-            s['current'] == true ? '本机' : '在线设备',
+            s['current'] == true
+                ? I18n.t('account.thisDevice')
+                : I18n.t('account.onlineDevices'),
             '${(s['device_name'] ?? s['device_id']?.toString() ?? '?').toString()}'
             '  ·  ${_fmtTime(s['created_ms'] as int? ?? 0)}',
             trailing: s['current'] == true
-                ? _AccountHelpers.pillBadge(theme, '当前', theme.pfBrand)
+                ? _AccountHelpers.pillBadge(
+                    theme,
+                    I18n.t('account.current'),
+                    theme.pfBrand,
+                  )
                 : TextButton(
                     onPressed: ids.isNotEmpty ? () => _kickDevice(ids) : null,
-                    child: const Text('下线', style: TextStyle(fontSize: 12)),
+                    child: Text(
+                      I18n.t('account.signOut'),
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
           ),
         if (others > 0)
@@ -929,7 +1002,7 @@ class _DevicesBodyState extends State<_DevicesBody> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
             child: Text(
-              '最近登录记录',
+              I18n.t('account.recentLogins'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -940,7 +1013,9 @@ class _DevicesBodyState extends State<_DevicesBody> {
           for (final log in logs.take(15))
             _AccountHelpers.kv(
               context,
-              log['ok'] == true ? '成功' : '失败',
+              log['ok'] == true
+                  ? I18n.t('account.success')
+                  : I18n.t('account.failure'),
               '${(log['device_name'] ?? log['device_id'] ?? '?').toString()}'
               '  ·  ${_fmtTime(log['created_ms'] as int? ?? 0)}'
               '${log['ip'] != null && (log['ip'] as String).isNotEmpty ? '  ·  ${log['ip']}' : ''}',
@@ -1006,7 +1081,7 @@ class _DangerBodyState extends State<_DangerBody> {
 
   /// 数据导出:GET /v1/auth/export → tmp 文件 → share_plus 调系统分享。
   Future<void> _exportData() async {
-    _AccountHelpers.hint(context, '正在生成备份...');
+    _AccountHelpers.hint(context, I18n.t('account.generatingBackup'));
     try {
       final data = await ApiClient.instance.get('/v1/auth/export');
       final tmpDir = await getTemporaryDirectory();
@@ -1039,26 +1114,28 @@ class _DangerBodyState extends State<_DangerBody> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text(
-            '申请注销账号',
+          title: Text(
+            I18n.t('account.requestDelete'),
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                '申请后 15 天内可撤销,到期将永久删除账号及全部云端数据,操作不可恢复。',
+              Text(
+                I18n.t('account.deletePolicy'),
                 style: TextStyle(fontSize: 13),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               TextField(
                 controller: pwCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: '当前密码'),
+                decoration: InputDecoration(
+                  labelText: I18n.t('account.currentPassword'),
+                ),
               ),
               if (hasVerifiedEmail) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -1066,8 +1143,8 @@ class _DangerBodyState extends State<_DangerBody> {
                         controller: codeCtrl,
                         keyboardType: TextInputType.number,
                         maxLength: 6,
-                        decoration: const InputDecoration(
-                          labelText: '邮箱验证码',
+                        decoration: InputDecoration(
+                          labelText: I18n.t('account.emailCode'),
                           counterText: '',
                         ),
                       ),
@@ -1085,7 +1162,9 @@ class _DangerBodyState extends State<_DangerBody> {
                                 );
                                 if (ctx.mounted) {
                                   ScaffoldMessenger.of(ctx).showSnackBar(
-                                    const SnackBar(content: Text('验证码已发送')),
+                                    SnackBar(
+                                      content: Text(I18n.t('account.codeSent')),
+                                    ),
                                   );
                                 }
                               } on ApiException catch (e) {
@@ -1101,41 +1180,51 @@ class _DangerBodyState extends State<_DangerBody> {
                               }
                             },
                       child: Text(
-                        sendCodeBusy ? '已发送' : '获取验证码',
+                        sendCodeBusy
+                            ? I18n.t('account.sent')
+                            : I18n.t('account.getCode'),
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
                 ),
               ],
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               TextField(
                 controller: confirmCtrl,
-                decoration: const InputDecoration(labelText: '输入「注销账号」二次确认'),
+                decoration: InputDecoration(
+                  labelText: I18n.t('account.deleteTypeConfirm'),
+                ),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(I18n.t('common.cancel')),
             ),
             FilledButton(
               onPressed: () {
                 if (pwCtrl.text.isEmpty) {
-                  ScaffoldMessenger.of(ctx)
-                      .showSnackBar(const SnackBar(content: Text('请输入当前密码')));
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(
+                      content: Text(I18n.t('account.enterCurrentPassword')),
+                    ),
+                  );
                   return;
                 }
-                if (confirmCtrl.text.trim() != '注销账号') {
+                if (confirmCtrl.text.trim() !=
+                    I18n.t('account.deleteAccountWords')) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('需输入「注销账号」二次确认')),
+                    SnackBar(
+                      content: Text(I18n.t('account.deleteTypeConfirmHint')),
+                    ),
                   );
                   return;
                 }
                 Navigator.pop(ctx, true);
               },
-              child: const Text('申请注销'),
+              child: Text(I18n.t('account.requestDeleteAction')),
             ),
           ],
         ),
@@ -1155,7 +1244,9 @@ class _DangerBodyState extends State<_DangerBody> {
         'password': pwd,
         if (code.isNotEmpty) 'code': code,
       });
-      if (mounted) _AccountHelpers.hint(context, '注销申请已提交,15 天冷静期');
+      if (mounted) {
+        _AccountHelpers.hint(context, I18n.t('account.deleteRequested'));
+      }
       _load();
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
@@ -1168,41 +1259,43 @@ class _DangerBodyState extends State<_DangerBody> {
     final pw = await showDialog<String?>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(
-          '撤销注销申请',
+        title: Text(
+          I18n.t('account.undoDelete'),
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '撤销后账号恢复正常使用。请输入当前密码确认。',
-              style: TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 12),
+            Text(I18n.t('account.undoNote'), style: TextStyle(fontSize: 13)),
+            SizedBox(height: 12),
             TextField(
               controller: pwCtrl,
               obscureText: true,
-              decoration: const InputDecoration(labelText: '当前密码'),
+              decoration: InputDecoration(
+                labelText: I18n.t('account.currentPassword'),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop<String?>(ctx, null),
-            child: const Text('取消'),
+            child: Text(I18n.t('common.cancel')),
           ),
           FilledButton(
             onPressed: () {
               if (pwCtrl.text.isEmpty) {
-                ScaffoldMessenger.of(ctx)
-                    .showSnackBar(const SnackBar(content: Text('请输入当前密码')));
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  SnackBar(
+                    content: Text(I18n.t('account.enterCurrentPassword')),
+                  ),
+                );
                 return;
               }
               Navigator.pop<String?>(ctx, pwCtrl.text);
             },
-            child: const Text('确认撤销'),
+            child: Text(I18n.t('account.confirmUndo')),
           ),
         ],
       ),
@@ -1214,7 +1307,7 @@ class _DangerBodyState extends State<_DangerBody> {
       await ApiClient.instance.post('/v1/auth/deletion/cancel', {
         'password': pw,
       });
-      if (mounted) _AccountHelpers.hint(context, '已撤销注销申请');
+      if (mounted) _AccountHelpers.hint(context, I18n.t('account.undoDone'));
       _load();
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
@@ -1234,9 +1327,9 @@ class _DangerBodyState extends State<_DangerBody> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 40),
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 18, 16, 6),
-          child: PfNote(text: '注销须知(15 天冷静期可撤销)、数据导出。'),
+          child: PfNote(text: I18n.t('account.deleteEntryNote')),
         ),
         // 冷静期黄色横幅(条件渲染):profile.deletion_requested_ms != null 时出现。
         if (coolDownEnd != null)
@@ -1254,8 +1347,8 @@ class _DangerBodyState extends State<_DangerBody> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        '冷静期中',
+                      Text(
+                        I18n.t('account.inCoolingOff'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -1272,7 +1365,7 @@ class _DangerBodyState extends State<_DangerBody> {
                 TextButton(
                   onPressed: _cancelDeletion,
                   child: Text(
-                    '撤销',
+                    I18n.t('account.undo'),
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.pfBrand700,
@@ -1300,7 +1393,7 @@ class _DangerBodyState extends State<_DangerBody> {
                 ),
                 color: error.withValues(alpha: .08),
                 child: Text(
-                  '注销须知',
+                  I18n.t('account.deleteNotice'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -1310,14 +1403,16 @@ class _DangerBodyState extends State<_DangerBody> {
               ),
               _AccountHelpers.kv(
                 context,
-                '导出我的数据',
-                'JSON 备份',
+                I18n.t('account.exportMyData'),
+                I18n.t('account.jsonBackup'),
                 onTap: coolDownEnd != null ? null : _exportData,
               ),
               _AccountHelpers.kv(
                 context,
-                '注销账号',
-                coolDownEnd != null ? '冷静期内 · 不可重复申请' : '需验证 · 15 天冷静期',
+                I18n.t('account.deleteAccountWords'),
+                coolDownEnd != null
+                    ? I18n.t('account.coolingNoRepeat')
+                    : I18n.t('account.verifyCooling'),
                 danger: true,
                 onTap: coolDownEnd != null ? null : _requestDeletion,
               ),

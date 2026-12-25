@@ -6,6 +6,7 @@ import '../services/api_client.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import 'forgot_password_page.dart';
+import '../i18n.dart';
 
 /// 登录/注册页(§4.5 认证区):
 /// - 品牌 logo(渐变橙 64×64 r20 + 白字 P)+ 屏标题;
@@ -60,19 +61,19 @@ class _LoginPageState extends State<LoginPage>
   Future<void> _saveServer() async {
     final url = _serverCtrl.text.trim();
     if (url.isEmpty) {
-      setState(() => _error = '请填写服务器地址');
+      setState(() => _error = I18n.t('auth.errServerUrl'));
       return;
     }
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      setState(() => _error = '地址须以 http:// 或 https:// 开头');
+      setState(() => _error = I18n.t('auth.errUrlScheme'));
       return;
     }
     await ApiClient.instance.setServerUrl(url);
     setState(() => _error = null);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('服务器地址已保存'),
+        SnackBar(
+          content: Text(I18n.t('auth.serverSaved')),
           duration: Duration(seconds: 1),
         ),
       );
@@ -88,7 +89,7 @@ class _LoginPageState extends State<LoginPage>
     if (useEmail
         ? email.isEmpty || pass.isEmpty
         : user.isEmpty || pass.isEmpty) {
-      setState(() => _error = '请填写完整');
+      setState(() => _error = I18n.t('auth.errIncomplete'));
       return;
     }
     setState(() {
@@ -116,19 +117,19 @@ class _LoginPageState extends State<LoginPage>
     final pass = _passCtrl.text;
     final pass2 = _pass2Ctrl.text;
     if (pass != pass2) {
-      setState(() => _error = '两次密码不一致');
+      setState(() => _error = I18n.t('auth.errPasswordMismatch'));
       return;
     }
     if (pass.length < 8) {
-      setState(() => _error = '密码至少 8 位');
+      setState(() => _error = I18n.t('auth.errPasswordShort'));
       return;
     }
     if (useEmail && _emailCtrl.text.trim().isEmpty) {
-      setState(() => _error = '请填写邮箱');
+      setState(() => _error = I18n.t('auth.errEmailEmpty'));
       return;
     }
     if (!useEmail && _userCtrl.text.trim().isEmpty) {
-      setState(() => _error = '请填写用户名');
+      setState(() => _error = I18n.t('auth.errUserEmpty'));
       return;
     }
     setState(() {
@@ -158,7 +159,7 @@ class _LoginPageState extends State<LoginPage>
     if (_busy || _cooldown > 0) return;
     final email = _emailCtrl.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _error = '邮箱格式不正确');
+      setState(() => _error = I18n.t('auth.errEmailFormat'));
       return;
     }
     setState(() {
@@ -202,7 +203,9 @@ class _LoginPageState extends State<LoginPage>
                   _logo(),
                   const SizedBox(height: 14),
                   Text(
-                    _tabCtrl.index == 0 ? '欢迎回来' : '创建账号',
+                    _tabCtrl.index == 0
+                        ? I18n.t('auth.welcomeBack')
+                        : I18n.t('auth.createAccount'),
                     textAlign: TextAlign.center,
                     style: PfType.screenTitle.copyWith(
                       color: theme.colorScheme.onSurface,
@@ -210,13 +213,18 @@ class _LoginPageState extends State<LoginPage>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _tabCtrl.index == 0 ? '登录以在多端同步你的专注数据' : '几分钟开始你的专注之旅',
+                    _tabCtrl.index == 0
+                        ? I18n.t('auth.loginSubtitle')
+                        : I18n.t('auth.registerSubtitle'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: theme.pfMuted),
                   ),
                   const SizedBox(height: 22),
                   PfSegmented.filled(
-                    options: const [(0, '登录'), (1, '注册')],
+                    options: [
+                      (0, I18n.t('auth.login')),
+                      (1, I18n.t('auth.register')),
+                    ],
                     selected: _tabCtrl.index,
                     onSelect: (i) {
                       _tabCtrl.index = i;
@@ -292,7 +300,7 @@ class _LoginPageState extends State<LoginPage>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  '服务器地址 · 出厂固定',
+                  I18n.t('auth.serverFixed'),
                   style: TextStyle(fontSize: 10, color: theme.pfMuted),
                 ),
                 const SizedBox(height: 2),
@@ -327,8 +335,8 @@ class _LoginPageState extends State<LoginPage>
             child: TextField(
               controller: _serverCtrl,
               style: const TextStyle(fontSize: 13),
-              decoration: const InputDecoration(
-                hintText: '服务器地址 http://192.168.1.10:8080',
+              decoration: InputDecoration(
+                hintText: I18n.t('auth.serverHint'),
                 border: InputBorder.none,
                 isDense: true,
                 filled: false,
@@ -338,7 +346,7 @@ class _LoginPageState extends State<LoginPage>
           GestureDetector(
             onTap: _saveServer,
             child: Text(
-              '保存',
+              I18n.t('common.save'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -353,23 +361,27 @@ class _LoginPageState extends State<LoginPage>
 
   List<Widget> _buildLoginTab(AuthProvider auth) => [
     PfSegmented.filled(
-      options: const [(false, '账号密码'), (true, '邮箱')],
+      options: [
+        (false, I18n.t('auth.tabAccount')),
+        (true, I18n.t('auth.email')),
+      ],
       selected: _emailMode,
       onSelect: (v) => setState(() => _emailMode = v),
       height: 42,
     ),
     const SizedBox(height: 14),
-    if (!_emailMode) PfSheetTextField(controller: _userCtrl, hint: '用户名'),
+    if (!_emailMode)
+      PfSheetTextField(controller: _userCtrl, hint: I18n.t('auth.username')),
     if (_emailMode)
       PfSheetTextField(
         controller: _emailCtrl,
-        hint: '邮箱',
+        hint: I18n.t('auth.email'),
         keyboardType: TextInputType.emailAddress,
       ),
     const SizedBox(height: 13),
     PfSheetTextField(
       controller: _passCtrl,
-      hint: '密码',
+      hint: I18n.t('auth.password'),
       obscure: _obscurePass,
       suffix: IconButton(
         icon: Icon(
@@ -391,7 +403,10 @@ class _LoginPageState extends State<LoginPage>
       ),
     ),
     const SizedBox(height: 8),
-    PfPrimaryButton(label: '登录', onTap: _busy ? null : () => _login(auth)),
+    PfPrimaryButton(
+      label: I18n.t('auth.login'),
+      onTap: _busy ? null : () => _login(auth),
+    ),
     const SizedBox(height: 12),
     _wxButton(),
   ];
@@ -400,7 +415,10 @@ class _LoginPageState extends State<LoginPage>
     final theme = Theme.of(context);
     return [
       PfSegmented.filled(
-        options: const [(true, '邮箱注册'), (false, '账号注册')],
+        options: [
+          (true, I18n.t('auth.registerEmailTab')),
+          (false, I18n.t('auth.registerAccountTab')),
+        ],
         selected: _regEmailMode,
         onSelect: (v) => setState(() => _regEmailMode = v),
         height: 42,
@@ -409,7 +427,7 @@ class _LoginPageState extends State<LoginPage>
       if (_regEmailMode) ...[
         PfSheetTextField(
           controller: _emailCtrl,
-          hint: '邮箱',
+          hint: I18n.t('auth.email'),
           keyboardType: TextInputType.emailAddress,
         ),
         const SizedBox(height: 13),
@@ -418,7 +436,7 @@ class _LoginPageState extends State<LoginPage>
             Expanded(
               child: PfSheetTextField(
                 controller: _codeCtrl,
-                hint: '验证码',
+                hint: I18n.t('auth.code'),
                 keyboardType: TextInputType.number,
               ),
             ),
@@ -435,7 +453,7 @@ class _LoginPageState extends State<LoginPage>
                   border: Border.all(color: theme.pfLine),
                 ),
                 child: Text(
-                  _cooldown > 0 ? '${_cooldown}s' : '发送验证码',
+                  _cooldown > 0 ? '${_cooldown}s' : I18n.t('auth.sendCode'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -449,11 +467,14 @@ class _LoginPageState extends State<LoginPage>
         const SizedBox(height: 13),
       ],
       if (!_regEmailMode)
-        PfSheetTextField(controller: _userCtrl, hint: '用户名(3-32 位字母/数字/_/-)'),
+        PfSheetTextField(
+          controller: _userCtrl,
+          hint: I18n.t('auth.usernameHint'),
+        ),
       const SizedBox(height: 13),
       PfSheetTextField(
         controller: _passCtrl,
-        hint: '密码(至少 8 位)',
+        hint: I18n.t('auth.passwordHint'),
         obscure: _obscurePass,
         suffix: IconButton(
           icon: Icon(
@@ -466,12 +487,12 @@ class _LoginPageState extends State<LoginPage>
       const SizedBox(height: 13),
       PfSheetTextField(
         controller: _pass2Ctrl,
-        hint: '确认密码',
+        hint: I18n.t('auth.confirmPassword'),
         obscure: _obscurePass,
       ),
       const SizedBox(height: 16),
       PfPrimaryButton(
-        label: '注册并登录',
+        label: I18n.t('auth.registerAndLogin'),
         onTap: _busy ? null : () => _register(auth),
       ),
       const SizedBox(height: 12),
@@ -483,9 +504,8 @@ class _LoginPageState extends State<LoginPage>
   Widget _wxButton() {
     final theme = Theme.of(context);
     return GestureDetector(
-      onTap: () => ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('微信扫码登录待企业资质,规划见 ADR-012'))),
+      onTap: () => ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(I18n.t('auth.wechatPlanned')))),
       child: Container(
         height: 50,
         decoration: BoxDecoration(
@@ -499,7 +519,7 @@ class _LoginPageState extends State<LoginPage>
             const Text('💬', style: TextStyle(fontSize: 16)),
             const SizedBox(width: 9),
             Text(
-              '微信扫码登录',
+              I18n.t('auth.wechatLogin'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,

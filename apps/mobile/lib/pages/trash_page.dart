@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
 /// 回收站:已软删除任务的恢复 / 彻底删除 / 清空。
 ///
@@ -38,18 +39,28 @@ class _TrashPageState extends State<TrashPage> {
     await _load();
     if (mounted) {
       final label = group.length > 1
-          ? '「${group.first.title}」等 ${group.length} 个任务'
-          : '「${group.first.title}」';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('已恢复 $label')));
+          ? I18n.t('trash.grouped')
+                .replaceFirst('%s', group.first.title)
+                .replaceFirst('%s', group.length.toString())
+          : I18n.t('trash.groupedSingle').replaceFirst('%s', group.first.title);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(I18n.t('trash.restored').replaceFirst('%s', label)),
+        ),
+      );
     }
   }
 
   Future<void> _purge(List<PfTask> group) async {
     final label = group.length > 1
-        ? '「${group.first.title}」等 ${group.length} 个任务(重复任务实例)'
-        : '「${group.first.title}」';
-    final ok = await _confirm('彻底删除', '$label将被永久删除,无法恢复。');
+        ? I18n.t('trash.groupedDupes')
+              .replaceFirst('%s', group.first.title)
+              .replaceFirst('%s', group.length.toString())
+        : I18n.t('trash.groupedSingle').replaceFirst('%s', group.first.title);
+    final ok = await _confirm(
+      I18n.t('trash.permanentDelete'),
+      I18n.t('trash.permanentWarn').replaceFirst('%s', label),
+    );
     if (ok != true || !mounted) return;
     final provider = context.read<TaskProvider>();
     for (final t in group) {
@@ -62,7 +73,10 @@ class _TrashPageState extends State<TrashPage> {
     final groups = _groups ?? const <List<PfTask>>[];
     final count = groups.fold<int>(0, (a, g) => a + g.length);
     if (count == 0) return;
-    final ok = await _confirm('清空回收站', '将永久删除 $count 个任务,无法恢复。');
+    final ok = await _confirm(
+      I18n.t('trash.emptyTrash'),
+      I18n.t('trash.emptyWarn').replaceFirst('%s', '$count'),
+    );
     if (ok != true || !mounted) return;
     final provider = context.read<TaskProvider>();
     for (final g in groups) {
@@ -83,12 +97,15 @@ class _TrashPageState extends State<TrashPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('取消', style: TextStyle(color: theme.pfMuted)),
+            child: Text(
+              I18n.t('common.cancel'),
+              style: TextStyle(color: theme.pfMuted),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              I18n.t('trash.delete'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: theme.colorScheme.error,
@@ -112,13 +129,13 @@ class _TrashPageState extends State<TrashPage> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: const Text('回收站', style: TextStyle(fontSize: 17)),
+        title: Text(I18n.t('trash.title'), style: TextStyle(fontSize: 17)),
         actions: [
           if (total > 0)
             TextButton(
               onPressed: _purgeAll,
               child: Text(
-                '清空',
+                I18n.t('trash.clear'),
                 style: TextStyle(fontSize: 13, color: theme.colorScheme.error),
               ),
             ),
@@ -134,7 +151,7 @@ class _TrashPageState extends State<TrashPage> {
                   Icon(Icons.delete_outline, size: 52, color: theme.pfLine),
                   const SizedBox(height: 12),
                   Text(
-                    '回收站是空的',
+                    I18n.t('trash.emptyState'),
                     style: TextStyle(fontSize: 13, color: theme.pfMuted),
                   ),
                 ],
@@ -240,7 +257,8 @@ class _TrashRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(PfRadii.pill),
                         ),
                         child: Text(
-                          '×${group.length} 重复实例',
+                          I18n.t('trash.dupCount')
+                              .replaceFirst('%s', '${group.length}'),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
@@ -254,7 +272,9 @@ class _TrashRow extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '删除于 $when · ${task.project}',
+                      I18n.t('trash.deletedAt')
+                          .replaceFirst('%s', when)
+                          .replaceFirst('%s', task.project),
                       style: TextStyle(fontSize: 11.5, color: theme.pfMuted),
                     ),
                   ),

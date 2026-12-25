@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
+import '../i18n.dart';
 
 /// 找回密码三步流(P3b,与桌面端同语义;视觉对齐 §4.5):
 /// ① 输入绑定邮箱 + 发送验证码 → ② 输入验证码 + 新密码 → ③ 成功页(全端下线提示)。
@@ -37,7 +38,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     if (_busy || _cooldown > 0) return;
     final email = _emailCtrl.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _error = '邮箱格式不正确');
+      setState(() => _error = I18n.t('auth.errEmailFormat'));
       return;
     }
     setState(() {
@@ -72,11 +73,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Future<void> _reset() async {
     if (_busy) return;
     if (_passCtrl.text != _pass2Ctrl.text) {
-      setState(() => _error = '两次密码不一致');
+      setState(() => _error = I18n.t('auth.errPasswordMismatch'));
       return;
     }
     if (_passCtrl.text.length < 8) {
-      setState(() => _error = '密码至少 8 位');
+      setState(() => _error = I18n.t('auth.errPasswordShort'));
       return;
     }
     setState(() {
@@ -106,8 +107,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         backgroundColor: theme.pfBg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
-          '找回密码',
+        title: Text(
+          I18n.t('auth.forgotTitle'),
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
       ),
@@ -122,11 +123,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _stepDot(1, '验证身份'),
+                    _stepDot(1, I18n.t('auth.stepVerify')),
                     _stepLine(),
-                    _stepDot(2, '重置密码'),
+                    _stepDot(2, I18n.t('auth.stepReset')),
                     _stepLine(),
-                    _stepDot(3, '完成'),
+                    _stepDot(3, I18n.t('auth.stepDone')),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -201,30 +202,32 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         return [
           PfSheetTextField(
             controller: _emailCtrl,
-            hint: '绑定邮箱',
+            hint: I18n.t('auth.bindEmail'),
             keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 16),
           PfPrimaryButton(
-            label: _cooldown > 0 ? '重新发送(${_cooldown}s)' : '发送验证码',
+            label: _cooldown > 0
+                ? '重新发送(${_cooldown}s)'
+                : I18n.t('auth.sendCode'),
             onTap: _busy || _cooldown > 0 ? null : _sendCode,
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('返回登录'),
+            child: Text(I18n.t('auth.backToLogin')),
           ),
         ];
       case 2:
         return [
           PfSheetTextField(
             controller: _codeCtrl,
-            hint: '验证码',
+            hint: I18n.t('auth.code'),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 12),
           PfSheetTextField(
             controller: _passCtrl,
-            hint: '新密码(至少 8 位)',
+            hint: I18n.t('auth.newPassword'),
             obscure: _obscure,
             suffix: IconButton(
               icon: Icon(
@@ -237,17 +240,20 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: 12),
           PfSheetTextField(
             controller: _pass2Ctrl,
-            hint: '确认新密码',
+            hint: I18n.t('auth.confirmNewPassword'),
             obscure: _obscure,
           ),
           const SizedBox(height: 16),
-          PfPrimaryButton(label: '确认重置', onTap: _busy ? null : _reset),
+          PfPrimaryButton(
+            label: I18n.t('auth.confirmReset'),
+            onTap: _busy ? null : _reset,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               TextButton(
                 onPressed: () => setState(() => _step = 1),
-                child: const Text('上一步'),
+                child: Text(I18n.t('auth.previousStep')),
               ),
               TextButton(
                 onPressed: _cooldown > 0 ? null : _sendCode,
@@ -260,19 +266,22 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         return [
           Icon(Icons.check_circle, size: 64, color: theme.pfBrand),
           const SizedBox(height: 12),
-          const Text(
-            '密码重置成功',
+          Text(
+            I18n.t('auth.resetSuccess'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            '所有设备已强制下线,请用新密码重新登录',
+            I18n.t('auth.resetForcedLogout'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: theme.pfMuted),
           ),
           const SizedBox(height: 24),
-          PfPrimaryButton(label: '返回登录', onTap: () => Navigator.pop(context)),
+          PfPrimaryButton(
+            label: I18n.t('auth.backToLogin'),
+            onTap: () => Navigator.pop(context),
+          ),
         ];
       default:
         return [];

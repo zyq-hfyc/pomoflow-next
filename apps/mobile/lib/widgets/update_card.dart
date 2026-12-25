@@ -8,8 +8,18 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../services/api_client.dart';
 import '../services/update_service.dart';
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
-enum _Phase { idle, checking, uptodate, available, downloading, ready, installing, error }
+enum _Phase {
+  idle,
+  checking,
+  uptodate,
+  available,
+  downloading,
+  ready,
+  installing,
+  error,
+}
 
 /// 设置页「检查更新」卡片内容(2026-11-22 更新批)。
 ///
@@ -63,7 +73,7 @@ class _UpdateCardState extends State<UpdateCard> {
     if (!api.isConfigured) {
       setState(() {
         _phase = _Phase.error;
-        _error = '未配置服务器地址,无法检查更新';
+        _error = I18n.t('update.noServerUrl');
       });
       return;
     }
@@ -148,7 +158,8 @@ class _UpdateCardState extends State<UpdateCard> {
     } else {
       setState(() {
         _phase = _Phase.error;
-        _error = '无法启动安装器: ${result.message}';
+        _error = I18n.t('update.launcherFail')
+            .replaceFirst('%s', result.message);
       });
     }
   }
@@ -164,23 +175,23 @@ class _UpdateCardState extends State<UpdateCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final titleStyle = TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-    );
+    final titleStyle = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
     final subtitleStyle = TextStyle(fontSize: 12, color: theme.pfMuted);
 
     return switch (_phase) {
       _Phase.idle => ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('检查更新', style: titleStyle),
-        subtitle: Text('当前版本 $_versionLabel', style: subtitleStyle),
+        title: Text(I18n.t('update.check'), style: titleStyle),
+        subtitle: Text(
+          I18n.t('update.currentVersion').replaceFirst('%s', _versionLabel),
+          style: subtitleStyle,
+        ),
         trailing: const Icon(Icons.chevron_right, size: 20),
         onTap: _check,
       ),
       _Phase.checking => ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('检查更新', style: titleStyle),
+        title: Text(I18n.t('update.check'), style: titleStyle),
         trailing: const SizedBox(
           width: 16,
           height: 16,
@@ -189,8 +200,11 @@ class _UpdateCardState extends State<UpdateCard> {
       ),
       _Phase.uptodate => ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('已是最新版本', style: titleStyle),
-        subtitle: Text('当前版本 $_versionLabel', style: subtitleStyle),
+        title: Text(I18n.t('update.upToDate'), style: titleStyle),
+        subtitle: Text(
+          I18n.t('update.currentVersion').replaceFirst('%s', _versionLabel),
+          style: subtitleStyle,
+        ),
         onTap: _check,
       ),
       _Phase.available => _buildAvailable(subtitleStyle),
@@ -198,7 +212,7 @@ class _UpdateCardState extends State<UpdateCard> {
       _Phase.ready => _buildReady(titleStyle, subtitleStyle),
       _Phase.installing => ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('正在拉起系统安装器…', style: titleStyle),
+        title: Text(I18n.t('update.launchingInstaller'), style: titleStyle),
         trailing: const SizedBox(
           width: 16,
           height: 16,
@@ -207,8 +221,13 @@ class _UpdateCardState extends State<UpdateCard> {
       ),
       _Phase.error => ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('检查更新', style: titleStyle),
-        subtitle: Text('当前版本 $_versionLabel · $_error', style: subtitleStyle),
+        title: Text(I18n.t('update.check'), style: titleStyle),
+        subtitle: Text(
+          I18n.t('update.currentWithError')
+              .replaceFirst('%s', _versionLabel)
+              .replaceFirst('%s', _error),
+          style: subtitleStyle,
+        ),
         onTap: _check,
       ),
     };
@@ -219,10 +238,10 @@ class _UpdateCardState extends State<UpdateCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('发现新版本 v${m.version}', style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        )),
+        Text(
+          I18n.t('update.newVersion').replaceFirst('%s', m.version),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
         if (m.notes.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -236,10 +255,18 @@ class _UpdateCardState extends State<UpdateCard> {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(onPressed: _backToIdle, child: const Text('稍后')),
+            TextButton(
+              onPressed: _backToIdle,
+              child: Text(I18n.t('update.later')),
+            ),
             FilledButton(
               onPressed: _download,
-              child: Text(m.sizeBytes > 0 ? '下载更新(${_mb(m.sizeBytes)})' : '下载更新'),
+              child: Text(
+                m.sizeBytes > 0
+                    ? I18n.t('update.downloadWithSize')
+                          .replaceFirst('%s', _mb(m.sizeBytes))
+                    : I18n.t('update.download'),
+              ),
             ),
           ],
         ),
@@ -259,7 +286,7 @@ class _UpdateCardState extends State<UpdateCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('正在下载更新', style: titleStyle),
+        Text(I18n.t('update.downloading'), style: titleStyle),
         const SizedBox(height: 8),
         LinearProgressIndicator(value: hasTotal ? _received / total : null),
         const SizedBox(height: 4),
@@ -272,7 +299,7 @@ class _UpdateCardState extends State<UpdateCard> {
             ),
             TextButton(
               onPressed: _service.cancelDownload,
-              child: const Text('取消'),
+              child: Text(I18n.t('common.cancel')),
             ),
           ],
         ),
@@ -287,21 +314,25 @@ class _UpdateCardState extends State<UpdateCard> {
         Text('新版本 ${_manifest?.version ?? ''} 已就绪', style: titleStyle),
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            '安装包已通过校验,点击安装将拉起系统安装器(覆盖安装,数据保留)',
-            style: subtitleStyle,
-          ),
+          child: Text(I18n.t('update.installNote'), style: subtitleStyle),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(onPressed: _backToIdle, child: const Text('稍后')),
-            FilledButton(onPressed: _install, child: const Text('立即安装')),
+            TextButton(
+              onPressed: _backToIdle,
+              child: Text(I18n.t('update.later')),
+            ),
+            FilledButton(
+              onPressed: _install,
+              child: Text(I18n.t('update.installNow')),
+            ),
           ],
         ),
       ],
     );
   }
 
-  static String _mb(int bytes) => '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
+  static String _mb(int bytes) =>
+      '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
 }

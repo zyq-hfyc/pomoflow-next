@@ -15,6 +15,7 @@ import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
 import '../widgets/pf_sheet.dart';
 import 'project_manager_sheet.dart';
+import '../i18n.dart';
 
 /// 新建/编辑任务 Sheet(§5.5 任务类全字段):标题/项目/优先级/到期日/提醒/
 /// 预计番茄/单番茄时长/重复(含自定义)/标签。传 [editTask] 即编辑模式
@@ -30,7 +31,7 @@ void showTaskCreateSheet(
 }) {
   pfSheet(
     context,
-    title: editTask == null ? (isTodo ? '新建待办' : '新建任务') : '编辑任务',
+    title: editTask == null ? (isTodo ? I18n.t('sheet.newTodo') : I18n.t('sheet.newTask')) : I18n.t('sheet.editTask'),
     body: (ctx) => TaskCreateForm(
       initial: editTask,
       sourceView: sourceView,
@@ -64,17 +65,26 @@ class TaskCreateForm extends StatefulWidget {
 class _TaskCreateFormState extends State<TaskCreateForm> {
   // 7 条规则(对齐桌面 + core Repeat:none/daily/weekdays/weekly/monthly/
   // yearly/custom;custom 的具体配置在 [repeat_config] JSON)。
-  static const _repeatOptions = ['不重复', '每天', '工作日', '每周', '每月', '每年', '自定义'];
+  // 语言切换后需实时反映,故用 getter 而非静态缓存(2026-12-25 全量双语批)。
+  static List<String> get _repeatOptions => [
+    I18n.t('tasks.noRepeat'),
+    I18n.t('sheet.daily'),
+    I18n.t('sheet.workdays'),
+    I18n.t('sheet.weekly'),
+    I18n.t('sheet.monthly'),
+    I18n.t('sheet.yearly'),
+    I18n.t('sheet.custom'),
+  ];
 
   // 提醒 7 档(core Reminder serde 值;桌面同款)。
-  static const _reminderOptions = <(String, String)>[
-    ('none', '不提醒'),
-    ('on_time', '准时'),
-    ('minutes5', '提前 5 分钟'),
-    ('minutes30', '提前 30 分钟'),
-    ('hour1', '提前 1 小时'),
-    ('day1', '提前 1 天'),
-    ('days2', '提前 2 天'),
+  static List<(String, String)> get _reminderOptions => [
+    ('none', I18n.t('sheet.noReminder')),
+    ('on_time', I18n.t('sheet.onTime')),
+    ('minutes5', I18n.t('sheet.early5')),
+    ('minutes30', I18n.t('sheet.early30')),
+    ('hour1', I18n.t('sheet.early1h')),
+    ('day1', I18n.t('sheet.early1d')),
+    ('days2', I18n.t('sheet.early2d')),
   ];
 
   /// 自定义重复编辑器状态(选「自定义」时展开)。
@@ -134,7 +144,8 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   late String _project = _initialProject();
 
   /// 「无清单」下拉项(桌面默认 null project 同语义;内部以空串存储)。
-  static const _noProject = '无清单';
+  /// 「无清单」文案也走 getter(语言切换实时反映;2026-12-25)。
+  static String get _noProject => I18n.t('sheet.noList');
 
   String _initialProject() {
     final init = widget.initial;
@@ -160,7 +171,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   DateTime? _defaultDueAtForCreate() {
     if (widget.initial != null) return null; // 编辑模式走预填
     final now = DateTime.now();
-    if (widget.sourceView == '明天') {
+    if (widget.sourceView == I18n.t('tasks.tomorrow')) {
       return DateTime(now.year, now.month, now.day + 1, now.hour, now.minute);
     }
     return DateTime(now.year, now.month, now.day, now.hour, now.minute);
@@ -270,9 +281,9 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   /// 提交前校验(桌面 RepeatCustomDialog needPick 同规则)。
   /// 返回 null = 通过,否则返回错误文案。
   String? _rcValidate() {
-    if (_rcType == 'week' && _rcWeekdays.isEmpty) return '请选择自定义重复的星期几';
-    if (_rcType == 'month' && _rcMonthDays.isEmpty) return '请选择自定义重复的每月几号';
-    if (!_rcEnd.isAfter(_rcStart)) return '自定义重复的结束时间需晚于开始时间';
+    if (_rcType == 'week' && _rcWeekdays.isEmpty) return I18n.t('sheet.errWeekdays');
+    if (_rcType == 'month' && _rcMonthDays.isEmpty) return I18n.t('sheet.errMonthDays');
+    if (!_rcEnd.isAfter(_rcStart)) return I18n.t('sheet.errEndBeforeStart');
     return null;
   }
 
@@ -288,7 +299,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
     final title = _titleCtrl.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('请填写标题')));
+          .showSnackBar(SnackBar(content: Text(I18n.t('sheet.errTitleRequired'))));
       return;
     }
     final tags = _tagsCtrl.text
@@ -300,7 +311,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
     // 带时分,桌面「必须含时间」的校验在此天然满足)。
     if (_reminder != 'none' && _dueAt == null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('设置了提醒,请先选择到期日')));
+          .showSnackBar(SnackBar(content: Text(I18n.t('sheet.errReminderNeedsDue'))));
       return;
     }
     final isCustomRepeat = _repeatCore() == 'custom';
@@ -358,7 +369,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
     if (!mounted) return;
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(initial == null ? '已创建并加入清单' : '已保存修改')),
+      SnackBar(content: Text(initial == null ? I18n.t('sheet.createdAndListed') : I18n.t('sheet.savedChanges'))),
     );
     // 桌面 checkRemindersNow 语义:新建/编辑已过提醒时间点的任务立刻弹,
     // 不用等 30s tick(引擎自带去重,重复调用安全)。
@@ -379,7 +390,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
           child: FractionallySizedBox(
             widthFactor: .8,
             child: _SaveButton(
-              label: widget.initial == null ? '保存' : '保存修改',
+              label: widget.initial == null ? '保存' : I18n.t('sheet.saveChanges'),
               onTap: _submit,
             ),
           ),
@@ -393,7 +404,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
   List<Widget> _basicSection() {
     return [
       PfFormField(
-        label: '标题',
+        label: I18n.t('sheet.titleField'),
         child: PfSheetTextField(
           controller: _titleCtrl,
           hint: '要做什么？',
@@ -401,7 +412,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
         ),
       ),
       PfFormField(
-        label: '到期日',
+        label: I18n.t('sheet.dueDate'),
         child: _QuickDueChips(
           dueAt: _dueAt,
           onSelect: (d) => setState(() => _dueAt = d),
@@ -409,13 +420,13 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
         ),
       ),
       PfFormField(
-        label: '优先级',
+        label: I18n.t('sheet.priority'),
         child: PfSegmented.soft(
-          options: const [
-            (PfPriority.high, 'P0 高'),
-            (PfPriority.medium, 'P1 中'),
-            (PfPriority.low, 'P2 低'),
-            (PfPriority.none, 'P3 无'),
+          options: [
+            (PfPriority.high, I18n.t('sheet.p0High')),
+            (PfPriority.medium, I18n.t('sheet.p1Med')),
+            (PfPriority.low, I18n.t('sheet.p2Low')),
+            (PfPriority.none, I18n.t('sheet.p3None')),
           ],
           selected: _priority,
           onSelect: (v) => setState(() => _priority = v),
@@ -432,7 +443,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         title: Text(
-          widget.isTodo ? '更多设置(5)' : '更多设置(7)',
+          widget.isTodo ? I18n.t('sheet.moreSettings5') : I18n.t('sheet.moreSettings7'),
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
         tilePadding: EdgeInsets.zero,
@@ -440,15 +451,15 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
         initiallyExpanded: false,
         children: [
           PfFormField(
-            label: '备注(可选)',
+            label: I18n.t('sheet.noteOptional'),
             child: _MultilineField(
               controller: _descCtrl,
-              hint: '补充细节、验收标准…(与桌面端互通)',
+              hint: I18n.t('sheet.noteHint'),
               maxLength: 5000, // core validate 同款上限
             ),
           ),
           PfFormField(
-            label: '所属项目',
+            label: I18n.t('sheet.parentProject'),
             child: _DropdownField(
               value: _project.isEmpty ? _noProject : _project,
               options: [_noProject, ..._projectList().map((p) => p.name)],
@@ -467,12 +478,12 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
                     }
                   });
                 },
-                child: const Text('管理', style: TextStyle(fontSize: 13)),
+                child: Text(I18n.t('sheet.manage'), style: TextStyle(fontSize: 13)),
               ),
             ),
           ),
           PfFormField(
-            label: '提醒',
+            label: I18n.t('sheet.reminder'),
             child: _DropdownField(
               value: _reminderLabel,
               options: [for (final o in _reminderOptions) o.$2],
@@ -486,7 +497,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
               children: [
                 Expanded(
                   child: PfFormField(
-                    label: '预计番茄数',
+                    label: I18n.t('sheet.estimatedPomodoros'),
                     child: _StepperField(
                       value: _pomos,
                       min: 1,
@@ -498,7 +509,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: PfFormField(
-                    label: '单番茄时长(分钟)',
+                    label: I18n.t('sheet.pomodoroDuration'),
                     child: _StepperField(
                       value: _duration,
                       min: 5,
@@ -511,7 +522,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
               ],
             ),
           PfFormField(
-            label: '重复',
+            label: I18n.t('tasks.repeatFilter'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -520,7 +531,7 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
                   options: _repeatOptions,
                   onChanged: (v) => setState(() => _repeat = v),
                 ),
-                if (_repeat == '自定义') ...[
+                if (_repeat == I18n.t('sheet.custom')) ...[
                   const SizedBox(height: 8),
                   _RepeatCustomEditor(
                     start: _rcStart,
@@ -553,10 +564,10 @@ class _TaskCreateFormState extends State<TaskCreateForm> {
             ),
           ),
           PfFormField(
-            label: '标签',
+            label: I18n.t('sheet.tags'),
             child: PfSheetTextField(
               controller: _tagsCtrl,
-              hint: '可添加多个标签，逗号分隔',
+              hint: I18n.t('sheet.tagsHint'),
             ),
           ),
         ],
@@ -617,21 +628,22 @@ class _MultilineField extends StatelessWidget {
 
 // repeat:UI 选项 ↔ core Repeat snake 名(none/daily/weekdays/weekly/monthly/
 // yearly/custom)。mobile 只存储与同步;实例生成是桌面 repeat 引擎职责。
-const _repeatUiToCore = {
-  '不重复': 'none',
-  '每天': 'daily',
-  '工作日': 'weekdays',
-  '每周': 'weekly',
-  '每月': 'monthly',
-  '每年': 'yearly',
-  '自定义': 'custom',
+// getter 而非 const:键含 I18n.t,语言切换需实时反映(2026-12-25)。
+Map<String, String> get _repeatUiToCore => {
+  I18n.t('tasks.noRepeat'): 'none',
+  I18n.t('sheet.daily'): 'daily',
+  I18n.t('sheet.workdays'): 'weekdays',
+  I18n.t('sheet.weekly'): 'weekly',
+  I18n.t('sheet.monthly'): 'monthly',
+  I18n.t('sheet.yearly'): 'yearly',
+  I18n.t('sheet.custom'): 'custom',
 };
 String _coreToRepeatLabel(String core) =>
     _repeatUiToCore.entries
         .where((e) => e.value == core)
         .map((e) => e.key)
         .firstOrNull ??
-    '不重复';
+    I18n.t('tasks.noRepeat');
 
 String _fmtDate(DateTime d) {
   String two(int n) => n.toString().padLeft(2, '0');
@@ -655,7 +667,7 @@ void showTaskDetailSheet(BuildContext context, PfTask task) {
   final theme = Theme.of(context);
   pfSheet(
     context,
-    title: '任务详情',
+    title: I18n.t('sheet.taskDetail'),
     heightFactor: .72,
     body: (ctx) => _TaskDetailBody(task: task, theme: theme),
   );
@@ -715,8 +727,8 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
   Widget _seriesRow(BuildContext context, PfTask task, ThemeData theme) {
     final template = _templateOf(task);
     final row = _kv(
-      '属于重复系列',
-      template?.title ?? '模板已删除',
+      I18n.t('sheet.partOfSeries'),
+      template?.title ?? I18n.t('sheet.templateDeleted'),
       theme,
       color: template != null ? theme.pfBrand700 : theme.pfMuted,
     );
@@ -742,10 +754,10 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _kv('标题', task.title, theme),
-        if (task.description.isNotEmpty) _kv('描述', task.description, theme),
+        _kv(I18n.t('sheet.titleField'), task.title, theme),
+        if (task.description.isNotEmpty) _kv(I18n.t('sheet.description'), task.description, theme),
         _kv(
-          '优先级',
+          I18n.t('sheet.priority'),
           task.priority.label,
           theme,
           color: task.priority.dotColor(
@@ -755,11 +767,11 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
             theme.pfNone,
           ),
         ),
-        _kv('项目', task.project.isEmpty ? '无清单' : task.project, theme),
-        _kv('到期日', task.dueAtLabel.isNotEmpty ? task.dueAtLabel : '无', theme),
+        _kv(I18n.t('entity.project'), task.project.isEmpty ? I18n.t('sheet.noList') : task.project, theme),
+        _kv(I18n.t('sheet.dueDate'), task.dueAtLabel.isNotEmpty ? task.dueAtLabel : I18n.t('sheet.none'), theme),
         _kv('番茄', '🍅 ${task.pomoLabel}', theme),
-        _kv('提醒', task.reminderLabel, theme),
-        _kv('重复', task.repeatLabel, theme),
+        _kv(I18n.t('sheet.reminder'), task.reminderLabel, theme),
+        _kv(I18n.t('tasks.repeatFilter'), task.repeatLabel, theme),
         // 重复实例 → 所属系列行(2026-09-08):点击跳模板详情,解决
         // "实例淹没模板"问题;孤儿实例(模板被删)不可点。
         if (task.isRepeatInstance) _seriesRow(context, task, theme),
@@ -789,7 +801,7 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
           children: [
             Expanded(
               child: PfPrimaryButton(
-                label: '▶ 开始专注',
+                label: I18n.t('sheet.startFocus'),
                 height: 50,
                 onTap: () {
                   Navigator.pop(context);
@@ -804,7 +816,7 @@ class _TaskDetailBodyState extends State<_TaskDetailBody> {
             const SizedBox(width: 10),
             Expanded(
               child: PfGhostButton(
-                label: '编辑',
+                label: I18n.t('sheet.edit'),
                 height: 50,
                 onTap: () {
                   Navigator.pop(context);
@@ -910,7 +922,7 @@ class _SubtaskSection extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.close, size: 16, color: theme.pfMuted),
                     onPressed: () => onDelete(s),
-                    tooltip: '删除子任务',
+                    tooltip: I18n.t('sheet.deleteSubtask'),
                   ),
                 ],
               ),
@@ -929,7 +941,7 @@ class _SubtaskSection extends StatelessWidget {
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
-                        hintText: '添加子任务,回车确认',
+                        hintText: I18n.t('sheet.addSubtaskHint'),
                         hintStyle: TextStyle(
                           fontSize: 12.5,
                           color: theme.pfMuted,
@@ -939,7 +951,7 @@ class _SubtaskSection extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: onAdd,
-                    child: const Text('添加', style: TextStyle(fontSize: 12.5)),
+                    child: Text(I18n.t('sheet.add'), style: TextStyle(fontSize: 12.5)),
                   ),
                 ],
               ),
@@ -974,7 +986,7 @@ class _DeleteTaskButton extends StatelessWidget {
           ),
         ),
         child: Text(
-          '删除任务',
+          I18n.t('sheet.deleteTask'),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -990,8 +1002,8 @@ class _DeleteTaskButton extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: sheetContext,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除任务'),
-        content: Text('「${task.title}」将被删除,并同步到所有设备。'),
+        title: Text(I18n.t('sheet.deleteTask')),
+        content: Text(I18n.t('sheet.deleteConfirm').replaceFirst('%s', task.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1075,10 +1087,10 @@ class _DropdownField extends StatelessWidget {
           // 空选项兜底:否则弹出零内容菜单,真机上形如一层点不开的
           // 透明蒙层(所属项目在 provider 未加载完时会短暂为空)。
           ? [
-              const PopupMenuItem(
+              PopupMenuItem(
                 enabled: false,
                 height: 44,
-                child: Text('暂无选项', style: TextStyle(fontSize: 14)),
+                child: Text(I18n.t('sheet.noOptions'), style: TextStyle(fontSize: 14)),
               ),
             ]
           : [
@@ -1157,18 +1169,18 @@ class _QuickDueChips extends StatelessWidget {
 
     final options = <(String, bool, VoidCallback)>[
       (
-        '今天',
+        I18n.t('tasks.today'),
         isToday,
         () => onSelect(_atDay(today, hour: now.hour, minute: now.minute)),
       ),
       (
-        '明天',
+        I18n.t('tasks.tomorrow'),
         isTomorrow,
         () => onSelect(_atDay(tomorrow, hour: now.hour, minute: now.minute)),
       ),
-      ('本周', isThisWeek, () => onSelect(_atDay(sunday))),
-      ('无', isNone, () => onSelect(null)),
-      ('自定义', isCustom, onPickCustom),
+      (I18n.t('tasks.thisWeek'), isThisWeek, () => onSelect(_atDay(sunday))),
+      (I18n.t('sheet.none'), isNone, () => onSelect(null)),
+      (I18n.t('sheet.custom'), isCustom, onPickCustom),
     ];
 
     return Column(
@@ -1211,7 +1223,7 @@ class _QuickDueChips extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              '当前:${_fmtDateTime(d)}',
+              I18n.t('sheet.current').replaceFirst('%s', _fmtDateTime(d)),
               style: TextStyle(fontSize: 12, color: theme.pfMuted),
             ),
           ),
@@ -1307,13 +1319,13 @@ class _RepeatCustomEditor extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _RcDateTimeRow(label: '开始', value: start, onPick: onStart),
+          _RcDateTimeRow(label: I18n.t('sheet.start'), value: start, onPick: onStart),
           const SizedBox(height: 8),
-          _RcDateTimeRow(label: '结束', value: end, onPick: onEnd),
+          _RcDateTimeRow(label: I18n.t('sheet.end'), value: end, onPick: onEnd),
           const SizedBox(height: 10),
           Row(
             children: [
-              const Text('每', style: TextStyle(fontSize: 14)),
+              Text(I18n.t('sheet.every'), style: TextStyle(fontSize: 14)),
               const SizedBox(width: 8),
               Expanded(
                 child: _StepperField(
@@ -1343,7 +1355,7 @@ class _RepeatCustomEditor extends StatelessWidget {
           ),
           if (type == 'week') ...[
             const SizedBox(height: 10),
-            _caption('星期几(至少选 1 个)', theme),
+            _caption(I18n.t('sheet.weekdaysAtLeast1'), theme),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -1361,7 +1373,7 @@ class _RepeatCustomEditor extends StatelessWidget {
           ],
           if (type == 'month') ...[
             const SizedBox(height: 10),
-            _caption('每月几号(至少选 1 个)', theme),
+            _caption(I18n.t('sheet.monthDaysAtLeast1'), theme),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,

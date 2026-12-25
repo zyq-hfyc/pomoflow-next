@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
 /// 帮助与反馈页:用户手册 / 常见问题 / 联系我们 三段。
 /// 内容对齐桌面端 HelpPage(共享语义而非共享代码)——手册与 FAQ 按
@@ -21,8 +22,8 @@ class HelpPage extends StatelessWidget {
           scrolledUnderElevation: 0,
           centerTitle: true,
           automaticallyImplyLeading: false,
-          title: const Text(
-            '帮助与反馈',
+          title: Text(
+            I18n.t('me.helpFeedback'),
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           leading: Padding(
@@ -50,10 +51,10 @@ class HelpPage extends StatelessWidget {
             labelColor: theme.pfBrand700,
             unselectedLabelColor: theme.pfMuted,
             indicatorColor: theme.pfBrand700,
-            tabs: const [
-              Tab(text: '用户手册'),
-              Tab(text: '常见问题'),
-              Tab(text: '联系我们'),
+            tabs: [
+              Tab(text: I18n.t('help.userManual')),
+              Tab(text: I18n.t('help.faq')),
+              Tab(text: I18n.t('help.contactUs')),
             ],
           ),
         ),
@@ -271,8 +272,8 @@ class _ContactTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '联系我们',
+              Text(
+                I18n.t('help.contactUs'),
                 style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
