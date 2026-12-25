@@ -282,10 +282,11 @@ class _LoginPageState extends State<LoginPage>
   }
 
   /// managed 构建只读服务器行:地址烘焙自 dart-define,无输入无保存。
+  /// 2026-12-25 加「出厂固定」标签 —— 真机反馈该行被误认为可编辑输入框。
   Widget _serverManagedRow(ThemeData theme) {
     final url = ApiClient.instance.baseUrl;
     return Container(
-      height: 44,
+      height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: theme.pfSurface2,
@@ -294,14 +295,25 @@ class _LoginPageState extends State<LoginPage>
       ),
       child: Row(
         children: [
-          Icon(Icons.dns_outlined, size: 16, color: theme.pfMuted),
+          Icon(Icons.dns_outlined, size: 18, color: theme.pfMuted),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              url.isEmpty ? '…' : url,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: theme.pfMuted),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '服务器地址 · 出厂固定',
+                  style: TextStyle(fontSize: 10, color: theme.pfMuted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  url.isEmpty ? '…' : url,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: theme.pfMuted),
+                ),
+              ],
             ),
           ),
         ],

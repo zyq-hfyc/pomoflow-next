@@ -229,29 +229,14 @@ class TaskProvider extends ChangeNotifier {
     }
 
     if (seeded == null) {
-      final demo = TaskProvider.demo();
-      for (final t in demo._tasks) {
-        await db.insertTask(t);
-      }
-      for (final j in demo._journals) {
-        await db.insertJournal(j);
-      }
-      // 种子子任务行(与 subtaskCount 对齐 —— 此前计数是假的,
-      // 详情 sheet 子任务区拉不到行;真机反馈修复)。
-      for (final sub in demoSubtasks(demo)) {
-        await db.insertSubtask(sub);
-      }
+      // 2026-12-25:不再播种示例任务/journal/子任务 —— v0.2.1 真机反馈,
+      // 全新设备首启出现「撰写产品需求文档」等 demo 任务被误认为测试数据
+      // 残留(demo.todayPomos=50 还会伪造「已专注 50」统计)。默认项目
+      // (收集结构)仍由 database 层播种,任务列表起步为空。
+      // 上方两段老库种子兜底依赖「种子任务已存在」,对无种子的新库自然
+      // no-op;老库升级用户(已有种子任务)不受本改动影响。
       await db.setMeta('seed_done', '1');
-      await db.setMeta('today_pomos', '${demo.todayPomos}');
-      await db.setMeta('today_review', demo.todayReview);
-      final all = await db.listTasks();
-      final allJ = await db.listJournals();
-      p._tasks
-        ..clear()
-        ..addAll(all);
-      p._journals
-        ..clear()
-        ..addAll(allJ);
+      await db.setMeta('today_pomos', '0');
     }
     return p;
   }
