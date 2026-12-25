@@ -244,12 +244,12 @@ where
     assert_eq!(task.title, "写周报");
     assert_eq!(task.revision, 7, "task revision 必须保真");
     assert_eq!(task.updated_at, ms(1010));
-    assert_eq!(task.user_id, *store.local_user_id(), "导入归账本机用户");
+    assert_eq!(task.user_id, store.local_user_id(), "导入归账本机用户");
 
     let link = &store.list_task_tag_links().expect("links")[0];
     assert_eq!(link.revision, 4);
     assert_eq!(link.tag_ids, vec![id(T1), id(T2)], "tag 集合排序去重");
-    assert_eq!(link.user_id, *store.local_user_id());
+    assert_eq!(link.user_id, store.local_user_id());
 
     let daily = store
         .get_daily_review("2026-07-04")

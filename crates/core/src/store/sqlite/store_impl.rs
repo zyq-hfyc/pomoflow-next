@@ -7,7 +7,7 @@
 use super::*;
 
 impl Store for SqliteStore {
-    fn local_user_id(&self) -> &Id {
+    fn local_user_id(&self) -> Id {
         // 同名固有方法(sqlite/mod.rs `pub fn local_user_id`);方法解析固有
         // 优先,这里转发不会自指
         self.local_user_id()
@@ -694,7 +694,7 @@ impl Store for SqliteStore {
                 origin_device = excluded.origin_device",
             params![
                 Id::new().as_str(),
-                self.user_id.as_str(),
+                self.local_user_id().as_str(),
                 date,
                 now_ms(),
                 self.device_id
@@ -754,7 +754,7 @@ impl Store for SqliteStore {
                 origin_device = excluded.origin_device",
             params![
                 Id::new().as_str(),
-                self.user_id.as_str(),
+                self.local_user_id().as_str(),
                 week_start,
                 now_ms(),
                 self.device_id
@@ -792,7 +792,7 @@ impl Store for SqliteStore {
                 origin_device = excluded.origin_device",
             params![
                 Id::new().as_str(),
-                self.user_id.as_str(),
+                self.local_user_id().as_str(),
                 year_month,
                 now_ms(),
                 self.device_id
@@ -830,7 +830,7 @@ impl Store for SqliteStore {
                 origin_device = excluded.origin_device",
             params![
                 Id::new().as_str(),
-                self.user_id.as_str(),
+                self.local_user_id().as_str(),
                 year,
                 now_ms(),
                 self.device_id

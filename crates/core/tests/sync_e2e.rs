@@ -118,7 +118,8 @@ impl FakeCloud {
 
 fn full_push(cloud: &mut FakeCloud, dev: &InMemoryStore) {
     loop {
-        let req = build_push_request(dev.local_user_id(), dev.local_device_id(), dev, 100).unwrap();
+        let req =
+            build_push_request(&dev.local_user_id(), dev.local_device_id(), dev, 100).unwrap();
         if req.changes.is_empty() {
             break;
         }
@@ -253,7 +254,7 @@ fn clock_skew_loses_to_revision() {
     edit_task(&b, &id, "B 时钟超前", 2, fixed_time(31_536_000));
 
     // B push:云端存的是 rev3 → B 的 rev2 输 → Conflicted → B 就地收敛
-    let req = build_push_request(b.local_user_id(), b.local_device_id(), &b, 100).unwrap();
+    let req = build_push_request(&b.local_user_id(), b.local_device_id(), &b, 100).unwrap();
     let resp = cloud.push(&req);
     assert!(matches!(resp.results[0], ApplyOutcome::Conflicted { .. }));
     apply_push_outcomes(&b, &req.changes, &resp).unwrap();
@@ -406,7 +407,7 @@ fn duplicate_push_is_idempotent() {
     let mut cloud = FakeCloud::new();
 
     new_task(&a, "幂等任务");
-    let req = build_push_request(a.local_user_id(), a.local_device_id(), &a, 100).unwrap();
+    let req = build_push_request(&a.local_user_id(), a.local_device_id(), &a, 100).unwrap();
     let resp = cloud.push(&req);
     apply_push_outcomes(&a, &req.changes, &resp).unwrap();
     let log_len = cloud.log.len();

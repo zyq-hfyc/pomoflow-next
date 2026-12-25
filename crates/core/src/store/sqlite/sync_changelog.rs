@@ -83,7 +83,7 @@ impl ChangeLogStore for SqliteStore {
                 let mut entity: $t = serde_json::from_value(change.payload.clone())
                     .map_err(|e| CoreError::Validation(format!("apply_remote payload: {e}")))?;
                 if entity.user_id.is_nil() {
-                    entity.user_id = self.user_id.clone();
+                    entity.user_id = self.local_user_id();
                 }
                 self.$marked(entity, false)?;
             }};
@@ -105,7 +105,7 @@ impl ChangeLogStore for SqliteStore {
                 let mut link: TaskTagLink = serde_json::from_value(change.payload.clone())
                     .map_err(|e| CoreError::Validation(format!("apply_remote payload: {e}")))?;
                 if link.user_id.is_nil() {
-                    link.user_id = self.user_id.clone();
+                    link.user_id = self.local_user_id();
                 }
                 let origin = change.device_id.clone();
                 self.set_tags_for_task_marked(

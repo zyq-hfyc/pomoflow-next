@@ -20,6 +20,7 @@
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
+use pomoflow_core::model::Id;
 use pomoflow_core::store::{ConflictRecord, SqliteStore, Store};
 use pomoflow_core::sync::engine::{
     apply_pull_response, apply_push_outcomes, build_push_request, PullOverridden,
@@ -804,11 +805,20 @@ async fn auth_request(
 /// token 对落库(带归属守卫):账号 user_id 必须与本机数据 user_id 一致,
 /// 否则拒绝 —— 防把 A 用户的数据推到 B 账号名下。
 fn save_tokens(store: &SqliteStore, tokens: AuthTokensResp) -> Result<AuthStatus, String> {
-    if tokens.user_id != store.local_user_id().to_string() {
-        return Err(format!(
-            "该账号({})与本机数据归属不一致,不能在此设备登录(多账号需各自独立数据目录)",
-            tokens.user_id
-        ));
+    if tokens.user_id != store.local_user_id().as_str() {
+        // 空库自动采纳(2026-12-24):受管版本地库无 Token、无配置 UI,全新设备
+        // 若不采纳,首个账号永远过不了归属守卫(v0.2.1 生产实测死锁)。本地库
+        // 无用户数据 ⇒ 归属随首个登录账号;有数据仍拒绝 —— 防既有数据被推到
+        // 他人账号名下,错误信息给出可操作出路。
+        if store.has_user_data().map_err(es)? {
+            return Err(format!(
+                "该账号({})与本机数据归属不一致,不能在此设备登录:本机已有属于其他账号的历史数据。若确属同一人,请先备份并清空 %APPDATA%\\pomoflow 后重试(多账号需各自独立数据目录)",
+                tokens.user_id
+            ));
+        }
+        let adopted = Id::parse(&tokens.user_id)
+            .ok_or_else(|| format!("服务端返回非法 user_id: {}", tokens.user_id))?;
+        store.set_local_user_id(adopted).map_err(es)?;
     }
     store
         .set_meta(META_ACCESS, &tokens.access_token)
@@ -1513,4 +1523,52 @@ pub async fn auth_get_login_logs(state: State<'_, AppState>) -> Result<Vec<Login
         return Err(api_error_text(status, &text));
     }
     serde_json::from_str(&text).map_err(|e| format!("响应解析失败: {e}"))
+}
+
+#[cfg(test)]
+mod ownership_guard_tests {
+    //! 归属守卫 + 空库自动采纳(2026-12-24):受管桌面全新设备首登死锁的回归防线。
+    use super::*;
+    use pomoflow_core::model::Task;
+
+    fn tokens_of(user_id: &str) -> AuthTokensResp {
+        AuthTokensResp {
+            user_id: user_id.into(),
+            username: "tester".into(),
+            access_token: "access".into(),
+            refresh_token: "refresh".into(),
+        }
+    }
+
+    #[test]
+    fn empty_store_adopts_first_account() {
+        let store = SqliteStore::open_in_memory().unwrap();
+        let st = save_tokens(&store, tokens_of("2741f089-df02-49ac-9c3a-5cabed030ea6")).unwrap();
+        assert_eq!(st.user_id, "2741f089-df02-49ac-9c3a-5cabed030ea6");
+        // 内存与 meta 同批一致 —— 否则采纳后同会话同步仍带旧 id 被 403
+        assert_eq!(
+            store.local_user_id().as_str(),
+            "2741f089-df02-49ac-9c3a-5cabed030ea6"
+        );
+        assert_eq!(
+            store.get_meta("user_id").unwrap().as_deref(),
+            Some("2741f089-df02-49ac-9c3a-5cabed030ea6")
+        );
+        // 采纳不是一次性:同账号再次落库直接通过
+        save_tokens(&store, tokens_of("2741f089-df02-49ac-9c3a-5cabed030ea6")).unwrap();
+    }
+
+    #[test]
+    fn store_with_data_rejects_foreign_account() {
+        let store = SqliteStore::open_in_memory().unwrap();
+        store.upsert_task(Task::new("旧数据")).unwrap();
+        let err =
+            save_tokens(&store, tokens_of("11111111-2222-4333-8444-555555555555")).unwrap_err();
+        assert!(err.contains("归属不一致"));
+        // 守卫拒绝后本地数据归属不得被改写
+        assert_ne!(
+            store.local_user_id().as_str(),
+            "11111111-2222-4333-8444-555555555555"
+        );
+    }
 }

@@ -126,7 +126,9 @@ pub trait Store: std::fmt::Debug {
     // --- 归属 ---
     /// 本机归属用户(多租户 ADR-007):两个实现都有此固有方法,2026-11-20
     /// 提升进 trait,migration::apply_import 在泛型 `impl Store` 上盖章用。
-    fn local_user_id(&self) -> &Id;
+    /// 返回克隆值(2026-12-24:sqlite 侧改 RwLock 内部可变性以支持空库自动
+    /// 采纳重写归属;原本就 clone 的调用点形态不变)。
+    fn local_user_id(&self) -> Id;
 
     // --- Tasks ---
     fn list_tasks(&self, q: &TaskQuery) -> CoreResult<Vec<Task>>;

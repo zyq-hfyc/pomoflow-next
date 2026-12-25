@@ -2,7 +2,32 @@
 //! (2026-09-15 巨石拆分:自 store/sqlite.rs 按域切出,内容零改动)
 
 use super::*;
-use crate::model::{Journal, Task};
+use crate::model::{Id, Journal, Task};
+
+#[test]
+fn adopt_sets_local_user_id_db_and_memory() {
+    // 空库自动采纳(2026-12-24):set_local_user_id 后 meta 与内存值必须一致,
+    // 否则采纳后同会话同步仍带旧 id、被服务端 user mismatch 拒绝。
+    let store = SqliteStore::open_in_memory().unwrap();
+    assert!(!store.has_user_data().unwrap());
+    let new_id = Id::parse("2741f089-df02-49ac-9c3a-5cabed030ea6").unwrap();
+    store.set_local_user_id(new_id.clone()).unwrap();
+    assert_eq!(store.local_user_id().as_str(), new_id.as_str());
+    assert_eq!(
+        store.get_meta("user_id").unwrap().as_deref(),
+        Some(new_id.as_str())
+    );
+    // meta 不算用户数据:采纳后库仍为空,判据保持 false
+    assert!(!store.has_user_data().unwrap());
+}
+
+#[test]
+fn has_user_data_tracks_task_writes() {
+    let store = SqliteStore::open_in_memory().unwrap();
+    assert!(!store.has_user_data().unwrap());
+    store.upsert_task(Task::new("有数据")).unwrap();
+    assert!(store.has_user_data().unwrap());
+}
 
 #[test]
 fn upsert_and_get_task_roundtrip() {

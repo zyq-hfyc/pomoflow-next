@@ -84,8 +84,8 @@ impl InMemoryStore {
         }
     }
 
-    pub fn local_user_id(&self) -> &Id {
-        &self.user_id
+    pub fn local_user_id(&self) -> Id {
+        self.user_id.clone()
     }
 
     pub fn local_device_id(&self) -> &str {
@@ -94,7 +94,7 @@ impl InMemoryStore {
 }
 
 impl Store for InMemoryStore {
-    fn local_user_id(&self) -> &Id {
+    fn local_user_id(&self) -> Id {
         // 同名固有方法(memory.rs:87);方法解析固有优先,这里转发不会自指
         self.local_user_id()
     }

@@ -28,7 +28,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 
 use chrono::{DateTime, TimeZone, Utc};
 use rusqlite::{params, Connection, OptionalExtension, Row};
@@ -47,13 +47,26 @@ use crate::sync::{change_of, Change, ChangeLogStore, EntityKind};
 const IN_CHUNK: usize = 500;
 
 /// `pomoflow-core::Store` trait 的 SQLite 持久化实现。
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct SqliteStore {
     conn: Arc<Mutex<Connection>>,
-    /// 本机用户(ADR-007 多租户归属;meta.user_id,迁移 002 生成)
-    user_id: Id,
+    /// 本机用户(ADR-007 多租户归属;meta.user_id,迁移 002 生成)。
+    /// RwLock:空库自动采纳(2026-12-24)要在 save_tokens 里以 &self 运行时
+    /// 重写归属 —— 内存值与 meta 必须同批一致,否则采纳后同会话同步仍带旧 id。
+    user_id: RwLock<Id>,
     /// 本设备标识(pending 变更的 origin;meta.device_id)
     device_id: String,
+}
+
+// std RwLock<T> 不实现 Clone,手写:conn 走 Arc 共享,归属取当前值快照。
+impl Clone for SqliteStore {
+    fn clone(&self) -> Self {
+        Self {
+            conn: Arc::clone(&self.conn),
+            user_id: RwLock::new(self.local_user_id()),
+            device_id: self.device_id.clone(),
+        }
+    }
 }
 
 impl SqliteStore {
@@ -137,14 +150,66 @@ impl SqliteStore {
             .map_err(|e| CoreError::storage(format!("read meta.device_id: {e}")))?;
         Ok(Self {
             conn: Arc::new(Mutex::new(conn)),
-            user_id: Id::parse(&user_id).unwrap_or_else(Id::nil),
+            user_id: RwLock::new(Id::parse(&user_id).unwrap_or_else(Id::nil)),
             device_id,
         })
     }
 
-    /// 本机用户 id(同步请求的 user_id 来源)。
-    pub fn local_user_id(&self) -> &Id {
-        &self.user_id
+    /// 本机用户 id(同步请求的 user_id 来源)。返回克隆值 —— 空库自动采纳
+    /// (2026-12-24)需要 RwLock 内部可变性,&Id 借用与它不兼容。
+    pub fn local_user_id(&self) -> Id {
+        self.user_id
+            .read()
+            .map(|g| g.clone())
+            .unwrap_or_else(|p| p.into_inner().clone())
+    }
+
+    /// 重写本机归属(**仅限空库自动采纳**;有数据的库严禁调用 —— 归属一变,
+    /// 既有数据会被推到他人账号名下)。meta.user_id 与内存值同批更新。
+    pub fn set_local_user_id(&self, id: Id) -> CoreResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO meta(key, value) VALUES('user_id', ?1)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            params![id.as_str()],
+        )
+        .map_err(|e| CoreError::storage(format!("set_local_user_id: {e}")))?;
+        *self
+            .user_id
+            .write()
+            .map_err(|p| CoreError::storage(format!("user_id poisoned: {p}")))? = id;
+        Ok(())
+    }
+
+    /// 本机是否存在任何用户业务数据(空库自动采纳的判据;meta/conflict_log
+    /// 属协议层,不算用户内容)。
+    pub fn has_user_data(&self) -> CoreResult<bool> {
+        const USER_TABLES: [&str; 14] = [
+            "projects",
+            "tags",
+            "tasks",
+            "task_tags",
+            "task_tag_sync",
+            "pomodoros",
+            "daily_reviews",
+            "weekly_reviews",
+            "monthly_reviews",
+            "yearly_reviews",
+            "subtasks",
+            "mottos",
+            "journals",
+            "notification_templates",
+        ];
+        let conn = self.lock()?;
+        for table in USER_TABLES {
+            let n: i64 = conn
+                .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+                .map_err(|e| CoreError::storage(format!("has_user_data({table}): {e}")))?;
+            if n > 0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// 本设备标识(同步请求的 device_id 来源)。
@@ -177,7 +242,7 @@ impl SqliteStore {
     /// 实体写入前盖章:user_id 占位(nil)→ 本机用户。
     fn stamp<T: Stamped>(&self, mut entity: T) -> T {
         if entity.user_id().is_nil() {
-            *entity.user_id() = self.user_id.clone();
+            *entity.user_id() = self.local_user_id();
         }
         entity
     }
@@ -239,7 +304,7 @@ impl SqliteStore {
                     origin_device=excluded.origin_device",
                 params![
                     task_id.as_str(),
-                    self.user_id.as_str(),
+                    self.local_user_id().as_str(),
                     revision as i64,
                     ts_to_ms(updated_at),
                     state,
