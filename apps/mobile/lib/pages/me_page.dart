@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/conflict_provider.dart';
@@ -14,6 +15,7 @@ import '../services/background_sync.dart';
 import '../services/stats_agg.dart';
 import '../services/sync_client.dart';
 import '../theme/tokens.dart';
+import '../widgets/update_card.dart';
 import '../widgets/pf_sheet.dart';
 import 'account_page.dart';
 import 'account_qr_page.dart';
@@ -21,6 +23,7 @@ import 'conflict_log_page.dart';
 import 'help_page.dart';
 import 'settings_page.dart';
 import 'stats_page.dart' show exportStatsSummary;
+import '../i18n.dart';
 
 /// 我的屏(菜单分层批 2026-09-06):一级只留 6 元素 —— 账户大卡(含
 /// 内嵌 QR 图标,一跳进「我的二维码」AccountQrPage)/ 同步状态卡 /
@@ -39,7 +42,7 @@ class MePage extends StatefulWidget {
 
 class _MePageState extends State<MePage> {
   bool _syncing = false;
-  String _syncLabel = '点击立即同步';
+  String _syncLabel = I18n.t('me.tapSyncNow');
   bool _autoSync = false;
   String? _avatarDataUrl;
 
@@ -60,7 +63,7 @@ class _MePageState extends State<MePage> {
     await SyncScheduler.setEnabled(value);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(value ? '已开启自动同步(每 30 分钟,联网时)' : '已关闭自动同步')),
+      SnackBar(content: Text(value ? I18n.t('me.autoSyncOn') : I18n.t('me.autoSyncOff'))),
     );
   }
 
@@ -87,7 +90,7 @@ class _MePageState extends State<MePage> {
     if (_syncing) return;
     setState(() {
       _syncing = true;
-      _syncLabel = '同步中…';
+      _syncLabel = I18n.t('me.syncing');
     });
     try {
       final msg = await SyncClient.instance.runOnce();
@@ -192,13 +195,13 @@ class _MePageState extends State<MePage> {
     // + 🌙 切换主题。两 PillButton 同行(PillButton 默认 38 圆+line
     // 边,贴在一起无重叠无撞线)。
     return PfSliverAppBar(
-      title: '我的',
-      subtitle: '账号与同步状态',
+      title: I18n.t('nav.me'),
+      subtitle: I18n.t('me.accountSyncSection'),
       action: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           PillButton(
-            tooltip: '扫描桌面端二维码',
+            tooltip: I18n.t('me.scanDesktop'),
             // 间距批(2026-09-06 用户反问「扫一扫图标换成手机 QQ 样」):
             // Material 自带 qr_code_scanner 形态差异大,改用 CustomPainter
             // 画线描风(4 圆角取景括号 + 中间水平扫描线),更接近
@@ -207,11 +210,11 @@ class _MePageState extends State<MePage> {
               size: const Size(20, 20),
               painter: _ScanIconPainter(color: theme.pfMuted),
             ),
-            onTap: () => _hint('扫描桌面端二维码 · 功能待接入'),
+            onTap: () => _hint(I18n.t('me.scanDesktopPending')),
           ),
           const SizedBox(width: 8),
           PillButton(
-            tooltip: '切换主题',
+            tooltip: I18n.t('me.toggleTheme'),
             child: Icon(
               Icons.dark_mode_outlined,
               size: 18,
@@ -450,8 +453,8 @@ class _SyncRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '数据同步',
+                    Text(
+                      I18n.t('me.dataSyncSection'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -473,7 +476,7 @@ class _SyncRow extends StatelessWidget {
                     vertical: 6,
                   ),
                   child: Text(
-                    '立即同步',
+                    I18n.t('me.syncNow'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -493,15 +496,15 @@ class _SyncRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '自动同步',
+                    Text(
+                      I18n.t('me.autoSync'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      autoSync ? '每 30 分钟 · 联网时后台同步' : '关闭中',
+                      autoSync ? I18n.t('me.autoSyncDesc') : I18n.t('me.turningOff'),
                       style: TextStyle(fontSize: 12, color: theme.pfMuted),
                     ),
                   ],
@@ -566,8 +569,8 @@ class _ConflictRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Text(
-                        '同步记录',
+                      Text(
+                        I18n.t('me.syncLogEntry'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -612,36 +615,36 @@ class _ConflictRow extends StatelessWidget {
   }
 
   static String _shortDevice(String device) {
-    if (device.isEmpty) return '未知设备';
+    if (device.isEmpty) return I18n.t('me.unknownDevice');
     return device.length > 14 ? '${device.substring(0, 14)}…' : device;
   }
 
   static String _entityLabel(String entity) {
     switch (entity) {
       case 'task':
-        return '任务';
+        return I18n.t('entity.task');
       case 'project':
-        return '项目';
+        return I18n.t('entity.project');
       case 'tag':
-        return '标签';
+        return I18n.t('entity.tag');
       case 'sub_task':
-        return '子任务';
+        return I18n.t('entity.subtask');
       case 'daily_review':
-        return '日复盘';
+        return I18n.t('entity.dailyReview');
       case 'weekly_review':
-        return '周复盘';
+        return I18n.t('entity.weeklyReview');
       case 'monthly_review':
-        return '月复盘';
+        return I18n.t('entity.monthlyReview');
       case 'yearly_review':
-        return '年复盘';
+        return I18n.t('entity.yearlyReview');
       case 'motto':
-        return '座右铭';
+        return I18n.t('entity.motto');
       case 'journal':
-        return '手账';
+        return I18n.t('entity.journal');
       case 'pomodoro_session':
-        return '番茄';
+        return I18n.t('entity.pomodoro');
       case 'task_tag':
-        return '任务标签';
+        return I18n.t('entity.taskTag');
       default:
         return entity;
     }
@@ -679,34 +682,33 @@ class _MainMenuCard extends StatelessWidget {
       items: [
         _MenuItem(
           emoji: '👤',
-          label: '账号与安全',
+          label: I18n.t('me.accountSecurity'),
           onTap: () => _pushSlide(context, const AccountPage()),
         ),
         _MenuItem(
           emoji: '🗂',
-          label: '数据管理',
+          label: I18n.t('me.dataManagement'),
           onTap: () => _pushSlide(context, const _DataManagePage()),
         ),
         _MenuItem(
           emoji: '⚙',
-          label: '设置',
+          label: I18n.t('settings.title'),
           onTap: () => _pushSlide(context, const SettingsPage()),
         ),
-        // 推荐 PomoFlow(用户 2026-09-06 反馈):一级菜单「设置」下,展示
-        // 二维码占位(待接入 qr_flutter 生成下载链接)。
+        // 推荐 PomoFlow:一级菜单入口,扫码页展示最新版 Android 直链。
         _MenuItem(
           emoji: '📲',
-          label: '推荐 PomoFlow',
+          label: I18n.t('me.recommend'),
           onTap: () => _pushSlide(context, const _ShareDownloadQrPage()),
         ),
         _MenuItem(
           emoji: '❓',
-          label: '帮助与反馈',
+          label: I18n.t('me.helpFeedback'),
           onTap: () => _pushSlide(context, const HelpPage()),
         ),
         _MenuItem(
           emoji: 'ℹ️',
-          label: '关于 PomoFlow',
+          label: I18n.t('me.about'),
           onTap: () => _pushSlide(context, const _AboutPage()),
         ),
         // 测试用入口(2026-09-07):清理任务/手账/复盘/累计番茄。
@@ -714,7 +716,7 @@ class _MainMenuCard extends StatelessWidget {
         if (kDebugMode)
           _MenuItem(
             emoji: '🧪',
-            label: '清理业务数据(测试用)',
+            label: I18n.t('me.clearTestData'),
             danger: true,
             onTap: () => _confirmClearBusinessData(context),
           ),
@@ -797,8 +799,8 @@ class _DataManagePage extends StatelessWidget {
   Future<void> _export(BuildContext context) async {
     // 真实导出:全年维度统计 CSV(与任务页统计 tab ⤓ 同管线)。
     final p = context.read<TaskProvider>();
-    final s = aggregateStats(sessions: p.sessions, tasks: p.tasks, dim: '全年');
-    await exportStatsSummary(context, s, '全年');
+    final s = aggregateStats(sessions: p.sessions, tasks: p.tasks, dim: I18n.t('me.fullYear'));
+    await exportStatsSummary(context, s, I18n.t('me.fullYear'));
   }
 
   @override
@@ -810,7 +812,7 @@ class _DataManagePage extends StatelessWidget {
       conflictCount = null; // demo 模式无 provider
     }
     return _SubPageScaffold(
-      title: '数据管理',
+      title: I18n.t('me.dataManagement'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
         children: [
@@ -818,24 +820,24 @@ class _DataManagePage extends StatelessWidget {
             items: [
               _MenuItem(
                 emoji: '⤓',
-                label: '导出数据',
+                label: I18n.t('me.exportData'),
                 onTap: () => _export(context),
               ),
               _MenuItem(
                 emoji: '🧹',
-                label: '清理缓存',
+                label: I18n.t('me.clearCache'),
                 onTap: () {
                   // 清图片解码缓存(头像/内嵌图);业务数据在 SQLite,不在此列。
                   PaintingBinding.instance.imageCache.clear();
                   ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('缓存已清理')));
+                      .showSnackBar(SnackBar(content: Text(I18n.t('me.cacheCleared'))));
                 },
               ),
               _MenuItem(
                 emoji: '⚠',
                 label: conflictCount != null && conflictCount > 0
                     ? '同步记录($conflictCount 条冲突)'
-                    : '同步记录',
+                    : I18n.t('me.syncLogEntry'),
                 onTap: () => _pushSlide(context, const ConflictLogPage()),
               ),
             ],
@@ -857,7 +859,7 @@ class _AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return _SubPageScaffold(
-      title: '关于 PomoFlow',
+      title: I18n.t('me.about'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -880,9 +882,9 @@ class _AboutPage extends StatelessWidget {
                     children: [
                       _IconBlock(emoji: 'ℹ️'),
                       const SizedBox(width: 13),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          '版本号',
+                          I18n.t('me.version'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -914,37 +916,12 @@ class _AboutPage extends StatelessWidget {
                   endIndent: 15,
                   color: theme.pfLine,
                 ),
-                InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('已是最新版本')));
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        _IconBlock(emoji: '🔄'),
-                        const SizedBox(width: 13),
-                        const Expanded(
-                          child: Text(
-                            '检查更新',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right,
-                          size: 18,
-                          color: theme.pfMuted,
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
                   ),
+                  child: const UpdateCard(),
                 ),
               ],
             ),
@@ -955,37 +932,98 @@ class _AboutPage extends StatelessWidget {
   }
 }
 
-/// 二级「推荐 PomoFlow」占位二维码页(用户 2026-09-06 反馈):
-/// 展示下载链接二维码让其他用户扫码下载。
-/// **当前为占位** —— 真实二维码生成待接入 qr_flutter;下载链接待定。
-/// 占位视觉:brand 主色四角方括号 + 中央网格(模拟 QR 视觉)+ 提示文案。
-class _ShareDownloadQrPage extends StatelessWidget {
+/// 二级「推荐 PomoFlow」页(2026-09-06 反馈提出,2026-12-25 落地):
+/// 二维码内容 = 生产服务器最新已发布版本的 Android 安装包直链;
+/// 拉取失败回退服务器根地址(官网),不打断分享动作。
+class _ShareDownloadQrPage extends StatefulWidget {
   const _ShareDownloadQrPage();
+
+  @override
+  State<_ShareDownloadQrPage> createState() => _ShareDownloadQrPageState();
+}
+
+/// 推荐 PomoFlow(2026-12-25 落地,替换 2026-09-06 占位):
+/// 二维码内容 = 生产服务器「最新已发布版本的 Android 安装包」直链
+/// (`/api/public/download/<id>`,拉取失败回退服务器根地址);扫码即下载。
+class _ShareDownloadQrPageState extends State<_ShareDownloadQrPage> {
+  String? _url; // 二维码内容;拉取中为 null
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveLatestUrl();
+  }
+
+  Future<void> _resolveLatestUrl() async {
+    // 兜底:服务器根地址(扫码打开官网/下载页);拉到最新版则升级为直链。
+    var resolved = ApiClient.instance.baseUrl;
+    try {
+      final body = await ApiClient.instance.get('/api/public/releases');
+      final items = (body['items'] as List?) ?? const [];
+      if (items.isNotEmpty) {
+        final assets = ((items.first as Map)['assets'] as List?) ?? const [];
+        for (final a in assets) {
+          if ((a as Map)['platform'] == 'android') {
+            resolved =
+                '${ApiClient.instance.baseUrl}/api/public/download/${a['id']}';
+            break;
+          }
+        }
+      }
+    } catch (_) {
+      _failed = true; // 网络失败:仍展示官网根二维码,不打断分享动作
+    }
+    if (!mounted) return;
+    setState(() => _url = resolved);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
-    final name = auth.shownName.isNotEmpty ? auth.shownName : 'PomoFlow 用户';
+    final name = auth.shownName.isNotEmpty ? auth.shownName : I18n.t('me.defaultUser');
     return _SubPageScaffold(
-      title: '推荐 PomoFlow',
+      title: I18n.t('me.recommend'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          // QR 占位卡:240×240 白底方块,四角 brand 色定位块 + 中央
-          // 点阵(用 Container 简单画),底部文案说明占位状态。
-          _QrPlaceholderCard(caption: '下载链接 · 占位'),
+          Center(
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: theme.pfLine),
+                boxShadow: theme.pfShadowSm,
+              ),
+              padding: const EdgeInsets.all(16),
+              alignment: Alignment.center,
+              child: _url == null
+                  ? const CircularProgressIndicator()
+                  : QrImageView(
+                      data: _url!,
+                      version: QrVersions.auto,
+                      size: 208,
+                      backgroundColor: Colors.white,
+                    ),
+            ),
+          ),
           const SizedBox(height: 20),
           Text(
-            '让身边朋友扫码下载 PomoFlow',
+            I18n.t('me.shareHeadline'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           Text(
-            '扫码后跳转应用商店或下载页',
+            _failed ? '最新版直链拉取失败,已回退官网地址;联网后重新进入本页恢复' : I18n.t('me.qrDirect'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
+            style: TextStyle(
+              fontSize: 12.5,
+              color: _failed ? theme.colorScheme.error : theme.pfMuted,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -994,95 +1032,6 @@ class _ShareDownloadQrPage extends StatelessWidget {
             style: TextStyle(fontSize: 11, color: theme.pfMuted),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 二维码占位视觉卡:240×240 白底 + brand 色四角定位 + 中央网格点阵,
-/// 让用户在真接入 qr_flutter 之前即可看到二维码区域。后续替换为
-/// `QrImageView(data: content, size: 240, ...)`。
-class _QrPlaceholderCard extends StatelessWidget {
-  const _QrPlaceholderCard({required this.caption});
-
-  final String caption;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Container(
-        width: 240,
-        height: 240,
-        decoration: BoxDecoration(
-          color: theme.pfSurface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.pfLine),
-          boxShadow: theme.pfShadowSm,
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Stack(
-          children: [
-            // 四角定位方块(QR 标准定位点)
-            for (final pos in const [
-              Alignment.topLeft,
-              Alignment.topRight,
-              Alignment.bottomLeft,
-            ])
-              Align(
-                alignment: pos,
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: theme.pfBrand, width: 4),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  padding: const EdgeInsets.all(6),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: theme.pfBrand,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-            // 中央模拟数据点阵(8x8 棋盘格暗示)
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var r = 0; r < 6; r++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var c = 0; c < 10; c++)
-                            Container(
-                              width: 6,
-                              height: 6,
-                              margin: const EdgeInsets.symmetric(horizontal: 2),
-                              decoration: BoxDecoration(
-                                color: (r + c).isEven
-                                    ? theme.pfBrand
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(1),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  Text(
-                    caption,
-                    style: TextStyle(fontSize: 10, color: theme.pfMuted),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1100,7 +1049,7 @@ class _LogoutButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: GestureDetector(
-        onTap: () => auth.logout().then((_) => onHint('已退出登录')),
+        onTap: () => auth.logout().then((_) => onHint(I18n.t('me.loggedOut'))),
         child: Container(
           height: 50,
           alignment: Alignment.center,
@@ -1110,7 +1059,7 @@ class _LogoutButton extends StatelessWidget {
             border: Border.all(color: theme.pfLine),
           ),
           child: Text(
-            '退出登录',
+            I18n.t('me.logout'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -1242,22 +1191,22 @@ Future<void> _confirmClearBusinessData(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (dctx) => AlertDialog(
-      title: const Text('清理业务数据?'),
-      content: const Text(
-        '将删除所有任务/手账/复盘/累计番茄(同步冲突条目保留)。\n\n'
-        '你的登录态、设置、标签、项目保留。\n\n'
-        '此操作不可撤销 —— 测试用,正式版会移除。',
+      title: Text(I18n.t('me.clearConfirmTitle')),
+      content: Text(
+        '${I18n.t('me.clearConfirmBody1')}\n\n'
+        '${I18n.t('me.clearConfirmBody2')}\n\n'
+        '${I18n.t('me.clearConfirmWarn')}',
         style: TextStyle(fontSize: 14, height: 1.5),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dctx, false),
-          child: const Text('取消'),
+          child: Text(I18n.t('common.cancel')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(dctx, true),
           style: TextButton.styleFrom(foregroundColor: Colors.red),
-          child: const Text('确认清理'),
+          child: Text(I18n.t('me.confirmClear')),
         ),
       ],
     ),
@@ -1267,7 +1216,7 @@ Future<void> _confirmClearBusinessData(BuildContext context) async {
   await context.read<TaskProvider>().clearBusinessData();
   if (!context.mounted) return;
   ScaffoldMessenger.of(context)
-      .showSnackBar(const SnackBar(content: Text('业务数据已清空')));
+      .showSnackBar(SnackBar(content: Text(I18n.t('me.cleared'))));
 }
 
 /// 菜单卡(.menu-card):surface 圆角 22,行间 line 分割。

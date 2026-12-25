@@ -45,6 +45,7 @@ dependencies:
   package_info_plus: ^8.0.0
   # APK 下载完整性校验(流式 sha256,与更新清单比对)
   crypto: ^3.0.3
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:
