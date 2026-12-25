@@ -413,12 +413,15 @@ pub async fn refresh(
             .await
             .map_err(internal)?;
     let Some((username, banned_ms)) = account else {
+        log::warn!("refresh 拒绝: token_hash={}… 对应账号不存在(可能 users.id 被直改)",
+            &token_hash[..8]);
         return Err((
             StatusCode::UNAUTHORIZED,
             "refresh token 无效或已过期".into(),
         ));
     };
     if banned_ms.is_some() {
+        log::warn!("refresh 拒绝: 账号 {} 已封禁", user_id);
         return Err(account_banned_error());
     }
 
@@ -436,6 +439,11 @@ pub async fn refresh(
     .map_err(internal)?;
     let Some((device_id, device_name)) = consumed else {
         // 并发 refresh / force_logout 已消费或吊销;旧 token 不得二次换发。
+        log::warn!(
+            "refresh 拒绝: token_hash={}… user={} 已消费或吊销(并发竞态/重复使用)",
+            &token_hash[..8],
+            user_id,
+        );
         return Err((
             StatusCode::UNAUTHORIZED,
             "refresh token 无效或已过期".into(),
