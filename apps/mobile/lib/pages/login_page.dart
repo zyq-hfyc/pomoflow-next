@@ -199,7 +199,7 @@ class _LoginPageState extends State<LoginPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _logo(theme),
+                  _logo(),
                   const SizedBox(height: 14),
                   Text(
                     _tabCtrl.index == 0 ? '欢迎回来' : '创建账号',
@@ -253,29 +253,18 @@ class _LoginPageState extends State<LoginPage>
     );
   }
 
-  /// 品牌 logo:64×64 渐变橙 r20 + 白字 P。
-  Widget _logo(ThemeData theme) {
+  /// 品牌 logo:V14 插画(与桌面端图标同源 assets/icon/app_icon.png)。
+  /// 2026-12-25 用户对齐:V14 即正式品牌,此前的渐变橙白 P 为误用,已撤。
+  Widget _logo() {
     return Center(
-      child: Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [theme.pfBrand, theme.pfBrand600],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: theme.pfBrandShadow,
-        ),
-        alignment: Alignment.center,
-        child: const Text(
-          'P',
-          style: TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-          ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.asset(
+          'assets/icon/app_icon.png',
+          width: 64,
+          height: 64,
+          fit: BoxFit.cover,
+          cacheWidth: 128,
         ),
       ),
     );
