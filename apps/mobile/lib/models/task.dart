@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../i18n.dart';
+
 /// 优先级(对齐桌面端 Priority:high/medium/low/none)。
 enum PfPriority { high, medium, low, none }
 
 extension PfPriorityX on PfPriority {
+  /// 优先级展示名走 I18n(2026-12-25 全量双语批;models 层仅此一处 UI 文案)。
   String get label => switch (this) {
-    PfPriority.high => '高',
-    PfPriority.medium => '中',
-    PfPriority.low => '低',
-    PfPriority.none => '无',
+    PfPriority.high => I18n.t('models.priorityHigh'),
+    PfPriority.medium => I18n.t('models.priorityMed'),
+    PfPriority.low => I18n.t('models.priorityLow'),
+    PfPriority.none => I18n.t('models.priorityNone'),
   };
 
   /// 优先级点颜色(原型 .pdot:高 danger/中 warn/低 #4D8EE0/无 #C9BFB4)。
@@ -207,26 +210,26 @@ class PfTask {
     return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
   }
 
-  /// 提醒中文标签(core serde 值 → 展示;与桌面词典同文案)。
+  /// 提醒展示名(core serde 值 → 展示;与桌面词典同文案;2026-12-25 双语)。
   String get reminderLabel => switch (reminder) {
-    'on_time' => '准时',
-    'minutes5' => '提前 5 分钟',
-    'minutes30' => '提前 30 分钟',
-    'hour1' => '提前 1 小时',
-    'day1' => '提前 1 天',
-    'days2' => '提前 2 天',
-    _ => '不提醒',
+    'on_time' => I18n.t('sheet.onTime'),
+    'minutes5' => I18n.t('sheet.early5'),
+    'minutes30' => I18n.t('sheet.early30'),
+    'hour1' => I18n.t('sheet.early1h'),
+    'day1' => I18n.t('sheet.early1d'),
+    'days2' => I18n.t('sheet.early2d'),
+    _ => I18n.t('sheet.noReminder'),
   };
 
-  /// 重复中文标签(custom 显示「自定义」;具体规则在 repeatConfig)。
+  /// 重复展示名(2026-12-25 双语;custom 显示「自定义」,具体规则在 repeatConfig)。
   String get repeatLabel => switch (repeat) {
-    'daily' => '每天',
-    'weekdays' => '工作日',
-    'weekly' => '每周',
-    'monthly' => '每月',
-    'yearly' => '每年',
-    'custom' => '自定义',
-    _ => '不重复',
+    'daily' => I18n.t('sheet.daily'),
+    'weekdays' => I18n.t('sheet.workdays'),
+    'weekly' => I18n.t('sheet.weekly'),
+    'monthly' => I18n.t('sheet.monthly'),
+    'yearly' => I18n.t('sheet.yearly'),
+    'custom' => I18n.t('sheet.custom'),
+    _ => I18n.t('tasks.noRepeat'),
   };
 }
 
