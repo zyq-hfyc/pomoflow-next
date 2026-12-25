@@ -325,8 +325,18 @@ class ApiClient {
   bool _isRetryableStatus(int code) =>
       code == 408 || code == 429 || (code >= 500 && code < 600);
 
+  /// 进行中的 refresh(单飞:并发 401 共享同一次轮换 —— 服务端轮换制
+  /// 原子消费旧 refresh,并发第二个必失败导致掉登录;2026-12-26 修复)。
+  static Future<bool>? _refreshInFlight;
+
   /// 尝试 refresh 轮换;成功返回 true 并更新内存 token。
-  Future<bool> _tryRefresh() async {
+  Future<bool> _tryRefresh() {
+    return _refreshInFlight ??= _doRefresh().whenComplete(() {
+      _refreshInFlight = null;
+    });
+  }
+
+  Future<bool> _doRefresh() async {
     final refresh = await _storage.read(key: _keyRefresh);
     if (refresh == null || _baseUrl.isEmpty) return false;
     try {

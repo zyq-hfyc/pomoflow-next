@@ -892,9 +892,18 @@ pub async fn auth_logout(state: State<'_, AppState>) -> Result<(), String> {
     clear_auth(&store)
 }
 
+/// refresh 单飞锁(2026-12-26 掉登录根因修复):账号页 onMount 并发多个
+/// authed_fetch,access 过期时同时 401 → 同时 refresh。服务端轮换制有
+/// 原子消费闸(「已消费或吊销的旧 token 不得二次换发」),并发第二个必
+/// 失败 → 失败方 clear_auth 直接掉登录。单飞让并发共享同一次轮换;
+/// 拿锁后重读 meta —— 前一个刷新者可能已完成,直接用它的最新 refresh。
+/// (async 临界区,必须 tokio Mutex —— std 锁不可跨 await。)
+static REFRESH_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// access token 过期后的刷新(refresh 轮换):成功返回新 access 并落 meta;
 /// 失败清空本地登录态(强制重新登录)。
 async fn refresh_access(client: &reqwest::Client, store: &SqliteStore) -> Result<String, String> {
+    let _guard = REFRESH_LOCK.lock().await;
     let url = effective_server_url(store)?.ok_or("未配置同步服务器")?;
     let refresh = meta_nonempty(store, META_REFRESH)?.ok_or("登录已过期,请重新登录".to_string())?;
     let resp = client
