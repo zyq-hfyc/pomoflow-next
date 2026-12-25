@@ -103,8 +103,12 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // 回前台立即校准(桌面 recalibrateOnVisible 同款):后台期间 Timer 停摆,
-    // 挂钟算出的剩余可能已归零 → 触发完成链。
-    if (state == AppLifecycleState.resumed) _recalibrate();
+    // 挂钟算出的剩余可能已归零 → 触发完成链。同时校准通知开关 UI
+    // (2026-12-26:后台期间 prefs 可能被改,回前台重读防 UI 陈旧)。
+    if (state == AppLifecycleState.resumed) {
+      _recalibrate();
+      unawaited(_loadNotificationState());
+    }
   }
 
   Future<void> _loadNotificationState() async {
@@ -161,22 +165,37 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
   }
 
   Future<void> _toggleNotifications() async {
-    if (!_notificationsEnabled) {
-      final granted = await NotificationService.requestPermission();
-      if (!granted) {
-        if (!mounted) return;
-        _hint(I18n.t('focus.needNotifPermission'));
-        return;
+    // 2026-12-26 重构(真机反馈:关后图标不切换,重启才生效):
+    // 行为以「持久化回读值」为准而非内存字段 —— 即使内存态因任何原因与
+    // prefs 脱节,点击行为依然正确;每步后回读并 setState 真实值;
+    // cancelEndBackup 等平台调用异常不再中断 setState(UI 永远反映真实态)。
+    try {
+      final current = await NotificationService.isEnabled();
+      final next = !current;
+      if (next) {
+        final granted = await NotificationService.requestPermission();
+        if (!granted) {
+          if (!mounted) return;
+          _hint(I18n.t('focus.needNotifPermission'));
+          return;
+        }
+        await NotificationService.setEnabled(true);
+      } else {
+        await NotificationService.setEnabled(false);
+        // 关提醒时把已排的兜底闹钟一并撤掉。
+        await NotificationService.cancelEndBackup(isBreak: false);
+        await NotificationService.cancelEndBackup(isBreak: true);
       }
+      final actual = await NotificationService.isEnabled();
+      if (!mounted) return;
+      setState(() => _notificationsEnabled = actual);
+    } catch (e) {
+      // 兜底:开关链路任何异常都不卡死 —— 回读真实状态驱动 UI。
+      try {
+        final actual = await NotificationService.isEnabled();
+        if (mounted) setState(() => _notificationsEnabled = actual);
+      } catch (_) {}
     }
-    final next = !_notificationsEnabled;
-    await NotificationService.setEnabled(next);
-    if (!next) {
-      // 关提醒时把已排的兜底闹钟一并撤掉。
-      await NotificationService.cancelEndBackup(isBreak: false);
-      await NotificationService.cancelEndBackup(isBreak: true);
-    }
-    if (mounted) setState(() => _notificationsEnabled = next);
   }
 
   /// 专注抑制同步 + 专注结束补弹(桌面 reminders 1s 翻转监听语义:
