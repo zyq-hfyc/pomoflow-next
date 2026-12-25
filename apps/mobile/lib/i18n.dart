@@ -873,6 +873,302 @@ class I18n {
     ),
     'tag.editTitle': (zh: '编辑标签', en: 'Edit tag'),
     'tag.nameField': (zh: '标签名', en: 'Tag name'),
+    'help.tabPomodoro': (zh: '🍅 番茄钟', en: '🍅 Pomodoro'),
+    'help.tabTasks': (zh: '📋 任务清单', en: '📋 Task list'),
+    'help.tabNotifications': (zh: '🔔 计时通知', en: '🔔 Timer notifications'),
+    'help.tabRepeats': (zh: '🔁 重复事项', en: '🔁 Repeats'),
+    'help.tabJournal': (zh: '📔 复盘与手账', en: '📔 Reviews & journal'),
+    'help.tabAccountSync': (zh: '👤 账号与同步', en: '👤 Account & sync'),
+    'help.tabSettings': (zh: '⚙️ 设置', en: '⚙️ Settings'),
+    'help.pom1': (
+      zh: '在任务卡点「▶ 快捷专注」或专注页点「开始」进入专注计时;专注结束后自动切换到休息模式。',
+      en: 'Tap "▶ Quick focus" on a task card or "Start" on the focus page to begin; focus switches to break mode automatically when it ends.',
+    ),
+    'help.pom2': (
+      zh: '三种模式:专注(默认 25 分钟)/ 短休息(5 分钟)/ 长休息(15 分钟),时长可在「设置 → 计时」调整。',
+      en: 'Three modes: focus (default 25 min) / short break (5 min) / long break (15 min). Adjust durations in Settings → Timer.',
+    ),
+    'help.pom3': (
+      zh: '任务可单独设置「单番茄时长」,设置了的任务以任务值为准。',
+      en: 'A task can set its own pomodoro duration, which takes precedence when set.',
+    ),
+    'help.pom4': (
+      zh: '修改计时时长不会重置进行中的倒计时,下一次开始生效。',
+      en: 'Changing durations doesn\'t reset a running countdown; it applies from the next start.',
+    ),
+    'help.pom5': (
+      zh: '计时结束弹系统通知;开启需点专注页右上 🔔 并允许通知权限。',
+      en: 'A system notification fires when a timer ends. Tap the 🔔 on the focus page and grant notification permission to enable it.',
+    ),
+    'help.task1': (
+      zh: '顶部 chips 切换视图:今天 / 明天 / 本周 / 计划 / 已完成 / 手账。',
+      en: 'Top chips switch views: Today / Tomorrow / This week / Planned / Completed / Journal.',
+    ),
+    'help.task2': (
+      zh: '🔍 搜索标题/项目/标签;筛选支持项目、优先级、标签,统计卡随筛选实时联动。',
+      en: '🔍 Search by title/project/tag; filters support project, priority and tags — stat cards update live.',
+    ),
+    'help.task3': (
+      zh: '任务卡:勾选完成、优先级点、项目、截止日、番茄数、子任务数。',
+      en: 'Task cards show: completion checkbox, priority dot, project, due date, pomodoro count and subtask count.',
+    ),
+    'help.task4': (
+      zh: '点任务卡开详情:编辑全部字段、勾选/新增/删除子任务、删除任务(二次确认)。',
+      en: 'Tap a card for details: edit all fields, check/add/delete subtasks, delete the task (with confirmation).',
+    ),
+    'help.task5': (
+      zh: '项目支持 3 级嵌套:任务页项目筛选 sheet →「管理项目」新建/编辑/删除/改父级(长按菜单)。',
+      en: 'Projects nest up to 3 levels: task-page project filter sheet → "Manage projects" to create/edit/delete/re-parent (long-press menu).',
+    ),
+    'help.task6': (
+      zh: 'Dock「+新建」→ 单页选类型 + 填内容一步完成(任务/待办/愿望/年度规划/小记/复盘)。',
+      en: 'Dock "+ New" → pick a type and fill content in one page (task / todo / wish / yearly plan / note / review).',
+    ),
+    'help.task7': (
+      zh: '任务卡左侧方形勾选框:点击翻转完成态(√ 出现/消失)。',
+      en: 'The square checkbox on the left of a task card toggles its done state (√ appears/disappears).',
+    ),
+    'help.notif1': (
+      zh: '专注页右上铃铛是通知开关;首次开启会请求系统通知权限,拒绝后可去系统设置重开。',
+      en: 'The bell on the focus page is the notification switch; the first enable requests system permission. If denied, re-enable from system settings.',
+    ),
+    'help.notif2': (
+      zh: '专注 / 短休息 / 长休息结束时分别弹出对应通知。',
+      en: 'A matching notification fires when focus / short break / long break ends.',
+    ),
+    'help.notif3': (
+      zh: '「设置 → 通知文案」提供 6 套预设风格,标题与正文均可自定义。',
+      en: 'Settings → Notification text offers 6 preset styles; title and body are both customizable.',
+    ),
+    'help.notif4': (
+      zh: '正文支持 {task_title} 占位符,触发时自动替换为当前任务名。',
+      en: 'The body supports the {task_title} placeholder, replaced with the current task name when fired.',
+    ),
+    'help.repeat1': (
+      zh: '创建/编辑任务时选择:不重复 / 每天 / 工作日 / 每周 / 每月 / 每年(6 套规则)。',
+      en: 'Choose when creating/editing a task: no repeat / daily / weekdays / weekly / monthly / yearly (6 rules).',
+    ),
+    'help.repeat2': (
+      zh: '重复规则与桌面端互通:桌面设置的重复任务同步到手机后按同一规则展示,反之亦然。',
+      en: 'Repeat rules work across desktop and mobile: rules sync and display identically on both ends.',
+    ),
+    'help.repeat3': (
+      zh: '修改重复规则后,旧的未完成实例按新规则重新生成(与桌面端同语义)。',
+      en: 'After changing a repeat rule, old unfinished instances regenerate under the new rule (same semantics as desktop).',
+    ),
+    'help.journal1': (
+      zh: '「+新建 → 复盘」可选日 / 周 / 月 / 年四种粒度,每种都能选日期;',
+      en: '"+ New → Review" offers daily / weekly / monthly / yearly granularity, each with a date picker;',
+    ),
+    'help.journal2': (
+      zh: '「我的 → 复盘」直接进入,页内 ‹ › 步进或点日期跳转。',
+      en: '"Me → Review" opens it directly; step with ‹ › or jump via a date.',
+    ),
+    'help.journal3': (
+      zh: '复盘输入即自动保存;写过的日期再进入会带出内容继续编辑。',
+      en: 'Review input auto-saves; revisiting a written date loads its content for editing.',
+    ),
+    'help.journal4': (
+      zh: '日 / 周 / 月 / 年复盘均跨端同步,同一天(周/月/年)两端看到的是同一条数据。',
+      en: 'All review granularities sync across devices — the same day (week/month/year) shows the same record on both ends.',
+    ),
+    'help.journal5': (
+      zh: '手账视图浏览小记;座右铭卡在专注页轮播(在桌面端编辑)。',
+      en: 'The journal view lists quick notes; motto cards rotate on the focus page (edited on desktop).',
+    ),
+    'help.journal6': (
+      zh: '手账月历:默认定位今天,选中日下方按待办/任务/复盘分组展示;点色:绿 = 全完成,红 = 有未完成,灰 = 空。',
+      en: 'Journal month calendar defaults to today; the selected day groups todos/tasks/reviews below. Dots: green = all done, red = some unfinished, gray = empty.',
+    ),
+    'help.stats1': (
+      zh: '6 维度切换:今天 / 本周 / 本月 / 季度 / 半年 / 年。',
+      en: '6 dimensions: today / this week / this month / quarter / half year / year.',
+    ),
+    'help.stats2': (
+      zh: '4 统计卡:专注时长、番茄数、完成任务、日均专注。',
+      en: '4 stat cards: focus minutes, pomodoro count, completed tasks, daily focus minutes.',
+    ),
+    'help.stats3': (
+      zh: '趋势柱状图(近 7 天每日分钟)+ 项目分布环图。',
+      en: 'Trend bar chart (daily minutes for the last 7 days) + project distribution ring.',
+    ),
+    'help.stats4': (
+      zh: '右上 ⤓ 导出当前维度 CSV,经系统分享面板发送。',
+      en: '⤓ at the top right exports the current dimension as CSV via the system share sheet.',
+    ),
+    'help.account1': (
+      zh: '支持账号密码、邮箱+密码两种登录;首次注册的账号自动并入本机存量数据。',
+      en: 'Two login modes: username+password and email+password. A first-registered account automatically adopts existing local data.',
+    ),
+    'help.account2': (
+      zh: '「我的 → 数据同步」立即同步;自动同步约 30 分钟一次(需在系统设置允许后台运行)。',
+      en: '"Me → Data sync" syncs immediately; auto-sync runs about every 30 minutes (allow background runs in system settings).',
+    ),
+    'help.account3': (
+      zh: '多设备同时改一条数据时按 LWW 保留较新版本,被覆盖的一方记入「同步记录」。',
+      en: 'When devices edit the same record, LWW keeps the newer version and the overwritten side is logged in Sync log.',
+    ),
+    'help.account4': (
+      zh: '删除的任务进回收站(设置 → 回收站),可恢复(同步回其他设备)或彻底删除。',
+      en: 'Deleted tasks go to the trash (Settings → Trash) — restore (syncs back) or delete permanently.',
+    ),
+    'help.account5': (
+      zh: '账号页支持改密 / 设备管理 / 数据导出;注销有 15 天冷静期,期间可撤销。',
+      en: 'The account page supports password change / device management / data export; deletion has a 15-day cooling-off you can undo.',
+    ),
+    'help.account6': (
+      zh: '操作失败时右下角会浮出红色提示条,4 秒自动消失(不再弹阻塞对话框)。',
+      en: 'On failure a red toast appears at the bottom right and auto-dismisses after 4 seconds (no more blocking dialogs).',
+    ),
+    'help.settings1': (
+      zh: '计时:专注 / 短休息 / 长休息时长。',
+      en: 'Timer: focus / short break / long break durations.',
+    ),
+    'help.settings2': (
+      zh: '外观:深色 / 浅色主题。',
+      en: 'Appearance: dark / light theme.',
+    ),
+    'help.settings3': (
+      zh: '回收站与通知文案的入口也在这里。',
+      en: 'Trash and notification text entries live here too.',
+    ),
+    'help.faqQ1': (
+      zh: '数据保存在哪里?换手机会丢失吗?',
+      en: 'Where is my data stored? Will I lose it when switching phones?',
+    ),
+    'help.faqA1': (
+      zh: '数据保存在本机 SQLite 数据库,同时登录后可同步到云端。换机或重装后登录同一账号,点「立即同步」即可恢复;卸载前建议先同步一次。',
+      en: 'Data lives in the local SQLite database and syncs to the cloud once you log in. On a new phone or after reinstall, log into the same account and tap "Sync now" to restore — sync once before uninstalling.',
+    ),
+    'help.faqQ2': (
+      zh: '如何修改番茄时长?',
+      en: 'How do I change the pomodoro duration?',
+    ),
+    'help.faqA2': (
+      zh: '进入「设置 → 计时」调整专注 / 短休息 / 长休息分钟数。任务里单独设置了「单番茄时长」的,以任务值为准。',
+      en: 'Settings → Timer adjusts focus / short break / long break minutes. A task\'s own pomodoro duration overrides the global value.',
+    ),
+    'help.faqQ3': (
+      zh: '计时结束不弹通知怎么办?',
+      en: 'No notification when a timer ends?',
+    ),
+    'help.faqA3': (
+      zh: '先确认专注页右上铃铛是开启状态(🔔);再到系统设置 → 应用 → PomoFlow → 通知,允许通知权限。部分机型还需关闭省电限制。',
+      en: 'First check the bell on the focus page is on (🔔); then in system settings → Apps → PomoFlow → Notifications, allow permission. Some devices also require disabling battery saver.',
+    ),
+    'help.faqQ4': (zh: '删除的任务能找回吗?', en: 'Can I recover a deleted task?'),
+    'help.faqA4': (
+      zh: '能。删除的任务进入「设置 → 回收站」,可恢复(会重新同步到其他设备)或彻底删除。彻底删除不可恢复。',
+      en: 'Yes. Deleted tasks go to Settings → Trash — restore (re-syncs to other devices) or delete permanently. Permanent deletion cannot be undone.',
+    ),
+    'help.faqQ5': (
+      zh: '两台设备同时改了同一个任务会怎样?',
+      en: 'What if two devices edit the same task?',
+    ),
+    'help.faqA5': (
+      zh: '按「最后写入胜出」(LWW)保留较新版本,较旧的一方改动被覆盖,并记入「我的 → 同步记录」供回溯。',
+      en: 'Last-writer-wins (LWW) keeps the newer version; the older edit is overwritten and logged in Me → Sync log for review.',
+    ),
+    'help.faqQ6': (
+      zh: '重复任务怎么用?和桌面端互通吗?',
+      en: 'How do repeats work? Do they sync with desktop?',
+    ),
+    'help.faqA6': (
+      zh: '创建任务时在「重复」中选择规则(每天 / 工作日 / 每周 / 每月 / 每年)。规则与桌面端完全互通,任一端设置另一端都会按同一规则展示。',
+      en: 'When creating a task pick a rule under "Repeat" (daily / weekdays / weekly / monthly / yearly). Rules are fully interchangeable with desktop — either end shows the same schedule.',
+    ),
+    'help.faqQ7': (
+      zh: '手机写的复盘,桌面端能看到吗?',
+      en: 'Can desktop see reviews written on mobile?',
+    ),
+    'help.faqA7a': (
+      zh: '能。日 / 周 / 月 / 年复盘数据均跨端同步;桌面端手账页可直接查看和继续编辑',
+      en: 'Yes. All review granularities sync across devices; the desktop journal page shows and continues editing them.',
+    ),
+    'help.faqA7b': (
+      zh: '日 / 周 / 月复盘,年复盘桌面界面下个版本开放。',
+      en: 'Daily/weekly/monthly reviews are editable on desktop now; the yearly desktop UI ships in a future release.',
+    ),
+    'help.faqQ8': (zh: '子任务在哪里勾选?', en: 'Where do I check off subtasks?'),
+    'help.faqA8': (
+      zh: '点开任务详情 sheet,子任务区可勾选完成、新增、删除;父任务卡上的子任务计数会实时更新。',
+      en: 'Open a task\'s detail sheet — the subtask area lets you check off, add and delete; the parent card\'s subtask count updates live.',
+    ),
+    'help.faqQ9': (zh: '统计数据能导出吗?', en: 'Can I export stats?'),
+    'help.faqA9': (
+      zh: '能。统计页右上 ⤓ 按当前维度导出 CSV(概览 / 趋势 / 项目分布三段),经系统分享面板发送到微信、邮件或本地保存。',
+      en: 'Yes. ⤓ at the stats page\'s top right exports the current dimension as CSV (overview / trend / distribution) via the system share sheet to WeChat, email or local storage.',
+    ),
+    'help.faqQ10': (zh: '忘记密码怎么办?', en: 'Forgot your password?'),
+    'help.faqA10': (
+      zh: '登录页点「忘记密码」,通过绑定邮箱验证码三步完成重置;重置后所有设备强制下线,需重新登录。',
+      en: 'Tap "Forgot password" on the login page and complete the three-step reset via your bound email\'s code. All devices are signed out afterwards — log in again.',
+    ),
+    'help.faqQ11': (zh: '注销账号会怎样?', en: 'What does account deletion do?'),
+    'help.faqA11': (
+      zh: '申请后进入 15 天冷静期,期间可撤销;到期后云端数据级联删除。注销前建议先在账号页「导出数据」备份。',
+      en: 'After requesting, a 15-day cooling-off starts (undoable); afterwards cloud data is deleted in cascade. Back up via "Export data" on the account page first.',
+    ),
+    'help.contactLead': (
+      zh: '如有商务合作或其他事项,可通过以下方式联系我们:',
+      en: 'For business or other matters, reach us via:',
+    ),
+    'help.phone': (zh: '电话', en: 'Phone'),
+    'help.workHours': (zh: '工作时间', en: 'Working hours'),
+    'help.workHoursValue': (
+      zh: '周一至周五 7:00-8:50 | 18:30-22:00\n周末 7:00-22:00',
+      en: 'Mon-Fri 7:00-8:50 | 18:30-22:00\nWeekends 7:00-22:00',
+    ),
+    'help.feedbackTitle': (
+      zh: '问题反馈 / 功能建议',
+      en: 'Feedback / feature requests',
+    ),
+    'help.feedbackBody': (
+      zh: '遇到 Bug 或有功能建议,请发送邮件到以上邮箱,我们会及时跟进处理。',
+      en: 'Found a bug or have a feature idea? Email us at the address above and we\'ll follow up promptly.',
+    ),
+    'help.subjectFormat': (zh: '邮件主题格式', en: 'Email subject format'),
+    'help.subjectExample1': (
+      zh: 'PomoFlow-功能建议',
+      en: 'PomoFlow-feature suggestion',
+    ),
+    'help.subjectExampleNote': (
+      zh: '(可选:功能建议 / Bug 反馈 / 使用疑问)',
+      en: '(Optional: feature suggestion / bug report / usage question)',
+    ),
+    'help.bodyShouldInclude': (
+      zh: '邮件正文建议包含',
+      en: 'Suggested email body contents',
+    ),
+    'help.bodyDesc': (
+      zh: '问题或建议的详细描述',
+      en: 'A detailed description of the issue or suggestion',
+    ),
+    'help.bodyContact': (
+      zh: '您的联系方式(邮箱 / QQ / 手机号),方便我们回复',
+      en: 'Your contact info (email / QQ / phone) so we can reply',
+    ),
+    'help.bodySteps': (
+      zh: '遇到 Bug 时的操作步骤(便于我们复现)',
+      en: 'Steps to reproduce the bug (helps us reproduce it)',
+    ),
+    'help.example': (zh: '示例', en: 'Example'),
+    'help.subjectExample2': (
+      zh: '主题:PomoFlow-Bug 反馈\n\n',
+      en: 'Subject: PomoFlow-bug report\n\n',
+    ),
+    'help.exampleBody1': (
+      zh: '您好,我在创建任务时点击「重复」\n',
+      en: 'Hi, when creating a task I tapped "Repeat"\n',
+    ),
+    'help.exampleBody2': (
+      zh: '选择「自定义」后弹窗没有出现。\n\n',
+      en: 'and after choosing "Custom" the dialog didn\'t appear.\n\n',
+    ),
+    'help.exampleContact': (
+      zh: '联系方式:user@example.com',
+      en: 'Contact: user@example.com',
+    ),
   };
 
   /// 取文案;未知键回退键本身(开发期可见,避免静默丢文案)。

@@ -77,60 +77,60 @@ class _ManualSection {
   final List<String> items;
 }
 
-const List<_ManualSection> _kManual = [
-  _ManualSection('🍅 番茄钟', [
-    '在任务卡点「▶ 快捷专注」或专注页点「开始」进入专注计时;专注结束后自动切换到休息模式。',
-    '三种模式:专注(默认 25 分钟)/ 短休息(5 分钟)/ 长休息(15 分钟),时长可在「设置 → 计时」调整。',
-    '任务可单独设置「单番茄时长」,设置了的任务以任务值为准。',
-    '修改计时时长不会重置进行中的倒计时,下一次开始生效。',
-    '计时结束弹系统通知;开启需点专注页右上 🔔 并允许通知权限。',
+List<_ManualSection> _kManual = [
+  _ManualSection(I18n.t('help.tabPomodoro'), [
+    I18n.t('help.pom1'),
+    I18n.t('help.pom2'),
+    I18n.t('help.pom3'),
+    I18n.t('help.pom4'),
+    I18n.t('help.pom5'),
   ]),
-  _ManualSection('📋 任务清单', [
-    '顶部 chips 切换视图:今天 / 明天 / 本周 / 计划 / 已完成 / 手账。',
-    '🔍 搜索标题/项目/标签;筛选支持项目、优先级、标签,统计卡随筛选实时联动。',
-    '任务卡:勾选完成、优先级点、项目、截止日、番茄数、子任务数。',
-    '点任务卡开详情:编辑全部字段、勾选/新增/删除子任务、删除任务(二次确认)。',
-    '项目支持 3 级嵌套:任务页项目筛选 sheet →「管理项目」新建/编辑/删除/改父级(长按菜单)。',
-    'Dock「+新建」→ 单页选类型 + 填内容一步完成(任务/待办/愿望/年度规划/小记/复盘)。',
-    '任务卡左侧方形勾选框:点击翻转完成态(√ 出现/消失)。',
+  _ManualSection(I18n.t('help.tabTasks'), [
+    I18n.t('help.task1'),
+    I18n.t('help.task2'),
+    I18n.t('help.task3'),
+    I18n.t('help.task4'),
+    I18n.t('help.task5'),
+    I18n.t('help.task6'),
+    I18n.t('help.task7'),
   ]),
-  _ManualSection('🔔 计时通知', [
-    '专注页右上铃铛是通知开关;首次开启会请求系统通知权限,拒绝后可去系统设置重开。',
-    '专注 / 短休息 / 长休息结束时分别弹出对应通知。',
-    '「设置 → 通知文案」提供 6 套预设风格,标题与正文均可自定义。',
-    '正文支持 {task_title} 占位符,触发时自动替换为当前任务名。',
+  _ManualSection(I18n.t('help.tabNotifications'), [
+    I18n.t('help.notif1'),
+    I18n.t('help.notif2'),
+    I18n.t('help.notif3'),
+    I18n.t('help.notif4'),
   ]),
-  _ManualSection('🔁 重复事项', [
-    '创建/编辑任务时选择:不重复 / 每天 / 工作日 / 每周 / 每月 / 每年(6 套规则)。',
-    '重复规则与桌面端互通:桌面设置的重复任务同步到手机后按同一规则展示,反之亦然。',
-    '修改重复规则后,旧的未完成实例按新规则重新生成(与桌面端同语义)。',
+  _ManualSection(I18n.t('help.tabRepeats'), [
+    I18n.t('help.repeat1'),
+    I18n.t('help.repeat2'),
+    I18n.t('help.repeat3'),
   ]),
-  _ManualSection('📔 复盘与手账', [
-    '「+新建 → 复盘」可选日 / 周 / 月 / 年四种粒度,每种都能选日期;'
-        '「我的 → 复盘」直接进入,页内 ‹ › 步进或点日期跳转。',
-    '复盘输入即自动保存;写过的日期再进入会带出内容继续编辑。',
-    '日 / 周 / 月 / 年复盘均跨端同步,同一天(周/月/年)两端看到的是同一条数据。',
-    '手账视图浏览小记;座右铭卡在专注页轮播(在桌面端编辑)。',
-    '手账月历:默认定位今天,选中日下方按待办/任务/复盘分组展示;点色:绿 = 全完成,红 = 有未完成,灰 = 空。',
+  _ManualSection(I18n.t('help.tabJournal'), [
+    I18n.t('help.journal1'),
+    I18n.t('help.journal2'),
+    I18n.t('help.journal3'),
+    I18n.t('help.journal4'),
+    I18n.t('help.journal5'),
+    I18n.t('help.journal6'),
   ]),
-  _ManualSection('📊 统计', [
-    '6 维度切换:今天 / 本周 / 本月 / 季度 / 半年 / 年。',
-    '4 统计卡:专注时长、番茄数、完成任务、日均专注。',
-    '趋势柱状图(近 7 天每日分钟)+ 项目分布环图。',
-    '右上 ⤓ 导出当前维度 CSV,经系统分享面板发送。',
+  _ManualSection(I18n.t('tasks.tabStats'), [
+    I18n.t('help.stats1'),
+    I18n.t('help.stats2'),
+    I18n.t('help.stats3'),
+    I18n.t('help.stats4'),
   ]),
-  _ManualSection('👤 账号与同步', [
-    '支持账号密码、邮箱+密码两种登录;首次注册的账号自动并入本机存量数据。',
-    '「我的 → 数据同步」立即同步;自动同步约 30 分钟一次(需在系统设置允许后台运行)。',
-    '多设备同时改一条数据时按 LWW 保留较新版本,被覆盖的一方记入「同步记录」。',
-    '删除的任务进回收站(设置 → 回收站),可恢复(同步回其他设备)或彻底删除。',
-    '账号页支持改密 / 设备管理 / 数据导出;注销有 15 天冷静期,期间可撤销。',
-    '操作失败时右下角会浮出红色提示条,4 秒自动消失(不再弹阻塞对话框)。',
+  _ManualSection(I18n.t('help.tabAccountSync'), [
+    I18n.t('help.account1'),
+    I18n.t('help.account2'),
+    I18n.t('help.account3'),
+    I18n.t('help.account4'),
+    I18n.t('help.account5'),
+    I18n.t('help.account6'),
   ]),
-  _ManualSection('⚙️ 设置', [
-    '计时:专注 / 短休息 / 长休息时长。',
-    '外观:深色 / 浅色主题。',
-    '回收站与通知文案的入口也在这里。',
+  _ManualSection(I18n.t('help.tabSettings'), [
+    I18n.t('help.settings1'),
+    I18n.t('help.settings2'),
+    I18n.t('help.settings3'),
   ]),
 ];
 
@@ -141,40 +141,18 @@ class _FaqItem {
   final String a;
 }
 
-const List<_FaqItem> _kFaq = [
-  _FaqItem(
-    '数据保存在哪里?换手机会丢失吗?',
-    '数据保存在本机 SQLite 数据库,同时登录后可同步到云端。换机或重装后登录同一账号,点「立即同步」即可恢复;卸载前建议先同步一次。',
-  ),
-  _FaqItem(
-    '如何修改番茄时长?',
-    '进入「设置 → 计时」调整专注 / 短休息 / 长休息分钟数。任务里单独设置了「单番茄时长」的,以任务值为准。',
-  ),
-  _FaqItem(
-    '计时结束不弹通知怎么办?',
-    '先确认专注页右上铃铛是开启状态(🔔);再到系统设置 → 应用 → PomoFlow → 通知,允许通知权限。部分机型还需关闭省电限制。',
-  ),
-  _FaqItem('删除的任务能找回吗?', '能。删除的任务进入「设置 → 回收站」,可恢复(会重新同步到其他设备)或彻底删除。彻底删除不可恢复。'),
-  _FaqItem(
-    '两台设备同时改了同一个任务会怎样?',
-    '按「最后写入胜出」(LWW)保留较新版本,较旧的一方改动被覆盖,并记入「我的 → 同步记录」供回溯。',
-  ),
-  _FaqItem(
-    '重复任务怎么用?和桌面端互通吗?',
-    '创建任务时在「重复」中选择规则(每天 / 工作日 / 每周 / 每月 / 每年)。规则与桌面端完全互通,任一端设置另一端都会按同一规则展示。',
-  ),
-  _FaqItem(
-    '手机写的复盘,桌面端能看到吗?',
-    '能。日 / 周 / 月 / 年复盘数据均跨端同步;桌面端手账页可直接查看和继续编辑'
-        '日 / 周 / 月复盘,年复盘桌面界面下个版本开放。',
-  ),
-  _FaqItem('子任务在哪里勾选?', '点开任务详情 sheet,子任务区可勾选完成、新增、删除;父任务卡上的子任务计数会实时更新。'),
-  _FaqItem(
-    '统计数据能导出吗?',
-    '能。统计页右上 ⤓ 按当前维度导出 CSV(概览 / 趋势 / 项目分布三段),经系统分享面板发送到微信、邮件或本地保存。',
-  ),
-  _FaqItem('忘记密码怎么办?', '登录页点「忘记密码」,通过绑定邮箱验证码三步完成重置;重置后所有设备强制下线,需重新登录。'),
-  _FaqItem('注销账号会怎样?', '申请后进入 15 天冷静期,期间可撤销;到期后云端数据级联删除。注销前建议先在账号页「导出数据」备份。'),
+List<_FaqItem> _kFaq = [
+  _FaqItem(I18n.t('help.faqQ1'), I18n.t('help.faqA1')),
+  _FaqItem(I18n.t('help.faqQ2'), I18n.t('help.faqA2')),
+  _FaqItem(I18n.t('help.faqQ3'), I18n.t('help.faqA3')),
+  _FaqItem(I18n.t('help.faqQ4'), I18n.t('help.faqA4')),
+  _FaqItem(I18n.t('help.faqQ5'), I18n.t('help.faqA5')),
+  _FaqItem(I18n.t('help.faqQ6'), I18n.t('help.faqA6')),
+  _FaqItem(I18n.t('help.faqQ7'), I18n.t('help.faqA7a') + I18n.t('help.faqA7b')),
+  _FaqItem(I18n.t('help.faqQ8'), I18n.t('help.faqA8')),
+  _FaqItem(I18n.t('help.faqQ9'), I18n.t('help.faqA9')),
+  _FaqItem(I18n.t('help.faqQ10'), I18n.t('help.faqA10')),
+  _FaqItem(I18n.t('help.faqQ11'), I18n.t('help.faqA11')),
 ];
 
 // ---------------------------------------------------------------------------
@@ -276,16 +254,16 @@ class _ContactTab extends StatelessWidget {
                 I18n.t('help.contactUs'),
                 style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text(
-                '如有商务合作或其他事项,可通过以下方式联系我们:',
+                I18n.t('help.contactLead'),
                 style: TextStyle(fontSize: 13.5, color: theme.pfMuted),
               ),
-              const SizedBox(height: 12),
-              _KvRow(label: '邮箱', value: '522988349@qq.com'),
-              _KvRow(label: '电话', value: '18688994926'),
-              const _KvRow(
-                label: '工作时间',
+              SizedBox(height: 12),
+              _KvRow(label: I18n.t('auth.email'), value: '522988349@qq.com'),
+              _KvRow(label: I18n.t('help.phone'), value: '18688994926'),
+              _KvRow(
+                label: I18n.t('help.workHours'),
                 value: '周一至周五 7:00-8:50 | 18:30-22:00\n周末 7:00-22:00',
               ),
             ],
@@ -296,44 +274,44 @@ class _ContactTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '问题反馈 / 功能建议',
+              Text(
+                I18n.t('help.feedbackTitle'),
                 style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               Text(
-                '遇到 Bug 或有功能建议,请发送邮件到以上邮箱,我们会及时跟进处理。',
+                I18n.t('help.feedbackBody'),
                 style: TextStyle(fontSize: 13.5, color: theme.pfMuted),
               ),
               const SizedBox(height: 12),
               Text(
-                '邮件主题格式',
+                I18n.t('help.subjectFormat'),
                 style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
               ),
               const SizedBox(height: 4),
-              const _MonoBox(text: 'PomoFlow-功能建议'),
+              _MonoBox(text: I18n.t('help.subjectExample1')),
               const SizedBox(height: 2),
               Text(
-                '(可选:功能建议 / Bug 反馈 / 使用疑问)',
+                I18n.t('help.subjectExampleNote'),
                 style: TextStyle(fontSize: 11.5, color: theme.pfMuted),
               ),
               const SizedBox(height: 10),
               Text(
-                '邮件正文建议包含',
+                I18n.t('help.bodyShouldInclude'),
                 style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
               ),
               const SizedBox(height: 6),
-              const _BulletRow(text: '问题或建议的详细描述'),
+              _BulletRow(text: I18n.t('help.bodyDesc')),
               const SizedBox(height: 6),
-              const _BulletRow(text: '您的联系方式(邮箱 / QQ / 手机号),方便我们回复'),
+              _BulletRow(text: I18n.t('help.bodyContact')),
               const SizedBox(height: 6),
-              const _BulletRow(text: '遇到 Bug 时的操作步骤(便于我们复现)'),
-              const SizedBox(height: 10),
+              _BulletRow(text: I18n.t('help.bodySteps')),
+              SizedBox(height: 10),
               Text(
-                '示例',
+                I18n.t('help.example'),
                 style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               const _MonoBox(
                 text:
                     '主题:PomoFlow-Bug 反馈\n\n'
