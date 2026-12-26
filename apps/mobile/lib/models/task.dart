@@ -238,10 +238,10 @@ enum JournalKind { todo, wish, plan, note }
 
 extension JournalKindX on JournalKind {
   String get label => switch (this) {
-    JournalKind.todo => '待办',
-    JournalKind.wish => '愿望',
-    JournalKind.plan => '年度规划',
-    JournalKind.note => '小记',
+    JournalKind.todo => I18n.t('journalKind.todo'),
+    JournalKind.wish => I18n.t('journalKind.wish'),
+    JournalKind.plan => I18n.t('journalKind.plan'),
+    JournalKind.note => I18n.t('journalKind.note'),
   };
 
   String get emoji => switch (this) {

@@ -33,6 +33,11 @@ class I18n {
     'common.confirm': (zh: '知道了', en: 'Got it'),
     'common.cancel': (zh: '取消', en: 'Cancel'),
     'common.save': (zh: '保存', en: 'Save'),
+    // journalKind(随手记四类型;2026-12-26 全量双语补遗)
+    'journalKind.todo': (zh: '待办', en: 'Todo'),
+    'journalKind.wish': (zh: '愿望', en: 'Wish'),
+    'journalKind.plan': (zh: '年度规划', en: 'Yearly plan'),
+    'journalKind.note': (zh: '小记', en: 'Note'),
     // settings(2026-12-25 全量双语批)
     'settings.title': (zh: '设置', en: 'Settings'),
     'settings.subtitle': (zh: '计时与偏好', en: 'Timer & preferences'),
