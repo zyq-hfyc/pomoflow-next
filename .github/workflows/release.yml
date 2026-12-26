@@ -400,12 +400,14 @@ jobs:
           # 先查列表后建档(幂等;409 纯文本响应不能进 jq 管道,同桌面腿 0.2.3 教训)
           NOTES_JSON=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${{ github.ref_name }}" --jq .body 2>/dev/null | jq -Rs .)
           [ -n "$NOTES_JSON" ] || NOTES_JSON="\"PomoFlow ${VERSION}\""
+          # version_code = pubspec 的 +N(android 更新清单按它比对版本;缺省 = 清单空)
+          VERSION_CODE=$(grep -E '^version:' apps/mobile/pubspec.yaml | head -1 | sed 's/.*+//' | tr -d ' ')
           REL_ID=$(curl -sS -H "$AUTH" "$BASE/internal/releases" \
             | jq -r --arg v "$VERSION" '[.items[] | select(.version == $v)][0].id // empty')
           if [ -z "$REL_ID" ]; then
             curl -sS -X POST "$BASE/internal/releases" \
               -H "$AUTH" -H "Content-Type: application/json" \
-              -d "{\"version\":\"${VERSION}\",\"notes\":${NOTES_JSON}}" \
+              -d "{\"version\":\"${VERSION}\",\"notes\":${NOTES_JSON},\"version_code\":${VERSION_CODE:-null}}" \
               > /tmp/create-rel-resp.json || true
             REL_ID=$(jq -r '.id // empty' /tmp/create-rel-resp.json 2>/dev/null || true)
             [ -n "$REL_ID" ] || REL_ID=$(curl -sS -H "$AUTH" "$BASE/internal/releases" \
