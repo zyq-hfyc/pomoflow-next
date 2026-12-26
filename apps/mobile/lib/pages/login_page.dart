@@ -232,12 +232,10 @@ class _LoginPageState extends State<LoginPage>
                     },
                   ),
                   const SizedBox(height: 18),
-                  // managed 构建地址出厂烘焙,服务器输入框不渲染(只读展示,
-                  // 无「保存」);开发/测试版保持可配置(VM 地址自填)。
-                  if (ApiClient.kManagedBuild)
-                    _serverManagedRow(theme)
-                  else
-                    _serverField(theme),
+                  // managed 构建不渲染服务器地址行(2026-12-26 用户需求:
+                  // 正式版不对客户暴露服务器信息;地址出厂烘焙无需展示)。
+                  // 开发/测试版保持可配置(VM 地址自填)。
+                  if (!ApiClient.kManagedBuild) _serverField(theme),
                   const SizedBox(height: 14),
                   if (_tabCtrl.index == 0) ..._buildLoginTab(auth),
                   if (_tabCtrl.index == 1) ..._buildRegisterTab(auth),
@@ -274,46 +272,6 @@ class _LoginPageState extends State<LoginPage>
           fit: BoxFit.cover,
           cacheWidth: 128,
         ),
-      ),
-    );
-  }
-
-  /// managed 构建只读服务器行:地址烘焙自 dart-define,无输入无保存。
-  /// 2026-12-25 加「出厂固定」标签 —— 真机反馈该行被误认为可编辑输入框。
-  Widget _serverManagedRow(ThemeData theme) {
-    final url = ApiClient.instance.baseUrl;
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: theme.pfSurface2,
-        borderRadius: BorderRadius.circular(PfRadii.sm),
-        border: Border.all(color: theme.pfLine),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.dns_outlined, size: 18, color: theme.pfMuted),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  I18n.t('auth.serverFixed'),
-                  style: TextStyle(fontSize: 10, color: theme.pfMuted),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  url.isEmpty ? '…' : url,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: theme.pfMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
