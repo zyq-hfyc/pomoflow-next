@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../i18n.dart';
 import '../models/review_period.dart';
 import '../providers/task_provider.dart';
 import '../sheets/review_period_picker.dart';
@@ -162,9 +163,9 @@ class _ReviewPageState extends State<ReviewPage>
         scrolledUnderElevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
-          '复盘',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        title: Text(
+          I18n.t('journal.tabReview'),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
         leading: Padding(
           padding: const EdgeInsets.only(left: 14),
@@ -308,7 +309,8 @@ class _ReviewEditor extends StatelessWidget {
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,
                 decoration: InputDecoration(
-                  hintText: '记录这${period.label}的收获与改进…',
+                  hintText: I18n.t('review.hintPeriod')
+                      .replaceFirst('%s', period.label),
                   hintStyle: TextStyle(color: theme.pfMuted),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,

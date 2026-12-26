@@ -264,7 +264,7 @@ class _ContactTab extends StatelessWidget {
               _KvRow(label: I18n.t('help.phone'), value: '18688994926'),
               _KvRow(
                 label: I18n.t('help.workHours'),
-                value: '周一至周五 7:00-8:50 | 18:30-22:00\n周末 7:00-22:00',
+                value: I18n.t('help.workHoursValue'),
               ),
             ],
           ),
@@ -312,12 +312,12 @@ class _ContactTab extends StatelessWidget {
                 style: TextStyle(fontSize: 12.5, color: theme.pfMuted),
               ),
               SizedBox(height: 4),
-              const _MonoBox(
+              _MonoBox(
                 text:
-                    '主题:PomoFlow-Bug 反馈\n\n'
-                    '您好,我在创建任务时点击「重复」\n'
-                    '选择「自定义」后弹窗没有出现。\n\n'
-                    '联系方式:user@example.com',
+                    I18n.t('help.subjectExample2') +
+                    I18n.t('help.exampleBody1') +
+                    I18n.t('help.exampleBody2') +
+                    I18n.t('help.exampleContact'),
               ),
             ],
           ),

@@ -9,6 +9,8 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../i18n.dart';
+
 /// Android 应用内更新服务(2026-11-22 更新批)。
 ///
 /// 流程:GET `<server>/api/public/update-manifest/android` →
@@ -35,6 +37,7 @@ class AndroidUpdateManifest {
   final String version;
   final int versionCode;
   final String notes;
+
   /// 公开下载相对路径(如 /api/public/download/{asset_id}),调用方拼服务器地址
   final String downloadPath;
   final int sizeBytes;
@@ -66,7 +69,7 @@ class UpdateException implements Exception {
 class UpdateCancelled implements Exception {
   const UpdateCancelled();
   @override
-  String toString() => '下载已取消';
+  String toString() => I18n.t('update.downloadCancelled');
 }
 
 class UpdateService {
@@ -91,7 +94,9 @@ class UpdateService {
         .timeout(const Duration(seconds: 15));
     if (resp.statusCode == 204) return null; // 服务端原生「无更新」信号
     if (resp.statusCode >= 400) {
-      throw UpdateException('检查失败(HTTP ${resp.statusCode})');
+      throw UpdateException(
+        I18n.t('update.checkFailed').replaceFirst('%s', '${resp.statusCode}'),
+      );
     }
     final manifest = AndroidUpdateManifest.fromJson(
       jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>,
@@ -124,7 +129,10 @@ class UpdateService {
         .send(request)
         .timeout(const Duration(minutes: 2));
     if (resp.statusCode >= 400) {
-      throw UpdateException('下载失败(HTTP ${resp.statusCode})');
+      throw UpdateException(
+        I18n.t('update.downloadFailed')
+            .replaceFirst('%s', '${resp.statusCode}'),
+      );
     }
 
     final digestSink = _DigestSink();
@@ -151,7 +159,7 @@ class UpdateService {
     final actual = digestSink.value?.toString() ?? '';
     if (actual != manifest.sha256.toLowerCase()) {
       await _deleteQuietly(file);
-      throw UpdateException('安装包校验失败(sha256 不符),已丢弃本次下载');
+      throw UpdateException(I18n.t('update.shaMismatch'));
     }
     return file;
   }

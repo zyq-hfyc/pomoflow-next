@@ -793,7 +793,12 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
                     ),
                     Text(
                       task != null
-                          ? '项目 · ${task.project.isEmpty ? '无清单' : task.project}'
+                          ? I18n.t('focus.projectPrefix').replaceFirst(
+                              '%s',
+                              task.project.isEmpty
+                                  ? I18n.t('sheet.noList')
+                                  : task.project,
+                            )
                           : I18n.t('focus.pickHint'),
                       style: TextStyle(fontSize: 12, color: theme.pfMuted),
                     ),

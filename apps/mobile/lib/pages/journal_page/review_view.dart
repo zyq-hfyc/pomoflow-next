@@ -62,13 +62,17 @@ class _ReviewViewState extends State<ReviewView> {
 
   String get _todayTitle {
     final d = parseReviewKey(ReviewPeriod.daily, _todayKey)!;
-    return '今日复盘 · ${d.month}月${d.day}日 ${_weekdayLabels[d.weekday - 1]}';
+    final date = I18n.lang == 'zh'
+        ? '${d.month}月${d.day}日'
+        : '${d.month}/${d.day}';
+    return '${I18n.t('review.todayCard')} · $date ${_weekdayLabels[d.weekday - 1]}';
   }
 
   String get _weekTitle {
     final monday = parseReviewKey(ReviewPeriod.weekly, _weekKey)!;
     final sunday = monday.add(const Duration(days: 6));
-    return '本周复盘 · ${monday.month}/${monday.day}–${sunday.month}/${sunday.day}';
+    return '${I18n.t('review.weekCard')} · '
+        '${monday.month}/${monday.day}–${sunday.month}/${sunday.day}';
   }
 
   @override

@@ -27,7 +27,7 @@ class StatsPage extends StatefulWidget {
 }
 
 class _StatsPageState extends State<StatsPage> {
-  String _dim = I18n.t('tasks.thisWeek');
+  String _dim = '本周'; // 内部维度键(aggregateStats switch 依据),展示走 _dimLabel
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +67,7 @@ class StatsBody extends StatefulWidget {
 }
 
 class StatsBodyState extends State<StatsBody> {
-  String _dim = I18n.t('tasks.thisWeek');
+  String _dim = '本周'; // 内部维度键(aggregateStats switch 依据),展示走 _dimLabel
 
   /// 导出当前维度 CSV(任务页统计 segment 顶栏 ⤓ 按钮触发)。
   Future<void> exportCurrent() =>
@@ -106,7 +106,7 @@ Future<void> exportStatsSummary(
   String dim,
 ) async {
   try {
-    await StatsExporter.shareCsv(s, dim);
+    await StatsExporter.shareCsv(s, dim, dimLabel: _dimLabel(dim));
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -118,14 +118,30 @@ Future<void> exportStatsSummary(
 }
 
 // 语言切换需实时反映:getter 而非 const 缓存(2026-12-25 全量双语批)。
+// ⚠️ 二期回归修复(2026-12-26):元组 (value, label) 的 value 必须是内部
+// 维度键(中文常量,aggregateStats 的 switch 依据)—— 二期曾把 value 也
+// 本地化,EN 下所有维度都落不进 _dimRange/_dimGroup 的分支、统计口径
+// 全部退化成「全年」。label 走 _dimLabel 本地化,与桌面 en 一致。
 List<(String, String)> get _dimOptions => [
-  (I18n.t('tasks.today'), I18n.t('tasks.today')),
-  (I18n.t('tasks.thisWeek'), I18n.t('tasks.thisWeek')),
-  (I18n.t('stats.thisMonth'), I18n.t('stats.thisMonth')),
-  (I18n.t('stats.thisQuarter'), I18n.t('stats.thisQuarter')),
-  (I18n.t('stats.halfYear'), I18n.t('stats.halfYear')),
-  (I18n.t('me.fullYear'), I18n.t('me.fullYear')),
+  for (final d in statsDims) (d, _dimLabel(d)),
 ];
+
+/// 内部维度键 → 本地化展示标签。
+String _dimLabel(String dim) => switch (dim) {
+  '今天' => I18n.t('tasks.today'),
+  '本周' => I18n.t('tasks.thisWeek'),
+  '本月' => I18n.t('stats.thisMonth'),
+  '本季' => I18n.t('stats.thisQuarter'),
+  '半年' => I18n.t('stats.halfYear'),
+  _ => I18n.t('me.fullYear'),
+};
+
+/// 趋势粒度标题(stats_agg.trendTitle 内部值)→ 本地化。
+String _trendLabel(String t) => switch (t) {
+  '按周' => I18n.t('stats.byWeek'),
+  '按月' => I18n.t('stats.byMonth'),
+  _ => I18n.t('stats.byDay'),
+};
 
 /// 统计内容 slivers(StatsPage / StatsBody 共用,单一渲染实现)。
 List<Widget> buildStatsSlivers(
@@ -208,7 +224,8 @@ List<Widget> buildStatsSlivers(
         child: _TrendCard(
           mins: s.trendMins,
           labels: s.trendLabels,
-          title: I18n.t('stats.trend').replaceFirst('%s', s.trendTitle),
+          title: I18n.t('stats.trend')
+              .replaceFirst('%s', _trendLabel(s.trendTitle)),
         ),
       ),
     ),

@@ -159,7 +159,7 @@ class I18n {
       zh: '所有设备已强制下线,请用新密码重新登录',
       en: 'All devices have been signed out; log in with your new password',
     ),
-    'auth.resendIn': (zh: '重新发送(%s)', en: 'Resend (%ss)'),
+    'auth.resendIn': (zh: '重新发送(%s)', en: 'Resend (%s)'),
     'auth.resendCooldown': (zh: '%ss后重发', en: 'Resend in %ss'),
     'me.tapSyncNow': (zh: '点击立即同步', en: 'Tap to sync now'),
     'me.autoSyncOn': (
@@ -762,6 +762,117 @@ class I18n {
     'review.writeReview': (zh: '写复盘', en: 'Write review'),
     'review.wordCount': (zh: '%s 字', en: '%s chars'),
     'review.autoSavedAt': (zh: '已自动保存 %s', en: 'Auto-saved %s'),
+    // === 第三期接入批(2026-12-26):粒度/tab/卡片标题/CSV/服务层错误等 ===
+    'review.tabDay': (zh: '日', en: 'Day'),
+    'review.tabWeek': (zh: '周', en: 'Week'),
+    'review.tabMonth': (zh: '月', en: 'Month'),
+    'review.tabYear': (zh: '年', en: 'Year'),
+    'review.titleDay': (zh: '日复盘', en: 'Daily review'),
+    'review.titleWeek': (zh: '周复盘', en: 'Weekly review'),
+    'review.titleMonth': (zh: '月复盘', en: 'Monthly review'),
+    'review.titleYear': (zh: '年复盘', en: 'Yearly review'),
+    'review.weekStartLabel': (zh: '周一 %s 起', en: 'Week of %s (Mon)'),
+    'review.yearKeyLabel': (zh: '%s 年', en: 'Year %s'),
+    'review.todayCard': (zh: '今日复盘', en: "Today's review"),
+    'review.weekCard': (zh: '本周复盘', en: "This week's review"),
+    'review.hintPeriod': (
+      zh: '记录这%s的收获与改进…',
+      en: 'Capture wins and improvements for this %s…',
+    ),
+    'me.qrDirectFail': (
+      zh: '最新版直链拉取失败,已回退官网地址;联网后重新进入本页恢复',
+      en:
+          "Couldn't fetch the direct download link — website URL shown instead. "
+          'Reopen this page while online to retry.',
+    ),
+    'account.logoutOthers': (
+      zh: '退出其他所有设备(%s)',
+      en: 'Sign out all other devices (%s)',
+    ),
+    'account.backupSubject': (
+      zh: 'PomoFlow 数据备份 %s',
+      en: 'PomoFlow data backup %s',
+    ),
+    'account.exported': (zh: '已导出 %s', en: 'Exported %s'),
+    'account.cooldownNote': (
+      zh: '将于 %s 永久注销。期间仍可登录使用,也可撤销。',
+      en:
+          'Account will be permanently deleted on %s. '
+          'You can still sign in and use it, or cancel during this period.',
+    ),
+    'record.tag': (zh: '标签', en: 'Tag'),
+    'record.filterByTag': (zh: '按标签筛选', en: 'Filter by tag'),
+    'record.allTags': (zh: '全部标签', en: 'All tags'),
+    'auth.resend': (zh: '重新发送', en: 'Resend'),
+    'focus.projectPrefix': (zh: '项目 · %s', en: 'Project · %s'),
+    'conflict.oursLostLine': (zh: '我方 %s ms ←', en: 'Ours %s ms ←'),
+    'conflict.localLine': (zh: '本端 %s ms →', en: 'Local %s ms →'),
+    'conflict.remoteLine': (zh: '远端 %s', en: 'Remote %s'),
+    'stats.byDay': (zh: '按日', en: 'By day'),
+    'stats.byWeek': (zh: '按周', en: 'By week'),
+    'stats.byMonth': (zh: '按月', en: 'By month'),
+    'stats.exportSubject': (
+      zh: 'PomoFlow 统计导出 · %s',
+      en: 'PomoFlow stats export · %s',
+    ),
+    'stats.csvOverview': (
+      zh: '维度,总专注分钟,番茄数,已完成任务,日均分钟,活跃天数,最长连续,环比上期',
+      en:
+          'Dim,Total focus minutes,Pomodoros,Completed tasks,'
+          'Avg min per day,Active days,Longest streak,vs previous',
+    ),
+    'stats.csvTrend': (zh: '趋势标签,专注分钟', en: 'Trend label,Focus minutes'),
+    'stats.csvProject': (zh: '项目,分钟,占比', en: 'Project,Minutes,Share'),
+    'err.noServer': (zh: '未配置服务器地址', en: 'Server address not configured'),
+    'err.network': (zh: '网络错误: %s', en: 'Network error: %s'),
+    'err.sessionExpired': (
+      zh: '登录已过期,请重新登录',
+      en: 'Session expired, please sign in again',
+    ),
+    'err.requestFailed': (zh: '请求失败(%s)', en: 'Request failed (%s)'),
+    'err.requestFailedDetail': (
+      zh: '请求失败(%s): %s',
+      en: 'Request failed (%s): %s',
+    ),
+    'err.retryExhausted': (zh: '重试耗尽', en: 'Retries exhausted'),
+    'sync.webUnsupported': (
+      zh: 'Web 暂不支持同步',
+      en: 'Sync is not supported on web',
+    ),
+    'sync.notSignedIn': (zh: '未登录,跳过同步', en: 'Not signed in; sync skipped'),
+    'sync.syncedAt': (zh: '已同步 · %s', en: 'Synced · %s'),
+    'sync.pushAccepted': (zh: '推送 %s接受', en: 'push %s accepted'),
+    'sync.pullApplied': (zh: '拉取 %s应用', en: 'pull %s applied'),
+    'sync.skippedN': (zh: ' · 跳过 %s', en: ' · %s skipped'),
+    'update.downloadCancelled': (zh: '下载已取消', en: 'Download cancelled'),
+    'update.checkFailed': (zh: '检查失败(HTTP %s)', en: 'Check failed (HTTP %s)'),
+    'update.downloadFailed': (
+      zh: '下载失败(HTTP %s)',
+      en: 'Download failed (HTTP %s)',
+    ),
+    'update.shaMismatch': (
+      zh: '安装包校验失败(sha256 不符),已丢弃本次下载',
+      en: 'Installer checksum (sha256) mismatch; download discarded',
+    ),
+    'notif.defaultBody': (
+      zh: '你刚刚完成了一个时段,准备开始下一个吧',
+      en: 'You just finished a session — ready for the next one?',
+    ),
+    'notif.breakEnded': (zh: 'PomoFlow 休息结束', en: 'PomoFlow break ended'),
+    'notif.taskEnded': (zh: 'PomoFlow 任务结束', en: 'PomoFlow task ended'),
+    'notif.breakChannelDesc': (
+      zh: '短休息、长休息结束时的系统通知',
+      en: 'System notifications when breaks end',
+    ),
+    'notif.focusChannelDesc': (
+      zh: '专注时段结束时的系统通知',
+      en: 'System notifications when focus sessions end',
+    ),
+    'notif.reminderTitle': (zh: 'PomoFlow 任务提醒', en: 'PomoFlow task reminder'),
+    'notif.reminderChannelDesc': (
+      zh: '任务到期日到达提醒时间点时的系统通知',
+      en: 'System notifications when a task due reminder fires',
+    ),
     'reviewview.writtenTap': (
       zh: '已写 %s 字 · 点按继续',
       en: '%s chars written · tap to continue',

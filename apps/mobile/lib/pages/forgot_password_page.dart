@@ -208,7 +208,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: 16),
           PfPrimaryButton(
             label: _cooldown > 0
-                ? '重新发送(${_cooldown}s)'
+                ? I18n.t('auth.resendIn').replaceFirst('%s', '${_cooldown}s')
                 : I18n.t('auth.sendCode'),
             onTap: _busy || _cooldown > 0 ? null : _sendCode,
           ),
@@ -257,7 +257,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               ),
               TextButton(
                 onPressed: _cooldown > 0 ? null : _sendCode,
-                child: Text(_cooldown > 0 ? '${_cooldown}s后重发' : '重新发送'),
+                child: Text(
+                  _cooldown > 0
+                      ? I18n.t('auth.resendCooldown')
+                            .replaceFirst('%s', '$_cooldown')
+                      : I18n.t('auth.resend'),
+                ),
               ),
             ],
           ),

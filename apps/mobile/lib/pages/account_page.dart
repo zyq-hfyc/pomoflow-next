@@ -988,7 +988,7 @@ class _DevicesBodyState extends State<_DevicesBody> {
               child: TextButton(
                 onPressed: _kickOthers,
                 child: Text(
-                  '退出其他所有设备($others)',
+                  I18n.t('account.logoutOthers').replaceFirst('%s', '$others'),
                   style: TextStyle(
                     fontSize: 13,
                     color: theme.colorScheme.error,
@@ -1092,8 +1092,13 @@ class _DangerBodyState extends State<_DangerBody> {
       // ignore: deprecated_member_use
       await Share.shareXFiles([
         XFile(f.path, mimeType: 'application/json'),
-      ], text: 'PomoFlow 数据备份 $stamp');
-      if (mounted) _AccountHelpers.hint(context, '已导出 $name');
+      ], text: I18n.t('account.backupSubject').replaceFirst('%s', stamp));
+      if (mounted) {
+        _AccountHelpers.hint(
+          context,
+          I18n.t('account.exported').replaceFirst('%s', name),
+        );
+      }
     } on ApiException catch (e) {
       if (mounted) _AccountHelpers.hint(context, e.message);
     }
@@ -1356,7 +1361,8 @@ class _DangerBodyState extends State<_DangerBody> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '将于 ${_fmtStamp(coolDownEnd)} 永久注销。期间仍可登录使用,也可撤销。',
+                        I18n.t('account.cooldownNote')
+                            .replaceFirst('%s', _fmtStamp(coolDownEnd)),
                         style: TextStyle(fontSize: 12, color: theme.pfMuted),
                       ),
                     ],

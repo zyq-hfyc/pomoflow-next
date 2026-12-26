@@ -58,12 +58,7 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
   /// 段标记(存储格式,四周期共用;改动需兼容旧文本解析)。
   // 存储格式段标记(写入复盘文本,**保持中文不参与双语** —— 改动会破坏
   // 旧文本解析;UI 展示层双语由词典负责)。
-  static const _markers = [
-    '【进展】',
-    '【亮点】',
-    '【阻塞】',
-    '【计划】',
-  ];
+  static const _markers = ['【进展】', '【亮点】', '【阻塞】', '【计划】'];
 
   static List<String> get _weekdayLabels => [
     I18n.t('journal.wdMon'),
@@ -208,14 +203,14 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
 
   /// 周期名(日:今天 / 周:这一周 / 月:这个月 / 年:今年)。
   String get _periodSpan => switch (_period) {
-    ReviewPeriod.daily => '今天',
+    ReviewPeriod.daily => I18n.t('tasks.today'),
     ReviewPeriod.weekly => I18n.t('review.thisWeek'),
     ReviewPeriod.monthly => I18n.t('review.thisMonth'),
     ReviewPeriod.yearly => I18n.t('review.thisYear'),
   };
 
   String get _nextSpan => switch (_period) {
-    ReviewPeriod.daily => '明天',
+    ReviewPeriod.daily => I18n.t('tasks.tomorrow'),
     ReviewPeriod.weekly => I18n.t('review.nextWeek'),
     ReviewPeriod.monthly => I18n.t('review.nextMonth'),
     ReviewPeriod.yearly => I18n.t('review.nextYear'),
@@ -251,8 +246,9 @@ class _ReviewEditPageState extends State<ReviewEditPage> {
   String get _keyLabel {
     final anchor = parseReviewKey(_period, _key);
     if (_period == ReviewPeriod.daily && anchor != null) {
-      final base =
-          '${anchor.month}月${anchor.day}日 ${_weekdayLabels[anchor.weekday - 1]}';
+      final base = I18n.lang == 'zh'
+          ? '${anchor.month}月${anchor.day}日 ${_weekdayLabels[anchor.weekday - 1]}'
+          : '${anchor.month}/${anchor.day} ${_weekdayLabels[anchor.weekday - 1]}';
       return _key == currentReviewKey(ReviewPeriod.daily)
           ? I18n.t('journal.baseToday').replaceFirst('%s', base)
           : base;

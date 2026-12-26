@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../data/database.dart';
+import '../i18n.dart';
 import '../providers/auth_provider.dart';
 import 'api_client.dart';
 import 'sync_wire.dart';
@@ -1021,15 +1022,19 @@ class SyncClient {
 
   /// 编排:先 pull 后 push。返回适合 `me_page` 显示的字符串。
   Future<String> runOnce() async {
-    if (kIsWeb) return 'Web 暂不支持同步';
+    if (kIsWeb) return I18n.t('sync.webUnsupported');
     final uid = (_userIdProvider ?? (() => null))();
-    if (uid == null || uid.isEmpty) return '未登录,跳过同步';
+    if (uid == null || uid.isEmpty) return I18n.t('sync.notSignedIn');
     final pull = await pullOnce();
     final push = await pushOnce();
     final ts = DateTime.now();
-    final skipSuffix = pull.skipped > 0 ? ' · 跳过 ${pull.skipped}' : '';
-    return '已同步 · ${_hm(ts)} · 推送 ${push.accepted}接受 · '
-        '拉取 ${pull.applied}应用$skipSuffix';
+    final skipSuffix = pull.skipped > 0
+        ? I18n.t('sync.skippedN').replaceFirst('%s', '${pull.skipped}')
+        : '';
+    return '${I18n.t('sync.syncedAt').replaceFirst('%s', _hm(ts))} · '
+        '${I18n.t('sync.pushAccepted').replaceFirst('%s', '${push.accepted}')} · '
+        '${I18n.t('sync.pullApplied').replaceFirst('%s', '${pull.applied}')}'
+        '$skipSuffix';
   }
 }
 

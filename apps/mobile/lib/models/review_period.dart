@@ -6,6 +6,8 @@
 /// year_month=yyyy-mm、year=YYYY(4 位)。
 library;
 
+import '../i18n.dart';
+
 /// 复盘周期粒度。
 enum ReviewPeriod { daily, weekly, monthly, yearly }
 
@@ -13,18 +15,18 @@ enum ReviewPeriod { daily, weekly, monthly, yearly }
 extension ReviewPeriodX on ReviewPeriod {
   /// Tab 短标签。
   String get label => switch (this) {
-    ReviewPeriod.daily => '日',
-    ReviewPeriod.weekly => '周',
-    ReviewPeriod.monthly => '月',
-    ReviewPeriod.yearly => '年',
+    ReviewPeriod.daily => I18n.t('review.tabDay'),
+    ReviewPeriod.weekly => I18n.t('review.tabWeek'),
+    ReviewPeriod.monthly => I18n.t('review.tabMonth'),
+    ReviewPeriod.yearly => I18n.t('review.tabYear'),
   };
 
   /// 编辑区标题(不带「今日/本周」等时间指涉 —— 页面可导航到任意周期段)。
   String get title => switch (this) {
-    ReviewPeriod.daily => '日复盘',
-    ReviewPeriod.weekly => '周复盘',
-    ReviewPeriod.monthly => '月复盘',
-    ReviewPeriod.yearly => '年复盘',
+    ReviewPeriod.daily => I18n.t('review.titleDay'),
+    ReviewPeriod.weekly => I18n.t('review.titleWeek'),
+    ReviewPeriod.monthly => I18n.t('review.titleMonth'),
+    ReviewPeriod.yearly => I18n.t('review.titleYear'),
   };
 }
 
@@ -136,10 +138,10 @@ String reviewKeyLabel(ReviewPeriod p, String key) {
     case ReviewPeriod.daily:
       return key;
     case ReviewPeriod.weekly:
-      return '周一 $key 起';
+      return I18n.t('review.weekStartLabel').replaceFirst('%s', key);
     case ReviewPeriod.monthly:
       return key;
     case ReviewPeriod.yearly:
-      return '$key 年';
+      return I18n.t('review.yearKeyLabel').replaceFirst('%s', key);
   }
 }

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../i18n.dart';
+
 /// P3c 本地通知提醒:专注/休息结束时弹系统通知。
 ///
 /// Android 13+ 需要 `POST_NOTIFICATIONS` 权限,本类暴露 `requestPermission()`
@@ -106,7 +108,7 @@ class NotificationService {
     await _instance.show(
       sessionEndId,
       title,
-      resolvedBody ?? '你刚刚完成了一个时段,准备开始下一个吧',
+      resolvedBody ?? I18n.t('notif.defaultBody'),
       details,
     );
   }
@@ -149,11 +151,15 @@ class NotificationService {
     final channel = isBreak
         ? 'pomoflow_break_end${hasSound ? '_$sound' : ''}'
         : 'pomoflow_focus_end${hasSound ? '_$sound' : ''}';
-    final name = isBreak ? 'PomoFlow 休息结束' : 'PomoFlow 任务结束';
+    final name = isBreak
+        ? I18n.t('notif.breakEnded')
+        : I18n.t('notif.taskEnded');
     final androidDetails = AndroidNotificationDetails(
       channel,
       name,
-      channelDescription: isBreak ? '短休息、长休息结束时的系统通知' : '专注时段结束时的系统通知',
+      channelDescription: isBreak
+          ? I18n.t('notif.breakChannelDesc')
+          : I18n.t('notif.focusChannelDesc'),
       importance: Importance.high,
       priority: Priority.high,
       showWhen: true,
@@ -182,10 +188,10 @@ class NotificationService {
   }) async {
     if (kIsWeb) return;
     if (!await isEnabled()) return;
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'pomoflow_task_reminder',
-      'PomoFlow 任务提醒',
-      channelDescription: '任务到期日到达提醒时间点时的系统通知',
+      I18n.t('notif.reminderTitle'),
+      channelDescription: I18n.t('notif.reminderChannelDesc'),
       importance: Importance.high,
       priority: Priority.high,
       showWhen: true,
@@ -197,7 +203,7 @@ class NotificationService {
       presentBadge: true,
       presentSound: true,
     );
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );

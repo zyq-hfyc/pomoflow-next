@@ -143,7 +143,7 @@ class RecordViewState extends State<RecordView> {
               runSpacing: 8,
               children: [
                 _TagFilterChip(
-                  label: '🏷 ${_tag ?? '标签'}',
+                  label: '🏷 ${_tag ?? I18n.t('record.tag')}',
                   active: _tag != null,
                   onTap: () => _pickTag(tasks),
                 ),
@@ -183,13 +183,16 @@ class RecordViewState extends State<RecordView> {
     final tags = tasks.journals.expand((j) => j.tags).toSet().toList()..sort();
     final picked = await pfSheet<(String?,)>(
       context,
-      title: '按标签筛选',
+      title: I18n.t('record.filterByTag'),
       heightFactor: .5,
       body: (ctx) => Column(
         children: [
           for (final t in <String?>[null, ...tags])
             ListTile(
-              title: Text(t ?? '全部标签', style: const TextStyle(fontSize: 15)),
+              title: Text(
+                t ?? I18n.t('record.allTags'),
+                style: const TextStyle(fontSize: 15),
+              ),
               trailing: t == _tag
                   ? Icon(
                       Icons.check_circle,

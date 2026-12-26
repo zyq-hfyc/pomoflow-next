@@ -63,7 +63,11 @@ class _MePageState extends State<MePage> {
     await SyncScheduler.setEnabled(value);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(value ? I18n.t('me.autoSyncOn') : I18n.t('me.autoSyncOff'))),
+      SnackBar(
+        content: Text(
+          value ? I18n.t('me.autoSyncOn') : I18n.t('me.autoSyncOff'),
+        ),
+      ),
     );
   }
 
@@ -113,13 +117,13 @@ class _MePageState extends State<MePage> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _syncLabel = '同步失败 · ${e.message}';
+        _syncLabel = I18n.t('me.syncFailWith').replaceFirst('%s', e.message);
         _syncing = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _syncLabel = '同步失败 · $e';
+        _syncLabel = I18n.t('me.syncFailWith').replaceFirst('%s', '$e');
         _syncing = false;
       });
     }
@@ -504,7 +508,9 @@ class _SyncRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      autoSync ? I18n.t('me.autoSyncDesc') : I18n.t('me.turningOff'),
+                      autoSync
+                          ? I18n.t('me.autoSyncDesc')
+                          : I18n.t('me.turningOff'),
                       style: TextStyle(fontSize: 12, color: theme.pfMuted),
                     ),
                   ],
@@ -544,8 +550,8 @@ class _ConflictRow extends StatelessWidget {
     final direction = (latest['direction'] as String?) ?? '';
     final device = (latest['remote_device'] as String?) ?? '';
     final summary = direction == 'lost'
-        ? '我方输给了设备 ${_shortDevice(device)}'
-        : '被设备 ${_shortDevice(device)} 覆盖';
+        ? I18n.t('me.lostTo').replaceFirst('%s', _shortDevice(device))
+        : I18n.t('me.overwrittenBy').replaceFirst('%s', _shortDevice(device));
     final entityLabel = _entityLabel(entity);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -587,7 +593,8 @@ class _ConflictRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${provider.count} 条冲突',
+                          I18n.t('me.conflictCount')
+                              .replaceFirst('%s', '${provider.count}'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -799,7 +806,11 @@ class _DataManagePage extends StatelessWidget {
   Future<void> _export(BuildContext context) async {
     // 真实导出:全年维度统计 CSV(与任务页统计 tab ⤓ 同管线)。
     final p = context.read<TaskProvider>();
-    final s = aggregateStats(sessions: p.sessions, tasks: p.tasks, dim: I18n.t('me.fullYear'));
+    final s = aggregateStats(
+      sessions: p.sessions,
+      tasks: p.tasks,
+      dim: I18n.t('me.fullYear'),
+    );
     await exportStatsSummary(context, s, I18n.t('me.fullYear'));
   }
 
@@ -829,14 +840,16 @@ class _DataManagePage extends StatelessWidget {
                 onTap: () {
                   // 清图片解码缓存(头像/内嵌图);业务数据在 SQLite,不在此列。
                   PaintingBinding.instance.imageCache.clear();
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(I18n.t('me.cacheCleared'))));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(I18n.t('me.cacheCleared'))),
+                  );
                 },
               ),
               _MenuItem(
                 emoji: '⚠',
                 label: conflictCount != null && conflictCount > 0
-                    ? '同步记录($conflictCount 条冲突)'
+                    ? I18n.t('me.syncLogCount')
+                          .replaceFirst('%s', '$conflictCount')
                     : I18n.t('me.syncLogEntry'),
                 onTap: () => _pushSlide(context, const ConflictLogPage()),
               ),
@@ -982,7 +995,9 @@ class _ShareDownloadQrPageState extends State<_ShareDownloadQrPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
-    final name = auth.shownName.isNotEmpty ? auth.shownName : I18n.t('me.defaultUser');
+    final name = auth.shownName.isNotEmpty
+        ? auth.shownName
+        : I18n.t('me.defaultUser');
     return _SubPageScaffold(
       title: I18n.t('me.recommend'),
       child: ListView(
@@ -1018,7 +1033,7 @@ class _ShareDownloadQrPageState extends State<_ShareDownloadQrPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            _failed ? '最新版直链拉取失败,已回退官网地址;联网后重新进入本页恢复' : I18n.t('me.qrDirect'),
+            _failed ? I18n.t('me.qrDirectFail') : I18n.t('me.qrDirect'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
@@ -1027,7 +1042,7 @@ class _ShareDownloadQrPageState extends State<_ShareDownloadQrPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '生成人:$name',
+            I18n.t('me.generatedBy').replaceFirst('%s', name),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: theme.pfMuted),
           ),

@@ -357,7 +357,10 @@ class _LoginPageState extends State<LoginPage>
           context,
           MaterialPageRoute(builder: (_) => const ForgotPasswordPage()),
         ),
-        child: const Text('忘记密码？', style: TextStyle(fontSize: 13)),
+        child: Text(
+          I18n.t('auth.forgotPassword'),
+          style: const TextStyle(fontSize: 13),
+        ),
       ),
     ),
     const SizedBox(height: 8),

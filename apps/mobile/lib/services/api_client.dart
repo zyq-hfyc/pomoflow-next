@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../i18n.dart';
+
 /// PomoFlow API 客户端(P3a):
 /// - JWT access(15 分钟)+ refresh(30 天,轮换制)—— 与桌面端同语义;
 /// - **401 → 自动 refresh → 重试一次**(根治过期后全端 invalid token);
@@ -124,7 +126,7 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    if (_baseUrl.isEmpty) throw ApiException('未配置服务器地址');
+    if (_baseUrl.isEmpty) throw ApiException(I18n.t('err.noServer'));
     final uri = Uri.parse('$_baseUrl$path');
     final headers = <String, String>{
       'Content-Type': 'application/json',
@@ -139,7 +141,7 @@ class ApiClient {
         body,
       ).timeout(const Duration(seconds: 15));
     } catch (e) {
-      throw ApiException('网络错误: $e');
+      throw ApiException(I18n.t('err.network').replaceFirst('%s', '$e'));
     }
     if (resp.statusCode == 401) {
       final refreshed = await _tryRefresh();
@@ -153,11 +155,11 @@ class ApiClient {
             body,
           ).timeout(const Duration(seconds: 15));
         } catch (e) {
-          throw ApiException('网络错误: $e');
+          throw ApiException(I18n.t('err.network').replaceFirst('%s', '$e'));
         }
       } else {
         await clearTokens();
-        throw ApiException('登录已过期,请重新登录');
+        throw ApiException(I18n.t('err.sessionExpired'));
       }
     }
     if (resp.statusCode >= 400) {
@@ -172,7 +174,7 @@ class ApiClient {
     Map<String, dynamic>? body,
     bool authenticated = true,
   }) async {
-    if (_baseUrl.isEmpty) throw ApiException('未配置服务器地址');
+    if (_baseUrl.isEmpty) throw ApiException(I18n.t('err.noServer'));
 
     final uri = Uri.parse('$_baseUrl$path');
     final headers = <String, String>{'Content-Type': 'application/json'};
@@ -191,7 +193,9 @@ class ApiClient {
         // 401 后的二轮 send 单独处理。
       );
     } on _TransientFailure catch (e) {
-      throw ApiException('网络错误: ${e.cause}');
+      throw ApiException(
+        I18n.t('err.network').replaceFirst('%s', '${e.cause}'),
+      );
     }
 
     // 401 → refresh → 重试一次
@@ -202,11 +206,13 @@ class ApiClient {
         try {
           resp = await _sendWithRetry(method, uri, headers, body);
         } on _TransientFailure catch (e) {
-          throw ApiException('网络错误: ${e.cause}');
+          throw ApiException(
+            I18n.t('err.network').replaceFirst('%s', '${e.cause}'),
+          );
         }
       } else {
         await clearTokens();
-        throw ApiException('登录已过期,请重新登录');
+        throw ApiException(I18n.t('err.sessionExpired'));
       }
     }
 
@@ -226,17 +232,26 @@ class ApiClient {
       if (json is Map<String, dynamic>) {
         final err = json['error'];
         if (err is Map<String, dynamic>) {
-          return err['message']?.toString() ?? '请求失败(${resp.statusCode})';
+          return err['message']?.toString() ??
+              I18n.t('err.requestFailed')
+                  .replaceFirst('%s', '${resp.statusCode}');
         }
-        return json['message']?.toString() ?? '请求失败(${resp.statusCode})';
+        return json['message']?.toString() ??
+            I18n.t('err.requestFailed')
+                .replaceFirst('%s', '${resp.statusCode}');
       }
     } on FormatException {
       // 落到纯文本透传
     }
     final text = resp.body.trim();
-    if (text.isEmpty) return '请求失败(${resp.statusCode})';
+    if (text.isEmpty) {
+      return I18n.t('err.requestFailed')
+          .replaceFirst('%s', '${resp.statusCode}');
+    }
     final short = text.length > 120 ? '${text.substring(0, 120)}…' : text;
-    return '请求失败(${resp.statusCode}): $short';
+    return I18n.t('err.requestFailedDetail')
+        .replaceFirst('%s', '${resp.statusCode}')
+        .replaceFirst('%s', short);
   }
 
   Future<http.Response> _send(
@@ -309,7 +324,7 @@ class ApiClient {
       // 其余(2xx/3xx/4xx 非重试)直接返
       return resp;
     }
-    throw _TransientFailure(lastCause ?? '重试耗尽');
+    throw _TransientFailure(lastCause ?? I18n.t('err.retryExhausted'));
   }
 
   Future<void> _sleepBackoff(int attempt) async {

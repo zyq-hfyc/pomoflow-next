@@ -300,8 +300,8 @@ class _ConflictCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${isLost ? '我方 $localMs ms ←' : '本端 $localMs ms →'} '
-                  '远端 ${device.isEmpty ? '未知设备' : device} $remoteMs ms',
+                  '${isLost ? I18n.t('conflict.oursLostLine').replaceFirst('%s', '$localMs') : I18n.t('conflict.localLine').replaceFirst('%s', '$localMs')} '
+                  '${I18n.t('conflict.remoteLine').replaceFirst('%s', device.isEmpty ? I18n.t('me.unknownDevice') : device)} $remoteMs ms',
                   style: TextStyle(fontSize: 11, color: theme.pfMuted),
                 ),
               ],
