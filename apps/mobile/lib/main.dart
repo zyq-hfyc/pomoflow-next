@@ -139,7 +139,11 @@ class PomoFlowApp extends StatelessWidget {
                 theme: buildAppTheme(),
                 darkTheme: buildAppDarkTheme(),
                 themeMode: theme.mode,
-                home: const _Root(),
+                // 语言切换实时生效的关键:home 不能 const —— const 子树会被
+                // Flutter 常量优化跳过,MaterialApp rebuild 时整棵页面树不重建,
+                // I18n.t 的文案全部停留在旧语言(真机:切 EN 后二级页中文残留,
+                // 重启才生效;2026-12-26 修复)。路由页均为非 const 构造,无碍。
+                home: _Root(),
               );
             },
           );
