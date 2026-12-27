@@ -22,9 +22,12 @@ interface DownloadsProps {
   onRetry: () => void
 }
 
-/** 二维码内容必须是绝对 URL —— 手机扫码时相对路径打不开。 */
+/** 二维码内容必须是绝对 URL —— 手机扫码时相对路径打不开。
+ * 且必须用「最新版直链」而非具体 asset id:手机浏览器可能缓存发布前的
+ * 旧页面,旧页面渲染的 QR 会编码旧版 asset id,扫出旧包(2026-12-26
+ * 官网扫码双包疑云的根治);download-latest 永远落在当前最新已发布版。 */
 function qrDownloadUrl(asset: PublicAsset): string {
-  return `${window.location.origin}${assetDownloadUrl(asset)}`
+  return `${window.location.origin}/api/public/download-latest/${asset.platform}`
 }
 
 function PlatformCard({ platform, asset, detected }: {

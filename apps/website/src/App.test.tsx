@@ -104,7 +104,7 @@ describe('App 官网单页', () => {
     expect(popover).not.toBeNull()
     expect(popover!.querySelector('svg')).not.toBeNull()
     expect(popover!.getAttribute('data-url')).toBe(
-      `${window.location.origin}/api/public/download/asset-apk`,
+      `${window.location.origin}/api/public/download-latest/android`,
     )
     const windowsWrap = screen
       .getByText('PomoFlow_0.3.0_x64.exe')

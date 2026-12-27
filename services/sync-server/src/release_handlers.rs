@@ -272,6 +272,54 @@ pub fn public_router() -> Router<AppState> {
         .route("/api/public/releases/latest", get(public_latest))
         .route("/api/public/update-manifest/{target}", get(update_manifest))
         .route("/api/public/download/{asset_id}", get(download))
+        .route(
+            "/api/public/download-latest/{platform}",
+            get(download_latest),
+        )
+}
+
+// ============ 最新版直链(QR 稳定地址)============
+
+/// download-latest 合法平台(= 资产 platform 列的取值域)。
+fn valid_download_platform(s: &str) -> Option<&'static str> {
+    match s {
+        "android" => Some("android"),
+        "windows" => Some("windows"),
+        "linux" => Some("linux"),
+        "mac" => Some("mac"),
+        _ => None,
+    }
+}
+
+/// 最新已发布版直链:302 → /api/public/download/{asset_id}。
+/// 动机(2026-12-26 官网扫码双包疑云):QR 若编码具体 asset id,手机浏览器
+/// 缓存了发布前的旧页面时就会扫出旧版本包;稳定 URL 永远落在「当前最新
+/// 已发布版」,对页面缓存免疫。下载计数/限流仍由终端 download 端点统计。
+async fn download_latest(
+    State(app): State<AppState>,
+    Path(platform): Path<String>,
+) -> Result<Response, ApiError> {
+    let Some(platform) = valid_download_platform(&platform) else {
+        return Err((StatusCode::NOT_FOUND, "未知下载平台".to_string()));
+    };
+    let row: Option<(String,)> = sqlx::query_as(
+        "SELECT a.id FROM release_assets a \
+         JOIN releases r ON r.id = a.release_id \
+         WHERE r.status = 'published' AND a.status = 'listed' AND a.platform = $1 \
+         ORDER BY r.created_ms DESC, a.created_ms DESC LIMIT 1",
+    )
+    .bind(platform)
+    .fetch_optional(&app.pool)
+    .await
+    .map_err(internal)?;
+    let Some((asset_id,)) = row else {
+        return Err((StatusCode::NOT_FOUND, "当前平台暂无可用安装包".to_string()));
+    };
+    Ok((
+        StatusCode::FOUND,
+        [("Location", format!("/api/public/download/{asset_id}"))],
+    )
+        .into_response())
 }
 
 // ============ 管理面 handlers ============
@@ -1381,6 +1429,19 @@ mod tests {
     }
 
     // ===== 更新清单(检查更新)=====
+
+    #[test]
+    fn download_latest_platform_whitelist() {
+        // 合法平台 = 资产 platform 列取值域(android/windows/linux/mac)
+        assert_eq!(valid_download_platform("android"), Some("android"));
+        assert_eq!(valid_download_platform("windows"), Some("windows"));
+        assert_eq!(valid_download_platform("linux"), Some("linux"));
+        assert_eq!(valid_download_platform("mac"), Some("mac"));
+        // 非法输入一律 None(404),不暴露资产存在性
+        assert_eq!(valid_download_platform("win"), None);
+        assert_eq!(valid_download_platform("Android"), None);
+        assert_eq!(valid_download_platform(""), None);
+    }
 
     #[test]
     fn parse_target_accepts_desktop_and_android_only() {
