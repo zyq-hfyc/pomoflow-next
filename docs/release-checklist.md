@@ -57,6 +57,20 @@
       在 pipefail 的 curl|jq 管道里 jq 必炸,先查幂等安全);桌面三件带 .sig,
       android 无 sig;然后重跑阶段 2 的 SQL 核验
 
+## 阶段 3.5:服务器侧内容更新 —— 同样禁走 GitHub(v0.2.3 二次教训)
+
+- [ ] **服务器上禁止 git pull / cargo 从网络拉取**:服务器到 GitHub 经常
+      不通或极慢(0.2.2/0.2.3 两次发版用户均实测),任何「在服务器上拉代码
+      再构建」的步骤都会卡死
+- [ ] 源码更新 = 本机 `git archive --format=tar.gz -o pomoflow-src.tgz HEAD`
+      → scp 上传 → 服务器解包覆盖 `/opt/pomoflow-next`(复用其 target/ 缓存)
+      → `cargo build --release -p sync-server --locked --offline`
+      (**必须带 --offline**:若还需要联网拉依赖,立刻暴露而不是静默卡死)
+- [ ] 停服换二进制再启动:
+      `systemctl stop sync-server && cp target/release/sync-server /opt/pomoflow/bin/ && systemctl start sync-server`
+- [ ] 官网 dist 同理:本机 `npm run build` → tar → scp → 服务器解包
+      `/opt/pomoflow/website-dist`(该路径本就不依赖 GitHub)
+
 ## 阶段 4:发布 + 验证
 
 - [ ] **后管「数据管理」页点发布**(v0.2.3 起后管已上线,不再手敲 SQL)
