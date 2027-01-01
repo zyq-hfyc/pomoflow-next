@@ -105,10 +105,12 @@
 
 ## 已知待办(下次发版前评估)
 
-- [ ] sync-server `create_release` 409 冲突响应改 JSON 信封(现纯文本中文,
-       API 卫生;workflow 已不依赖,非阻塞)
-- [ ] release.yml `tauri build --config` 偶发解析失败(attempt 1 失败
-       attempt 2 成功的非确定性)—— 出现时重跑该腿即可,根因待查
+- [x] ~~sync-server create_release 409 冲突响应改 JSON~~(2027-01-01 完成:
+       json_err JSON 体 + jq 安全契约测试;管理面人读错误保持纯文本)
+- [x] ~~release.yml tauri --config 偶发解析失败~~(2027-01-01 澄清:该行是
+       tauri CLI 良性日志,每条腿每次构建都出现(含成功腿),原文自述
+       "not an error if it's a file path";真正的偶发失败 = runner 取消,
+       按阶段 1 重跑预案处理)
 - [ ] macOS 更新工件固定名 `PomoFlow_aarch64.app.tar.gz`(无版本号)为
        tauri-action 上游约定(latest.json 更新流),0.2.1/0.2.2/0.2.3 一致;
        用户下载的 dmg 带版本号。**不改**,偏离上游约定弊大于利

@@ -39,6 +39,15 @@ use crate::state::AppState;
 
 type ApiError = (StatusCode, String);
 
+/// CI/jq 管道消费的错误体:JSON 化(2027-01-01)。
+/// 0.2.3 入库事故根因之一:纯文本 409 在 `curl | jq` 管道里炸解析、
+/// 兜底成死代码。现 workflow 虽已查-建先行,此响应体仍须 jq 安全。
+/// 注意:管理面「人读」错误(如删除已发布版本的 409)保持纯文本,
+/// 不走本函数 —— 后管界面直接展示原文。
+fn json_err(status: StatusCode, msg: &str) -> ApiError {
+    (status, format!(r#"{{"error":"{msg}"}}"#))
+}
+
 fn internal(e: sqlx::Error) -> ApiError {
     log::error!("database error: {e}");
     (
@@ -480,7 +489,7 @@ async fn create_release(
     .await
     .map_err(internal)?;
     if inserted.rows_affected() == 0 {
-        return Err((StatusCode::CONFLICT, "版本号已存在".to_string()));
+        return Err(json_err(StatusCode::CONFLICT, "版本号已存在"));
     }
     Ok((
         StatusCode::CREATED,
@@ -1429,6 +1438,15 @@ mod tests {
     }
 
     // ===== 更新清单(检查更新)=====
+
+    #[test]
+    fn json_err_body_is_jq_safe() {
+        // 契约:json_err 的响应体必须是合法 JSON(0.2.3 教训 —— 纯文本
+        // 409 在 curl|jq 管道里炸解析,拖垮整条入库兜底链)
+        let body = json_err(StatusCode::CONFLICT, "版本号已存在").1;
+        let v: serde_json::Value = serde_json::from_str(&body).expect("error body 必须为合法 JSON");
+        assert_eq!(v["error"].as_str(), Some("版本号已存在"));
+    }
 
     #[test]
     fn download_latest_platform_whitelist() {
