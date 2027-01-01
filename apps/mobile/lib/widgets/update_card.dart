@@ -208,7 +208,7 @@ class _UpdateCardState extends State<UpdateCard> {
         onTap: _check,
       ),
       _Phase.available => _buildAvailable(subtitleStyle),
-      _Phase.downloading => _buildDownloading(titleStyle, subtitleStyle),
+      _Phase.downloading => _buildDownloading(theme, titleStyle, subtitleStyle),
       _Phase.ready => _buildReady(titleStyle, subtitleStyle),
       _Phase.installing => ListTile(
         contentPadding: EdgeInsets.zero,
@@ -274,29 +274,54 @@ class _UpdateCardState extends State<UpdateCard> {
     );
   }
 
-  Widget _buildDownloading(TextStyle titleStyle, TextStyle subtitleStyle) {
+  Widget _buildDownloading(
+    ThemeData theme,
+    TextStyle titleStyle,
+    TextStyle subtitleStyle,
+  ) {
     final total = _total;
     final hasTotal = total != null && total > 0;
-    final percent = hasTotal
-        ? (_received / total * 100).clamp(0, 100).toStringAsFixed(0)
-        : null;
+    final progress = hasTotal ? (_received / total).clamp(0.0, 1.0) : null;
+    final percent = hasTotal ? (progress! * 100).round() : null;
     final sizeText = hasTotal
         ? '${_mb(_received)} / ${_mb(total)}'
         : _mb(_received);
+    // 桌面同款(2027-01-01):大号百分比一眼可见 + 6dp 圆角胶囊进度条
+    // (品牌橙填充 / pfLine 轨道),尺寸明细与取消在条下。
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(I18n.t('update.downloading'), style: titleStyle),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(value: hasTotal ? _received / total : null),
-        const SizedBox(height: 4),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(I18n.t('update.downloading'), style: titleStyle),
+            const Spacer(),
+            if (percent != null)
+              Text(
+                '$percent%',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: theme.pfBrand,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: theme.pfLine,
+            valueColor: AlwaysStoppedAnimation(theme.pfBrand),
+          ),
+        ),
+        const SizedBox(height: 6),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              percent != null ? '$percent% · $sizeText' : sizeText,
-              style: subtitleStyle,
-            ),
+            Text(sizeText, style: subtitleStyle),
             TextButton(
               onPressed: _service.cancelDownload,
               child: Text(I18n.t('common.cancel')),
@@ -311,7 +336,13 @@ class _UpdateCardState extends State<UpdateCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('新版本 ${_manifest?.version ?? ''} 已就绪', style: titleStyle),
+        Text(
+          I18n.t('update.readyTitle').replaceFirst(
+            '%s',
+            _manifest?.version ?? '',
+          ),
+          style: titleStyle,
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(I18n.t('update.installNote'), style: subtitleStyle),

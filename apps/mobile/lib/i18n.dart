@@ -472,6 +472,7 @@ class I18n {
       en: 'The installer passed verification. Installing will launch the system installer (overwrite install; data is preserved).',
     ),
     'update.installNow': (zh: '立即安装', en: 'Install now'),
+    'update.readyTitle': (zh: '新版本 %s 已就绪', en: 'New version %s ready'),
     'tasks.today': (zh: '今天', en: 'Today'),
     'tasks.estimatedMin': (zh: '预计分钟', en: 'Est. minutes'),
     'tasks.inProgress': (zh: '进行中', en: 'In progress'),
