@@ -33,6 +33,7 @@
   const rendition = $derived(detail ? detailRendition(detail, lang) : null);
 
   $effect(() => {
+    void attempt; // 建立依赖:点重试 attempt +1 → 本 effect 重跑重新拉取
     if (!open || !agreementType) return;
     detail = null;
     error = null;
@@ -141,9 +142,12 @@
     margin-top: 1.6rem;
     font-size: 14px;
   }
+  /* 宽表自适应(合规清单 5-8 列):弹窗 ~632px 内容宽装不下 8 列自然宽度,
+  逐字竖排;改块级 + 横向滚动保持列完整(与 sync-server view 页同款) */
   .doc :global(table) {
     border-collapse: collapse;
-    width: 100%;
+    display: block;
+    overflow-x: auto;
     margin: 0.8rem 0;
   }
   .doc :global(th),
@@ -153,6 +157,7 @@
     text-align: left;
     font-size: 12px;
     vertical-align: top;
+    white-space: nowrap;
   }
   .doc :global(th) {
     background: var(--color-neutral-50, #f5f5f4);
