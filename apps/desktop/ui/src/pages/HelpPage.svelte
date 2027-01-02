@@ -1,18 +1,21 @@
 <script lang="ts">
   // 帮助页 —— v1 `pomoflow/frontend/src/pages/HelpPage.tsx` 移植(P1 阶段 H)。
   //
-  // 三个标签(左菜单 + 右内容卡):
-  //   - 用户手册:7 节(timer/tasks/reminder/repeat/journal/stats/settings)
+  // 四个标签(左菜单 + 右内容卡):
+  //   - 用户手册:8 节(timer/tasks/reminder/repeat/journal/stats/account/settings)
   //   - 常见问题:13 条 Q/A
   //   - 联系我们:联系方式 + 问题反馈邮件格式指引
+  //   - 法律协议:5 类协议入口,点开 AgreementModal 看当前已发布版本(合规批)
   // 全部文案走词典 t.help.*(已在阶段 D 随词典全量移植)。
 
-  import { BookOpen, HelpCircle, Mail } from "lucide-svelte";
+  import { BookOpen, ChevronRight, HelpCircle, Mail, Scale } from "lucide-svelte";
   import { getDict } from "../lib/i18n.svelte";
+  import AgreementModal from "../components/ui/AgreementModal.svelte";
+  import { agreementsList, type AgreementSummary } from "../lib/api";
 
   const t = $derived(getDict());
 
-  type HelpTab = "manual" | "faq" | "contact";
+  type HelpTab = "manual" | "faq" | "contact" | "legal";
 
   let activeTab = $state<HelpTab>("manual");
 
@@ -27,6 +30,42 @@
     "account",
     "settings",
   ] as const;
+
+  // 法律协议 tab:5 类 slug(与 sync-server agreement_handlers 的名单一致),
+  // labelKey 指向词典 t.agreements.type*。清单来自服务端(只列已发布的);
+  // 拉取失败/为空 fail-open 全量展示 —— 点到未发布条目由弹窗内错误兜底。
+  const AGREEMENT_ITEMS = [
+    { type: "service_agreement", labelKey: "typeServiceAgreement" },
+    { type: "privacy_policy", labelKey: "typePrivacyPolicy" },
+    { type: "collection_list", labelKey: "typeCollectionList" },
+    { type: "sdk_shared_list", labelKey: "typeSdkSharedList" },
+    { type: "permissions_guide", labelKey: "typePermissionsGuide" },
+  ] as const;
+
+  let agreeList = $state<AgreementSummary[]>([]);
+  let viewing = $state<string | null>(null);
+
+  $effect(() => {
+    let cancelled = false;
+    agreementsList()
+      .then((items) => {
+        if (!cancelled) agreeList = items;
+      })
+      .catch(() => {
+        /* fail-open:保持空 → 模板回落全量展示 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const legalItems = $derived(
+    agreeList.length > 0
+      ? AGREEMENT_ITEMS.filter((x) =>
+          agreeList.some((a) => a.agreement_type === x.type),
+        )
+      : [...AGREEMENT_ITEMS],
+  );
 </script>
 
 <svelte:head>
@@ -37,7 +76,7 @@
   <!-- 左侧菜单 -->
   <aside class="menu">
     <nav class="menu-nav">
-      {#each [{ key: "manual" as HelpTab, icon: BookOpen as any }, { key: "faq" as HelpTab, icon: HelpCircle as any }, { key: "contact" as HelpTab, icon: Mail as any }] as item (item.key)}
+      {#each [{ key: "manual" as HelpTab, icon: BookOpen as any }, { key: "faq" as HelpTab, icon: HelpCircle as any }, { key: "contact" as HelpTab, icon: Mail as any }, { key: "legal" as HelpTab, icon: Scale as any }] as item (item.key)}
         {@const active = activeTab === item.key}
         <button
           type="button"
@@ -88,6 +127,23 @@
             </section>
           {/each}
         </div>
+      {:else if activeTab === "legal"}
+        <div class="legal">
+          <h2>{t.help.tab.legal}</h2>
+          <p>{t.agreements.helpIntro}</p>
+          <div class="legal-list">
+            {#each legalItems as item (item.type)}
+              <button
+                type="button"
+                class="legal-item"
+                onclick={() => (viewing = item.type)}
+              >
+                <span>{t.agreements[item.labelKey]}</span>
+                <ChevronRight size={16} />
+              </button>
+            {/each}
+          </div>
+        </div>
       {:else}
         {@const c = t.help.contact}
         <div class="contact">
@@ -136,6 +192,12 @@
     </div>
   </main>
 </div>
+
+<AgreementModal
+  agreementType={viewing}
+  open={viewing !== null}
+  onClose={() => (viewing = null)}
+/>
 
 <style>
   /* v1 HelpPage:133 —— 恒左右分栏(无纵向堆叠断点,桌面端) */
@@ -287,5 +349,42 @@
   .feedback {
     border-top: 1px solid var(--color-border);
     padding-top: 1rem;
+  }
+
+  /* 法律协议 tab:入口列表(合规批) */
+  .legal {
+    max-width: 42rem;
+  }
+  .legal-list {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .legal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    background: transparent;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .legal-item:last-child {
+    border-bottom: none;
+  }
+  .legal-item:hover {
+    background: var(--color-neutral-50);
+  }
+  .legal-item :global(svg) {
+    color: var(--color-neutral-400);
   }
 </style>

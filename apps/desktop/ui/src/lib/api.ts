@@ -543,8 +543,16 @@ export interface AuthStatus {
 }
 
 /** 注册首个账号会自动采纳本机存量数据(服务端首账号采纳机制)。 */
-export const authRegister = (username: string, password: string) =>
-  invoke<AuthStatus>("auth_register", { username, password });
+export const authRegister = (
+  username: string,
+  password: string,
+  agreedAgreements?: AgreedAgreement[],
+) =>
+  invoke<AuthStatus>("auth_register", {
+    username,
+    password,
+    ...(agreedAgreements?.length ? { agreedAgreements } : {}),
+  });
 
 export const authLogin = (username: string, password: string) =>
   invoke<AuthStatus>("auth_login", { username, password });
@@ -578,8 +586,18 @@ export const authRevokeOthers = () => invoke<number>("auth_revoke_others");
 
 // === 邮箱渠道(P1d:验证码/邮箱注册登录/找回/换绑/资料) ===
 
-export const authRegisterEmail = (email: string, code: string, password: string) =>
-  invoke<AuthStatus>("auth_register_email", { email, code, password });
+export const authRegisterEmail = (
+  email: string,
+  code: string,
+  password: string,
+  agreedAgreements?: AgreedAgreement[],
+) =>
+  invoke<AuthStatus>("auth_register_email", {
+    email,
+    code,
+    password,
+    ...(agreedAgreements?.length ? { agreedAgreements } : {}),
+  });
 
 export const authLoginEmail = (email: string, password: string) =>
   invoke<AuthStatus>("auth_login_email", { email, password });
@@ -658,6 +676,46 @@ export const authGetLoginLogs = () => invoke<LoginLogItem[]>("auth_get_login_log
 /** 改用户名(验密码;其他设备下线,本机自动换新令牌)。 */
 export const authUpdateUsername = (username: string, password: string) =>
   invoke<AuthStatus>("auth_update_username", { username, password });
+
+// === 协议(合规批:登录前可读的公开协议 + 同意上报) ===
+
+/** 公开协议清单项(每 type 只回当前 published 一条) */
+export interface AgreementSummary {
+  agreement_type: string;
+  version: number;
+  title: string;
+  published_ms: number | null;
+}
+
+/** 协议全文(content_html 服务端渲染+净化;script/事件属性已转义为可见文本) */
+export interface AgreementDetail {
+  agreement_type: string;
+  version: number;
+  title: string;
+  content_md: string;
+  content_html: string;
+  published_ms: number | null;
+}
+
+/** 同意项(协议类型 + 同意时的版本;服务端对照当前 published 校验) */
+export interface AgreedAgreement {
+  agreement_type: string;
+  version: number;
+}
+
+/**
+ * 当前已发布协议清单。fail-open 数据源:调用失败或返回空(服务端未发布)
+ * → 调用方隐藏勾选行,不阻塞登录/注册。
+ */
+export const agreementsList = () => invoke<AgreementSummary[]>("agreements_list");
+
+/** 协议全文(agreementType 为 5 类 slug 之一)。 */
+export const agreementGet = (agreementType: string) =>
+  invoke<AgreementDetail>("agreement_get", { agreementType });
+
+/** 登录态补报同意(注册后协议发新版,登录页重勾后补记留痕)。 */
+export const agreementConsent = (items: AgreedAgreement[]) =>
+  invoke<void>("agreement_consent", { items });
 
 /** 监听后台自动同步结果(设置页展示"最近自动同步");返回取消监听函数。 */
 export const onAutoSync = (cb: (e: AutoSyncEvent) => void) =>

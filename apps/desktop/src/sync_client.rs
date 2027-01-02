@@ -774,16 +774,22 @@ async fn auth_request(
     username: &str,
     password: &str,
     operator_token: Option<&str>,
+    agreed: &[AgreedAgreementItem],
 ) -> Result<AuthStatus, String> {
     let url = effective_server_url(store)?.ok_or("未配置同步服务器(设置 → 数据同步)")?;
     let client = shared_client(false).clone();
     let (device_id, device_name) = device_report(store);
-    let mut req = client
-        .post(format!("{url}{path}"))
-        .json(&serde_json::json!({
-            "username": username, "password": password,
-            "device_id": device_id, "device_name": device_name,
-        }));
+    let mut body = serde_json::json!({
+        "username": username, "password": password,
+        "device_id": device_id, "device_name": device_name,
+    });
+    // 同意项非空才带字段(服务端 `#[serde(default)] Vec` 不接受显式 null;
+    // 登录路径恒传空切片,不带字段)
+    if !agreed.is_empty() {
+        body["agreed_agreements"] =
+            serde_json::to_value(agreed).map_err(|e| format!("请求序列化失败: {e}"))?;
+    }
+    let mut req = client.post(format!("{url}{path}")).json(&body);
     if let Some(op) = operator_token {
         // 注册首账号:静态 Token 作为运维凭证随请求 → 服务端采纳 SYNC_USER_ID
         req = req.bearer_auth(op);
@@ -847,6 +853,7 @@ fn clear_auth(store: &SqliteStore) -> Result<(), String> {
 pub async fn auth_register(
     username: String,
     password: String,
+    agreed_agreements: Option<Vec<AgreedAgreementItem>>,
     state: State<'_, AppState>,
 ) -> Result<AuthStatus, String> {
     let store = state.store.clone();
@@ -859,6 +866,7 @@ pub async fn auth_register(
         &username,
         &password,
         op.as_deref(),
+        agreed_agreements.as_deref().unwrap_or(&[]),
     )
     .await
 }
@@ -870,7 +878,7 @@ pub async fn auth_login(
     state: State<'_, AppState>,
 ) -> Result<AuthStatus, String> {
     let store = state.store.clone();
-    auth_request(&store, "/v1/auth/login", &username, &password, None).await
+    auth_request(&store, "/v1/auth/login", &username, &password, None, &[]).await
 }
 
 #[tauri::command]
@@ -1282,14 +1290,21 @@ pub async fn auth_register_email(
     email: String,
     code: String,
     password: String,
+    agreed_agreements: Option<Vec<AgreedAgreementItem>>,
     state: State<'_, AppState>,
 ) -> Result<AuthStatus, String> {
     let store = state.store.clone();
     let (device_id, device_name) = device_report(&store);
-    let body = serde_json::json!({
+    let mut body = serde_json::json!({
         "email": email.trim(), "code": code.trim(), "password": password,
         "device_id": device_id, "device_name": device_name,
     });
+    // 同意项非空才带字段(与 auth_register 同语义;服务端注册路径
+    // 先 validate_consents 再建号,版本过期整单 400 不消费验证码)
+    if let Some(items) = agreed_agreements.filter(|v| !v.is_empty()) {
+        body["agreed_agreements"] =
+            serde_json::to_value(&items).map_err(|e| format!("请求序列化失败: {e}"))?;
+    }
     // 注册请求可选携带运维静态 Token:服务端据此在 users 为空时把新账号 id
     // 设为 SYNC_USER_ID(首账号采纳)。Token 现为可选 —— managed 版 meta 无
     // Token,owner 账号改由服务器侧预建(采纳一次性完成);漏带则开出全新
@@ -1532,6 +1547,113 @@ pub async fn auth_get_login_logs(state: State<'_, AppState>) -> Result<Vec<Login
         return Err(api_error_text(status, &text));
     }
     serde_json::from_str(&text).map_err(|e| format!("响应解析失败: {e}"))
+}
+
+// === 协议合规批:公开协议拉取 + 注册同意透传 + 登录态补报 =====================
+
+/// 服务端 agreement_handlers::parse_type 的 5 slug 同名单(桌面侧复制一份做
+/// URL 参数白名单校验;非法 slug 拒绝发请求,防路径注入)。
+const AGREEMENT_TYPES: [&str; 5] = [
+    "service_agreement",
+    "privacy_policy",
+    "collection_list",
+    "sdk_shared_list",
+    "permissions_guide",
+];
+
+/// 注册/补报携带的同意项(与服务端 agreement_handlers::AgreedAgreementItem 镜像)。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgreedAgreementItem {
+    pub agreement_type: String,
+    pub version: i32,
+}
+
+/// 公开协议清单项(GET /api/public/agreements;每 type 只回当前 published 一条)。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgreementSummary {
+    pub agreement_type: String,
+    pub version: i32,
+    pub title: String,
+    /// 服务端声明 Option(理论恒有值);桌面侧原样透传
+    pub published_ms: Option<i64>,
+}
+
+/// 协议全文(GET /api/public/agreements/{ty};content_html 服务端渲染+净化)。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgreementDetail {
+    pub agreement_type: String,
+    pub version: i32,
+    pub title: String,
+    /// UI 渲染 content_html;md 留作降级展示通道(净化渲染服务端专属)
+    #[allow(dead_code)]
+    pub content_md: String,
+    pub content_html: String,
+    pub published_ms: Option<i64>,
+}
+
+/// 无鉴权 GET 公开端点(协议要在登录前可读;未配置服务器给出可操作错误)。
+async fn public_get<R: serde::de::DeserializeOwned>(
+    store: &SqliteStore,
+    path: &str,
+) -> Result<R, String> {
+    let url = effective_server_url(store)?.ok_or("未配置同步服务器(设置 → 数据同步)")?;
+    let client = shared_client(false).clone();
+    let resp = client
+        .get(format!("{url}{path}"))
+        .send()
+        .await
+        .map_err(|e| format!("网络错误: {e}"))?;
+    let status = resp.status();
+    let text = resp
+        .text()
+        .await
+        .map_err(|e| format!("读取响应失败: {e}"))?;
+    if !status.is_success() {
+        return Err(api_error_text(status, &text));
+    }
+    serde_json::from_str(&text).map_err(|e| format!("响应解析失败: {e}"))
+}
+
+/// 当前已发布的协议清单(fail-open 数据源:拉取失败/为空 → UI 隐藏勾选行)。
+#[tauri::command]
+pub async fn agreements_list(state: State<'_, AppState>) -> Result<Vec<AgreementSummary>, String> {
+    let store = state.store.clone();
+    #[derive(Deserialize)]
+    struct ListResp {
+        items: Vec<AgreementSummary>,
+    }
+    let r: ListResp = public_get(&store, "/api/public/agreements").await?;
+    Ok(r.items)
+}
+
+/// 协议全文(slug 白名单校验后转发公开端点)。
+#[tauri::command]
+pub async fn agreement_get(
+    agreement_type: String,
+    state: State<'_, AppState>,
+) -> Result<AgreementDetail, String> {
+    let store = state.store.clone();
+    let ty = agreement_type.trim();
+    if !AGREEMENT_TYPES.contains(&ty) {
+        return Err(format!("未知协议类型: {ty}"));
+    }
+    public_get(&store, &format!("/api/public/agreements/{ty}")).await
+}
+
+/// 登录态补报同意(注册后协议又发新版时,登录页重勾后补记留痕)。
+#[tauri::command]
+pub async fn agreement_consent(
+    items: Vec<AgreedAgreementItem>,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let store = state.store.clone();
+    post_account_authed::<_, serde_json::Value>(
+        &store,
+        "/v1/auth/agreements/consent",
+        &serde_json::json!({ "items": items }),
+    )
+    .await?;
+    Ok(())
 }
 
 #[cfg(test)]

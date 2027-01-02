@@ -3,20 +3,31 @@
   //
   // 与原型的差异(已拍板裁剪,见 ADR-012):
   // - 邮箱登录 = 邮箱+密码(原型为验证码免密)
-  // - 账号注册无手机号/短信;无用户协议勾选、无「记住我」
+  // - 账号注册无手机号/短信;无「记住我」
   // - 微信渠道展示二维码占位 + 「待资质」(模型已预留,不发起请求)
+  //
+  // 协议勾选(合规批,ADR-012「无用户协议勾选」已解除):登录/注册按钮下方
+  // 微信式勾选行 —— 协议名可点开全文(AgreementModal);未勾选点登录/注册
+  // 弹「同意并继续 / 不同意」对话框,同意后自动勾选并继续原提交。清单拉取
+  // fail-open(失败/未发布 = 隐藏勾选行);发布新版后本地记录版本过期,
+  // 勾选自动复位要求重读。
 
   import { QrCode } from "lucide-svelte";
   import { getDict, fmt } from "../../../lib/i18n.svelte";
   import {
+    agreementConsent,
+    agreementsList,
     authLogin,
     authLoginEmail,
     authRegister,
     authRegisterEmail,
     authSendEmailCode,
     authResetPassword,
+    type AgreementSummary,
     type AuthStatus,
   } from "../../../lib/api";
+  import { isConsentedToAll, itemsFor, recordConsents } from "../../../lib/agreements";
+  import AgreementModal from "../../ui/AgreementModal.svelte";
   import StrengthBar from "./StrengthBar.svelte";
   import { createCooldown } from "./cooldown.svelte";
   import brandIcon from "../../../assets/brand-icon.svg";
@@ -46,6 +57,70 @@
 
   let busy = $state<string | null>(null);
   let error = $state<string | null>(null);
+
+  // === 协议勾选(合规批)===
+  let agreeList = $state<AgreementSummary[]>([]);
+  let agreed = $state(false);
+  /** 微信式拦截对话框开关;确认「同意并继续」后继续原提交 */
+  let disagreeOpen = $state(false);
+  let resumeAfterAgree: (() => void) | null = null;
+  /** 正在阅读全文的协议 slug(null = 关闭);勾选行与拦截对话框共用 */
+  let viewing = $state<string | null>(null);
+
+  $effect(() => {
+    // 清单拉取:挂载时一次。失败 fail-open(当无协议,勾选行隐藏,不阻塞登录)
+    let cancelled = false;
+    refreshAgreements().then(() => undefined).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    function refreshAgreements() {
+      return agreementsList()
+        .then((items) => {
+          if (cancelled) return;
+          agreeList = items;
+          // 版本比对:发布新版后本地旧记录不再满足 → 勾选自动复位
+          agreed = isConsentedToAll(items);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          agreeList = [];
+          agreed = false;
+        });
+    }
+  });
+
+  /** 是否需要协议勾选(清单非空才显示勾选行与拦截,fail-open) */
+  const needConsent = $derived(agreeList.length > 0);
+
+  function toggleAgreed() {
+    agreed = !agreed;
+    // 勾选即视为同意,同步本地版本记录(下次挂载自动勾上)
+    if (agreed) recordConsents(agreeList);
+  }
+
+  /** 登录/注册入口统一 gate:已勾选直接执行,否则弹微信式拦截对话框 */
+  function gate(run: () => void) {
+    if (!needConsent || agreed) {
+      run();
+      return;
+    }
+    resumeAfterAgree = run;
+    disagreeOpen = true;
+  }
+
+  function onAgreeAndContinue() {
+    agreed = true;
+    recordConsents(agreeList);
+    disagreeOpen = false;
+    resumeAfterAgree?.();
+    resumeAfterAgree = null;
+  }
+
+  function onDisagree() {
+    disagreeOpen = false;
+    resumeAfterAgree = null;
+  }
 
   const titles = $derived.by(() => {
     const a = t.settings.account;
@@ -99,6 +174,11 @@
         loginTab === "email"
           ? await authLoginEmail(email.trim(), password)
           : await authLogin(username.trim(), password);
+      // 同意留痕补报(注册后协议发新版、登录页重勾的场景;服务端幂等,
+      // 失败静默 —— 下次登录会再补)
+      if (needConsent) {
+        agreementConsent(itemsFor(agreeList)).catch(() => {});
+      }
       onLoggedIn(st);
     } catch (e) {
       error = String(e);
@@ -118,11 +198,20 @@
     try {
       const st =
         regTab === "email"
-          ? await authRegisterEmail(email.trim(), code.trim(), password)
-          : await authRegister(username.trim(), password);
+          ? await authRegisterEmail(email.trim(), code.trim(), password, itemsFor(agreeList))
+          : await authRegister(username.trim(), password, itemsFor(agreeList));
+      if (needConsent) recordConsents(agreeList);
       onLoggedIn(st);
     } catch (e) {
       error = String(e);
+      // AGREEMENT_STALE 等场景:服务端清单可能刚更新,重新拉取让勾选行
+      // 反映最新版本(新版 → agreed 复位,用户重读重勾)
+      void agreementsList()
+        .then((items) => {
+          agreeList = items;
+          agreed = isConsentedToAll(items);
+        })
+        .catch(() => {});
     } finally {
       busy = null;
     }
@@ -150,6 +239,28 @@
     }
   }
 </script>
+
+<!-- 协议勾选行(微信式;登录/注册四个提交按钮下方共用)。
+     needConsent=false(清单空/拉取失败)整行隐藏 = fail-open -->
+{#snippet agreeRow()}
+  {#if needConsent}
+    <div class="agree-row">
+      <label class="agree-check">
+        <input type="checkbox" checked={agreed} onchange={toggleAgreed} />
+        <span>{t.agreements.agreeLine}</span>
+      </label>
+      {#each agreeList as a (a.agreement_type)}
+        <span
+          class="link"
+          role="button"
+          tabindex="0"
+          onclick={() => (viewing = a.agreement_type)}
+          onkeydown={(e) => e.key === "Enter" && (viewing = a.agreement_type)}
+        >{a.title}</span>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
 
 <div class="auth-wrap">
   <div class="auth-card">
@@ -198,9 +309,10 @@
             {t.settings.account.forgotLink}
           </span>
         </div>
-        <button class="btn-primary" disabled={busy !== null} onclick={() => void doLogin()}>
+        <button class="btn-primary" disabled={busy !== null} onclick={() => gate(() => void doLogin())}>
           {busy === "login" ? t.settings.sync.working : t.settings.account.login}
         </button>
+        {@render agreeRow()}
       {:else if loginTab === "email"}
         <div class="form-group">
           <label class="form-label" for="f-email">{t.settings.account.email}</label>
@@ -215,9 +327,10 @@
             {t.settings.account.forgotLink}
           </span>
         </div>
-        <button class="btn-primary" disabled={busy !== null} onclick={() => void doLogin()}>
+        <button class="btn-primary" disabled={busy !== null} onclick={() => gate(() => void doLogin())}>
           {busy === "login" ? t.settings.sync.working : t.settings.account.login}
         </button>
+        {@render agreeRow()}
       {:else}
         <div class="qr-area">
           <div class="qr-box"><QrCode size={72} /></div>
@@ -279,9 +392,10 @@
           <label class="form-label" for="f-password2">{t.settings.account.confirmPass}</label>
           <input id="f-password2" class="form-input" type="password" placeholder={t.settings.account.confirmPh} bind:value={password2} autocomplete="new-password" />
         </div>
-        <button class="btn-primary" disabled={busy !== null} onclick={() => void doRegister()}>
+        <button class="btn-primary" disabled={busy !== null} onclick={() => gate(() => void doRegister())}>
           {busy === "register" ? t.settings.sync.working : t.settings.account.register}
         </button>
+        {@render agreeRow()}
       {:else if regTab === "account"}
         <div class="form-group">
           <label class="form-label" for="f-username">{t.settings.account.username}</label>
@@ -296,9 +410,10 @@
           <label class="form-label" for="f-password2">{t.settings.account.confirmPass}</label>
           <input id="f-password2" class="form-input" type="password" placeholder={t.settings.account.confirmPh} bind:value={password2} autocomplete="new-password" />
         </div>
-        <button class="btn-primary" disabled={busy !== null} onclick={() => void doRegister()}>
+        <button class="btn-primary" disabled={busy !== null} onclick={() => gate(() => void doRegister())}>
           {busy === "register" ? t.settings.sync.working : t.settings.account.register}
         </button>
+        {@render agreeRow()}
       {:else}
         <div class="qr-area">
           <div class="qr-box"><QrCode size={72} /></div>
@@ -394,6 +509,47 @@
     {/if}
   </div>
 </div>
+
+<!-- 微信式拦截:未勾选协议时点登录/注册,弹「同意并继续 / 不同意」。
+     「同意并继续」自动勾选并继续原提交;协议名可点开全文阅读 -->
+{#if disagreeOpen}
+  <div
+    class="overlay"
+    role="presentation"
+    onclick={(e) => e.target === e.currentTarget && onDisagree()}
+  >
+    <div class="disagree-modal" role="dialog" aria-modal="true" aria-label={t.agreements.dialogTitle}>
+      <h3>{t.agreements.dialogTitle}</h3>
+      <p>{t.agreements.dialogBody}</p>
+      <div class="dialog-links">
+        {#each agreeList as a (a.agreement_type)}
+          <span
+            class="link"
+            role="button"
+            tabindex="0"
+            onclick={() => (viewing = a.agreement_type)}
+            onkeydown={(e) => e.key === "Enter" && (viewing = a.agreement_type)}
+          >{a.title}</span>
+        {/each}
+      </div>
+      <div class="dialog-btns">
+        <button type="button" class="btn-disagree" onclick={onDisagree}>
+          {t.agreements.disagree}
+        </button>
+        <button type="button" class="btn-agree" onclick={onAgreeAndContinue}>
+          {t.agreements.agreeAndContinue}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<!-- 协议全文阅读(勾选行/拦截对话框共用;z-index 高于拦截对话框) -->
+<AgreementModal
+  agreementType={viewing}
+  open={viewing !== null}
+  onClose={() => (viewing = null)}
+/>
 
 <style>
   .auth-wrap {
@@ -723,5 +879,97 @@
     background: #fee2e2;
     color: #991b1b;
     font-size: 13px;
+  }
+
+  /* === 协议勾选行(合规批)=== */
+  .agree-row {
+    margin-top: 12px;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-muted);
+  }
+  .agree-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .agree-check input {
+    accent-color: var(--color-accent-500);
+    cursor: pointer;
+  }
+
+  /* 微信式拦截对话框(z-index 990,比 AgreementModal 的 1000 低一层 ——
+     对话框里点协议名,全文阅读弹窗盖在它上面,关闭后回到本对话框) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 32%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 990;
+  }
+  .disagree-modal {
+    width: 340px;
+    max-width: 90vw;
+    background: var(--color-surface, #fff);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow-lg, 0 10px 40px rgb(0 0 0 / 20%));
+  }
+  .disagree-modal h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--color-text);
+  }
+  .disagree-modal p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+  .dialog-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 10px 0 18px;
+    font-size: 13px;
+  }
+  .dialog-btns {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-disagree,
+  .btn-agree {
+    flex: 1;
+    padding: 10px;
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-disagree {
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+  }
+  .btn-disagree:hover {
+    background: var(--color-neutral-50, #f5f5f5);
+  }
+  .btn-agree {
+    border: none;
+    background: var(--color-accent-500);
+    color: #fff;
+  }
+  .btn-agree:hover {
+    opacity: 0.9;
   }
 </style>

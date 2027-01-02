@@ -771,7 +771,7 @@ export const zh = {
     yearlyPlaceholder: '本年总结与来年方向…',
   },
   help: {
-    tab: { manual: '用户手册', faq: '常见问题', contact: '联系我们' },
+    tab: { manual: '用户手册', faq: '常见问题', contact: '联系我们', legal: '法律协议' },
     manual: {
       timer: {
         title: '🍅 番茄钟',
@@ -909,6 +909,24 @@ export const zh = {
       exampleLabel: '示例：',
       exampleText: `主题：PomoFlow-Bug 反馈\n\n您好，我在创建任务时点击「重复」\n选择「自定义」后弹窗没有出现。\n\n联系方式：user@example.com`,
     },
+  },
+  // 协议合规批:登录页勾选行(微信式)+ 阅读弹窗 + 帮助页「法律协议」。
+  // 协议正文来自服务端后管发布,不走端上 i18n;这里只有交互文案与类型名。
+  agreements: {
+    loading: '正在加载协议…',
+    retry: '重试',
+    agreeLine: '已阅读并同意',
+    dialogTitle: '服务协议及隐私保护',
+    dialogBody: '为了更好地保障您的合法权益，请先阅读并同意以下协议',
+    agreeAndContinue: '同意并继续',
+    disagree: '不同意',
+    typeServiceAgreement: '用户服务协议',
+    typePrivacyPolicy: '隐私政策',
+    typeCollectionList: '个人信息收集清单',
+    typeSdkSharedList: '第三方SDK与共享信息清单',
+    typePermissionsGuide: '权限使用说明',
+    helpIntro: '以下协议由服务端统一下发，点击查看当前已发布的最新版本。',
+    consentReported: '协议同意状态已记录',
   },
 }
 

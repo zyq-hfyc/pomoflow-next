@@ -32,6 +32,11 @@
 // 场景九:检查更新(2026-11-22 批)—— #/settings「检查更新」标签:当前
 //   版本 0.2.0,手动「检查更新」→「已是最新版本」(updater check 走 default
 //   兜底 = 无更新);真实下载/安装流程只能在打包应用里验。
+// 场景十:协议勾选与阅读(2027-01-02 合规批)—— #/account 登录/注册卡片
+//   底部勾选行(agreements_list 回 2 条 published);点协议名开全文弹窗
+//   (agreement_get 回示例正文);未勾选点登录/注册弹拦截对话框,
+//   「同意并继续」自动勾选;注册走 auth_register(_email) 同登录语义落 auth;
+//   帮助页第 4 tab「法律协议」同清单。内存态,刷新即重置。
 //
 // 没实现的命令走下面 default 兜底(返回 null / 空数组 → UI 走空态)。
 
@@ -239,6 +244,24 @@ const dailyReviews: { id: string; date: string; content: string }[] = [
   },
 ];
 
+// 协议 fixture(场景十,合规批):回 2 条已发布(与登录页勾选行主推的
+// 「服务协议 + 隐私政策」对齐);其余 3 类未发布,帮助页 fail-open 全量
+// 展示时点它们可验弹窗内的 404 错误兜底。
+const mockAgreements = [
+  {
+    agreement_type: "service_agreement",
+    version: 1,
+    title: "PomoFlow 用户服务协议",
+    published_ms: Date.UTC(2027, 0, 1),
+  },
+  {
+    agreement_type: "privacy_policy",
+    version: 1,
+    title: "PomoFlow 隐私政策",
+    published_ms: Date.UTC(2027, 0, 1),
+  },
+];
+
 // 场景七(离线数据迁移):导入三态分支读控制台变量(见文件头),
 // open 对话框原样回它;未设时回落一个普通文件名(全量成功态)。
 declare global {
@@ -427,6 +450,37 @@ const invoke: Invoke = async (cmd, args) => {
       mockSyncConfig = { ...mockSyncConfig, auth: null };
       return null;
     }
+    // 场景十(2027-01-02 合规批):注册同登录语义落 auth,注册成功后
+    // AuthCard 会 recordConsents + 上报 agreement_consent(幂等,mock 不校验)。
+    case "auth_register":
+    case "auth_register_email": {
+      const username = String(args?.username ?? "").trim();
+      const password = String(args?.password ?? "");
+      if (!username || !password) throw new Error("请输入账号名和密码");
+      mockSyncConfig = { ...mockSyncConfig, auth: { username, user_id: "mock-user" } };
+      return { username, user_id: "mock-user" };
+    }
+    // 协议清单/全文/同意上报(场景十):agreements_list 直接回数组(与
+    // Rust 命令同形,解包 {items} 在 sync_client 侧);agreement_get 未发布
+    // 抛错,验 UI 错误态;consent 幂等收下。
+    case "agreements_list":
+      return mockAgreements;
+    case "agreement_get": {
+      const type = String(args?.agreementType ?? "");
+      const hit = mockAgreements.find((a) => a.agreement_type === type);
+      if (!hit) throw new Error("该协议暂无已发布版本");
+      const body = `# ${hit.title}\n\n这是 mock 示例正文:后管发布协议后,本页展示服务端渲染的最新已发布版本。`;
+      return {
+        agreement_type: hit.agreement_type,
+        version: hit.version,
+        title: hit.title,
+        content_md: body,
+        content_html: `<h1>${hit.title}</h1><p>这是 mock 示例正文:后管发布协议后,本页展示服务端渲染的最新已发布版本。</p>`,
+        published_ms: hit.published_ms,
+      };
+    }
+    case "agreement_consent":
+      return null;
     // 场景六补(2026-12-19 官网同步截图批):账号页菜单登录后显示名由此而来;
     // 此前 mock 缺该命令,登录后菜单名永远停在「…」加载态。未登录抛错同真后端。
     case "auth_get_profile": {

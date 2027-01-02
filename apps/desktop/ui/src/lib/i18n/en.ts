@@ -771,7 +771,7 @@ export const en: Dict = {
     yearlyPlaceholder: 'Yearly summary and next-year direction…',
   },
   help: {
-    tab: { manual: 'User Manual', faq: 'FAQ', contact: 'Contact Us' },
+    tab: { manual: 'User Manual', faq: 'FAQ', contact: 'Contact Us', legal: 'Legal' },
     manual: {
       timer: {
         title: '🍅 Pomodoro',
@@ -909,5 +909,23 @@ export const en: Dict = {
       exampleLabel: 'Example:',
       exampleText: `Subject: PomoFlow-Bug Report\n\nHi, when creating a task I clicked “Repeat”\nand chose “Custom” but the dialog didn’t appear.\n\nContact: user@example.com`,
     },
+  },
+  // 协议合规批(与 zh 同构)。协议正文来自服务端后管发布,不受端上语言影响;
+  // 类型名给英文近似译名,供 UI 菜单展示。
+  agreements: {
+    loading: 'Loading agreement…',
+    retry: 'Retry',
+    agreeLine: 'I have read and agree to the',
+    dialogTitle: 'Service Agreement & Privacy Policy',
+    dialogBody: 'To better protect your legal rights, please read and agree to the following agreements first',
+    agreeAndContinue: 'Agree and Continue',
+    disagree: 'Disagree',
+    typeServiceAgreement: 'Service Agreement',
+    typePrivacyPolicy: 'Privacy Policy',
+    typeCollectionList: 'Personal Information Collection List',
+    typeSdkSharedList: 'Third-party SDK & Data Sharing List',
+    typePermissionsGuide: 'Permissions Guide',
+    helpIntro: 'These agreements are served by the backend. Click to read the latest published version.',
+    consentReported: 'Agreement consent recorded',
   },
 }
