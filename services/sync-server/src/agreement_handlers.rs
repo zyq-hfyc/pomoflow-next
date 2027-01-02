@@ -166,9 +166,11 @@ h1 {{ font-size: 1.9rem; letter-spacing: -0.015em; }}
 h2 {{ margin-top: 2.2rem; font-size: 1.2rem; }}
 p, li {{ color: #3f3b36; }}
 .meta {{ color: #78716c; font-size: 0.9rem; }}
-table {{ border-collapse: collapse; width: 100%; margin: 1rem 0; }}
+/* 宽表自适应(合规清单 5-8 列):自然列宽 + 窄容器横向滚动,
+避免窄屏下逐字竖排(微信/支付宝隐私页同款交互);桌面宽屏不受影响 */
+table {{ border-collapse: collapse; display: block; overflow-x: auto; margin: 1rem 0; }}
 th, td {{ border: 1px solid #d6d3d1; padding: 0.4rem 0.6rem; text-align: left;
-  font-size: 0.92rem; vertical-align: top; }}
+  font-size: 0.92rem; vertical-align: top; white-space: nowrap; }}
 th {{ background: #f5f5f4; }}
 code {{ background: #f5f5f4; padding: 0.1rem 0.3rem; border-radius: 4px; }}
 </style>
@@ -1231,6 +1233,22 @@ mod tests {
             en.contains("<title>时笺 Privacy Policy · PomoFlow</title>"),
             "en view 页品牌应为 PomoFlow: {}",
             &en[..en.len().min(400)]
+        );
+    }
+
+    #[test]
+    fn view_page_wide_tables_scroll_narrow_containers() {
+        // 宽表自适应(2027-01-02 三端自适应批):合规清单 5-8 列,窄容器下
+        // 自动压缩列宽会逐字竖排;CSS 改块级 + 横向滚动保持列完整
+        let page = view_page("zh-CN", "时笺 个人信息收集清单", 1, None, "<p>正文</p>");
+        assert!(
+            page.contains("table { border-collapse: collapse; display: block; overflow-x: auto;"),
+            "view 页表格应块级横向滚动: {}",
+            &page[..page.len().min(900)]
+        );
+        assert!(
+            page.contains("white-space: nowrap"),
+            "表格单元格应保持自然列宽(不逐字竖排)"
         );
     }
 
