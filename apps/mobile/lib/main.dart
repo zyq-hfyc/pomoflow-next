@@ -16,6 +16,7 @@ import 'providers/settings_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/agreement_api.dart';
+import 'services/api_client.dart';
 import 'services/background_sync.dart';
 import 'services/consent_store.dart';
 import 'services/notification_service.dart';
@@ -222,6 +223,12 @@ class _RootState extends State<_Root> {
     var required = !await ConsentStore.isPrivacyAccepted();
     if (required) {
       try {
+        // 首启(consentAccepted=false)时 AuthProvider.initialize 短路,
+        // ApiClient 尚未初始化 → baseUrl 为空 → fetchList 抛 noServer 被
+        // 下面 catch 吞成 fail-open,首启门永远不弹(2027-01-02 web 目检
+        // 抓出)。initialize() 纯本地读(SharedPreferences/secure storage),
+        // 无联网,不违反「同意前零联网」红线;与 AuthProvider 内的调用幂等。
+        await ApiClient.instance.initialize();
         final list = await AgreementApi.fetchList();
         required = list.isNotEmpty;
       } catch (_) {
@@ -260,16 +267,22 @@ class _RootState extends State<_Root> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    if (!_gateResolved || !auth.initialized) {
+    if (!_gateResolved) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_gateRequired) {
+      // 门分支不能等 auth.initialized:首启时 AuthProvider 被短路,要等
+      // 门同意后的 _afterConsent 才置位 —— 等它就互相等,永远 spinner
+      // (2027-01-02 与上方 ApiClient 初始化同一处死锁的另一半)。
       return PrivacyGatePage(
         onAccepted: () {
           setState(() => _gateRequired = false);
           unawaited(_afterConsent());
         },
       );
+    }
+    if (!auth.initialized) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return auth.isLoggedIn ? const HomePage() : const LoginPage();
   }
