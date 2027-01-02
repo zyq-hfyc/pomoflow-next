@@ -383,10 +383,10 @@ pub async fn send_code(
     .map_err(ApiErr::db)?;
 
     let subject = match purpose {
-        "register" => "PomoFlow 注册验证码",
-        "reset" => "PomoFlow 密码重置验证码",
-        "delete" => "PomoFlow 账号注销验证码",
-        _ => "PomoFlow 邮箱换绑验证码",
+        "register" => "时笺 注册验证码",
+        "reset" => "时笺 密码重置验证码",
+        "delete" => "时笺 账号注销验证码",
+        _ => "时笺 邮箱换绑验证码",
     };
     let body = format!(
         "你的验证码是:{code}\n\n{expires} 分钟内有效;若非本人操作请忽略本邮件。",

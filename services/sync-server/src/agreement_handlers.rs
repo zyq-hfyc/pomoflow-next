@@ -148,6 +148,8 @@ fn view_page(
     } else {
         format!("版本:v{version} · 生效日期:{date}")
     };
+    // 品牌名跟随页面语言:zh 面显示中文名「时笺」,en 面显示 PomoFlow
+    let brand = if lang == "en" { "PomoFlow" } else { "时笺" };
     let title = escape_html(title);
     format!(
         r#"<!doctype html>
@@ -155,7 +157,7 @@ fn view_page(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title} · PomoFlow</title>
+<title>{title} · {brand}</title>
 <style>
 body {{ margin: 0; background: #fbfaf8; color: #26221e; line-height: 1.75;
   font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }}
@@ -1213,6 +1215,23 @@ mod tests {
             "PomoFlow 用户服务协议"
         );
         assert_eq!(title_from_md("没有标题"), "未命名协议");
+    }
+
+    #[test]
+    fn view_page_brand_follows_lang() {
+        // 品牌名跟随页面语言:zh 面(默认)显示「时笺」,en 面显示 PomoFlow
+        let zh = view_page("zh-CN", "时笺 隐私政策", 1, None, "<p>正文</p>");
+        assert!(
+            zh.contains("<title>时笺 隐私政策 · 时笺</title>"),
+            "zh view 页品牌应为时笺: {}",
+            &zh[..zh.len().min(400)]
+        );
+        let en = view_page("en", "时笺 Privacy Policy", 1, None, "<p>body</p>");
+        assert!(
+            en.contains("<title>时笺 Privacy Policy · PomoFlow</title>"),
+            "en view 页品牌应为 PomoFlow: {}",
+            &en[..en.len().min(400)]
+        );
     }
 
     #[test]
