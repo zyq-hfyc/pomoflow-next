@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { assetDownloadUrl, type PublicAsset, type PublicRelease } from '../api'
 import { formatBytes, formatDate } from '../lib/format'
+import { fmt, useLang, useT } from '../lib/i18n'
 import {
   PLATFORMS,
   detectPlatform,
   isPlatformId,
-  platformLabel,
   supportsQrDownload,
   type PlatformId,
 } from '../lib/platforms'
@@ -31,11 +31,13 @@ function qrDownloadUrl(asset: PublicAsset): string {
 }
 
 function PlatformCard({ platform, asset, detected }: {
-  platform: (typeof PLATFORMS)[number]
+  platform: PlatformId
   asset: PublicAsset | undefined
   detected: boolean
 }) {
-  const qrShown = asset !== undefined && supportsQrDownload(platform.id)
+  const t = useT()
+  const label = t.platform[platform].label
+  const qrShown = asset !== undefined && supportsQrDownload(platform)
 
   const card = asset ? (
     <a
@@ -45,16 +47,16 @@ function PlatformCard({ platform, asset, detected }: {
     >
       <div className="platform-head">
         <span className="platform-label">
-          <PlatformIcon id={platform.id} />
-          {platform.label}
+          <PlatformIcon id={platform} />
+          {label}
         </span>
-        {detected && <span className="platform-tag">当前平台</span>}
+        {detected && <span className="platform-tag">{t.downloads.currentPlatform}</span>}
       </div>
       <span className="platform-file" title={asset.filename}>
         {asset.filename}
       </span>
       <span className="platform-cta">
-        {formatBytes(asset.size_bytes)} · 下载
+        {fmt(t.downloads.downloadCta, { size: formatBytes(asset.size_bytes) })}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 4v12" />
           <path d="m6 12 6 6 6-6" />
@@ -66,13 +68,13 @@ function PlatformCard({ platform, asset, detected }: {
     <div className="platform-card is-unavailable" aria-disabled="true">
       <div className="platform-head">
         <span className="platform-label">
-          <PlatformIcon id={platform.id} />
-          {platform.label}
+          <PlatformIcon id={platform} />
+          {label}
         </span>
-        {detected && <span className="platform-tag">当前平台</span>}
+        {detected && <span className="platform-tag">{t.downloads.currentPlatform}</span>}
       </div>
-      <span className="platform-note">{platform.note}</span>
-      <span className="platform-cta is-missing">敬请期待</span>
+      <span className="platform-note">{t.platform[platform].note}</span>
+      <span className="platform-cta is-missing">{t.downloads.comingSoon}</span>
     </div>
   )
 
@@ -83,11 +85,11 @@ function PlatformCard({ platform, asset, detected }: {
         <div
           className="qr-popover"
           role="tooltip"
-          aria-label={`手机扫码下载 ${platform.label} 版安装包`}
+          aria-label={fmt(t.downloads.qrAria, { platform: label })}
           data-url={qrDownloadUrl(asset)}
         >
           <QRCodeSVG value={qrDownloadUrl(asset)} size={124} marginSize={0} />
-          <span className="qr-popover-hint">手机扫码 · 直接下载</span>
+          <span className="qr-popover-hint">{t.downloads.qrHint}</span>
         </div>
       )}
     </div>
@@ -95,14 +97,16 @@ function PlatformCard({ platform, asset, detected }: {
 }
 
 function HistoryList({ releases }: { releases: PublicRelease[] }) {
+  const t = useT()
+  const lang = useLang()
   return (
     <details className="history">
-      <summary>历史版本({releases.length})</summary>
+      <summary>{fmt(t.downloads.history, { count: releases.length })}</summary>
       <ul className="history-list">
         {releases.map((release) => (
           <li key={release.id} className="history-item">
             <span className="history-version">v{release.version}</span>
-            <span className="history-date">{formatDate(release.published_ms)}</span>
+            <span className="history-date">{formatDate(release.published_ms, lang)}</span>
             <span className="history-assets">
               {release.assets
                 .filter(
@@ -112,7 +116,7 @@ function HistoryList({ releases }: { releases: PublicRelease[] }) {
                 .map((asset) => (
                   <a key={asset.id} href={assetDownloadUrl(asset)} download>
                     <PlatformIcon id={asset.platform} size={14} />
-                    {platformLabel(asset.platform)} · {formatBytes(asset.size_bytes)}
+                    {t.platform[asset.platform].label} · {formatBytes(asset.size_bytes)}
                   </a>
                 ))}
             </span>
@@ -124,6 +128,8 @@ function HistoryList({ releases }: { releases: PublicRelease[] }) {
 }
 
 export function Downloads({ state, onRetry }: DownloadsProps) {
+  const t = useT()
+  const lang = useLang()
   // UA 只在浏览器端可取,惰性初始化保证 SSR/测试环境安全。
   const [detected] = useState(() => detectPlatform(navigator.userAgent))
 
@@ -132,40 +138,42 @@ export function Downloads({ state, onRetry }: DownloadsProps) {
       <div className="container">
         <div className="section-head">
           <span className="section-kicker">Downloads</span>
-          <h2 id="downloads-heading">选择你的平台</h2>
-          <p className="section-lead">免费下载,数据本地优先。同一账号即可在所有设备间同步。</p>
+          <h2 id="downloads-heading">{t.downloads.heading}</h2>
+          <p className="section-lead">{t.downloads.lead}</p>
         </div>
 
         {state.status === 'loading' && (
           <div className="platform-grid" aria-hidden="true">
             {PLATFORMS.map((platform) => (
-              <div key={platform.id} className="platform-card skeleton" />
+              <div key={platform} className="platform-card skeleton" />
             ))}
           </div>
         )}
 
         {state.status === 'error' && (
           <div className="state-box state-box-error" role="alert">
-            版本列表加载失败,请稍后重试。
+            {t.downloads.loadError}
             <br />
             <button type="button" className="btn btn-ghost btn-sm" onClick={onRetry}>
-              重试
+              {t.downloads.retry}
             </button>
           </div>
         )}
 
         {state.status === 'ready' && state.releases.length === 0 && (
-          <div className="state-box">正式版本尚未发布,敬请期待。</div>
+          <div className="state-box">{t.downloads.empty}</div>
         )}
 
         {state.status === 'ready' && state.releases.length > 0 && (
           <>
             <div className="release-meta">
               <span className="release-version">
-                最新版 <code>v{state.releases[0].version}</code>
+                {t.downloads.latest} <code>v{state.releases[0].version}</code>
               </span>
               <span className="release-date">
-                {formatDate(state.releases[0].published_ms)} 发布
+                {fmt(t.downloads.publishedAt, {
+                  date: formatDate(state.releases[0].published_ms, lang),
+                })}
               </span>
             </div>
             {state.releases[0].notes.trim() !== '' && (
@@ -175,10 +183,10 @@ export function Downloads({ state, onRetry }: DownloadsProps) {
             <div className="platform-grid">
               {PLATFORMS.map((platform) => (
                 <PlatformCard
-                  key={platform.id}
+                  key={platform}
                   platform={platform}
-                  asset={state.releases[0].assets.find((a) => a.platform === platform.id)}
-                  detected={detected === platform.id}
+                  asset={state.releases[0].assets.find((a) => a.platform === platform)}
+                  detected={detected === platform}
                 />
               ))}
             </div>

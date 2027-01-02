@@ -27,4 +27,8 @@ describe('formatDate', () => {
     // 取正午 UTC,保证 UTC 与 UTC+8 同日,断言不受 CI 时区影响。
     expect(formatDate(Date.UTC(2026, 0, 15, 12))).toContain('2026')
   })
+
+  it('en 面按 en-US 展示(时笺批)', () => {
+    expect(formatDate(Date.UTC(2026, 0, 15, 12), 'en')).toBe('January 15, 2026')
+  })
 })

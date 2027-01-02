@@ -5,8 +5,10 @@ import { Hero } from './components/Hero'
 import { Showcase } from './components/Showcase'
 import { TopBar } from './components/TopBar'
 import { fetchPublicReleases, type PublicRelease } from './api'
+import { useT } from './lib/i18n'
 
 export function App() {
+  const t = useT()
   const [state, setState] = useState<DownloadsState>({ status: 'loading', releases: [] })
 
   const load = useCallback((signal?: AbortSignal) => {
@@ -33,7 +35,7 @@ export function App() {
   return (
     <div id="top">
       <a className="skip-link" href="#main">
-        跳到主要内容
+        {t.skipToContent}
       </a>
       <TopBar state={state} />
       <main id="main">

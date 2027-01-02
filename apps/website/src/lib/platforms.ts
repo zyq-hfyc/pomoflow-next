@@ -1,28 +1,23 @@
 /**
- * 平台元数据与 UA 探测 —— 纯函数,便于单测。
+ * 平台 id 与 UA 探测 —— 纯函数,便于单测。
  * 平台 id 必须与 sync-server `PLATFORMS`(release_handlers.rs)逐字一致。
+ * 展示名/备注不在这里(i18n 批移入 lib/i18n-zh.ts 的 `platform` 组,按 id 取)。
  */
 
 export type PlatformId = 'windows' | 'linux' | 'mac' | 'ios' | 'android' | 'harmony'
 
-export interface PlatformMeta {
-  id: PlatformId
-  label: string
-  note: string
-}
-
 /** 官网展示顺序(用户阅读顺序,与服务端校验顺序无关)。 */
-export const PLATFORMS: readonly PlatformMeta[] = [
-  { id: 'windows', label: 'Windows', note: 'Windows 10 / 11' },
-  { id: 'mac', label: 'macOS', note: 'Apple Silicon & Intel' },
-  { id: 'linux', label: 'Linux', note: 'AppImage / deb / rpm' },
-  { id: 'ios', label: 'iOS', note: 'TestFlight / ipa' },
-  { id: 'android', label: 'Android', note: 'APK 直接安装' },
-  { id: 'harmony', label: '鸿蒙 HarmonyOS', note: 'HAP 安装包' },
+export const PLATFORMS: readonly PlatformId[] = [
+  'windows',
+  'mac',
+  'linux',
+  'ios',
+  'android',
+  'harmony',
 ]
 
 export function isPlatformId(value: string): value is PlatformId {
-  return PLATFORMS.some((p) => p.id === value)
+  return (PLATFORMS as readonly string[]).includes(value)
 }
 
 /**
@@ -37,10 +32,6 @@ export const QR_DOWNLOAD_PLATFORMS: readonly PlatformId[] = [
 
 export function supportsQrDownload(id: PlatformId): boolean {
   return QR_DOWNLOAD_PLATFORMS.includes(id)
-}
-
-export function platformLabel(id: PlatformId): string {
-  return PLATFORMS.find((p) => p.id === id)?.label ?? id
 }
 
 /**

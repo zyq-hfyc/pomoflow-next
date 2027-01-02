@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLATFORMS, detectPlatform, isPlatformId, platformLabel } from './platforms'
+import { PLATFORMS, detectPlatform, isPlatformId } from './platforms'
 
 describe('detectPlatform', () => {
   it('识别 Windows UA', () => {
@@ -40,18 +40,11 @@ describe('detectPlatform', () => {
   })
 })
 
-describe('平台元数据', () => {
-  it('平台集合与服务端 PLATFORMS 一致(顺序为官网展示顺序,可与服务端不同)', () => {
-    expect(PLATFORMS.map((p) => p.id)).toEqual([
-      'windows',
-      'mac',
-      'linux',
-      'ios',
-      'android',
-      'harmony',
-    ])
+describe('平台集合', () => {
+  it('与服务端 PLATFORMS 一致(顺序为官网展示顺序,可与服务端不同)', () => {
+    expect([...PLATFORMS]).toEqual(['windows', 'mac', 'linux', 'ios', 'android', 'harmony'])
     // 集合层面与服务端六值对齐,防止两端拼写漂移。
-    expect([...PLATFORMS.map((p) => p.id)].sort()).toEqual(
+    expect([...PLATFORMS].sort()).toEqual(
       ['windows', 'linux', 'mac', 'ios', 'android', 'harmony'].sort(),
     )
   })
@@ -63,7 +56,5 @@ describe('平台元数据', () => {
     expect(isPlatformId('win11')).toBe(false)
   })
 
-  it('platformLabel 返回展示名', () => {
-    expect(platformLabel('harmony')).toBe('鸿蒙 HarmonyOS')
-  })
+  // 平台展示名已移交词典(i18n-zh platform 组),i18n.test.ts 的同构锁兜底。
 })

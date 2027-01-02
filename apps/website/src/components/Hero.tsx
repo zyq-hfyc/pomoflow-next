@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { detectPlatform, platformLabel } from '../lib/platforms'
+import { fmt, useT } from '../lib/i18n'
+import { detectPlatform } from '../lib/platforms'
 import { PhoneFocusMock } from './mockups/PhoneFocusMock'
 import { ShotFrame } from './mockups/ShotFrame'
 import { Reveal } from './Reveal'
 
 export function Hero() {
+  const t = useT()
   // P1-9:主 CTA 复用下载区同款 UA 探测;惰性初始化保证测试/jsdom 环境安全。
   const [platform] = useState(() =>
     typeof navigator === 'undefined' ? null : detectPlatform(navigator.userAgent),
@@ -16,32 +18,29 @@ export function Hero() {
         <div className="hero-blob hero-blob-1" aria-hidden="true" />
         <div className="hero-blob hero-blob-2" aria-hidden="true" />
         <Reveal className="hero-copy">
-          <span className="hero-badge">本地优先 · 多端云同步</span>
+          <span className="hero-badge">{t.hero.badge}</span>
           <h1 id="hero-heading">
-            专注每一个
+            {t.hero.titleLine1}
             <br />
-            <em>25 分钟</em>
+            <em>{t.hero.titleEm}</em>
           </h1>
-          <p className="hero-lead">
-            PomoFlow 把番茄钟、任务管理和年度复盘装进一个安静的应用。
-            数据留在你手里,桌面与手机之间无缝同步。
-          </p>
+          <p className="hero-lead">{t.hero.lead}</p>
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg" href="#downloads">
-              {platform ? `下载 ${platformLabel(platform)} 版` : '免费下载'}
+              {platform
+                ? fmt(t.hero.downloadPlatform, { platform: t.platform[platform].label })
+                : t.hero.freeDownload}
             </a>
             <a className="btn btn-ghost btn-lg" href="#features">
-              了解功能
+              {t.hero.exploreFeatures}
             </a>
           </div>
-          <p className="hero-platforms">
-            Windows · macOS · Linux · iOS · Android · 鸿蒙
-          </p>
+          <p className="hero-platforms">{t.hero.platformsLine}</p>
         </Reveal>
         <Reveal className="hero-visual">
           <ShotFrame
             src="/screenshots/desktop-timer.webp"
-            title="PomoFlow · 番茄钟"
+            title={t.hero.shotTimer}
             priority
             width={1408}
             height={940}

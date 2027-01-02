@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { bootI18n } from './lib/i18n'
 
 // 只给两个平台资产:验证「缺资产置灰敬请期待」与「下载链接构造」两条链路。
 vi.mock('./api', () => ({
@@ -39,6 +40,12 @@ vi.mock('./api', () => ({
 }))
 
 describe('App 官网单页', () => {
+  // 时笺批:每用例把 i18n 模块态拨回「无存值 + zh-CN 宿主」(上一用例的
+  // 语言切换会改模块级 current,不重置会串染)。
+  beforeEach(() => {
+    bootI18n({ query: null, saved: null, navLang: 'zh-CN' })
+  })
+
   it('渲染主标题、功能展示带与下载分区', async () => {
     render(<App />)
     expect(
@@ -110,5 +117,34 @@ describe('App 官网单页', () => {
       .getByText('PomoFlow_0.3.0_x64.exe')
       .closest('.platform-card-wrap')
     expect(windowsWrap!.querySelector('.qr-popover')).toBeNull()
+  })
+
+  it('语言切换:EN 面 = PomoFlow 品牌全文案英文,切回中文恢复时笺', async () => {
+    render(<App />)
+    await screen.findByText('PomoFlow_0.3.0_x64.exe') // 版本数据就绪再切
+
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }))
+    // head 同步 + 品牌位
+    expect(document.title).toBe('PomoFlow · Focus on every 25 minutes')
+    expect(screen.getByRole('link', { name: 'PomoFlow' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Focus on every/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: /one complete focus loop/ }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('Coming soon')).toHaveLength(4)
+    expect(screen.getByText(/Version history \(1\)/)).toBeInTheDocument()
+    // 鸿蒙卡在 en 面显示 HarmonyOS + HAP note
+    expect(screen.getByText('HAP package')).toBeInTheDocument()
+    expect(localStorage.getItem('pomoflow-site-lang')).toBe('en')
+
+    // 切回中文:恢复时笺面 + 落盘 zh
+    fireEvent.click(screen.getByRole('button', { name: '中文' }))
+    expect(document.title).toContain('时笺')
+    expect(
+      screen.getByRole('heading', { level: 1, name: /专注每一个/ }),
+    ).toBeInTheDocument()
+    expect(localStorage.getItem('pomoflow-site-lang')).toBe('zh')
   })
 })

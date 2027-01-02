@@ -282,6 +282,53 @@ svg {
   transform: scaleX(1);
 }
 
+/* ---------- 语言切换(时笺批):紧凑两段式「中文 | EN」 ---------- */
+
+.lang-switch {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.lang-switch button {
+  padding: 0.32rem 0.65rem;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--neutral-600);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.lang-switch button + button {
+  border-left: 1px solid var(--neutral-200);
+}
+
+.lang-switch button:hover {
+  color: var(--accent-700);
+}
+
+.lang-switch button[aria-pressed='true'] {
+  background: var(--accent-50);
+  color: var(--accent-700);
+  font-weight: 600;
+}
+
+/* 桌面行里的切换器与两侧链接/按钮的间距收紧一档(gap 2rem 偏散) */
+.topbar-nav > .lang-switch {
+  margin-inline: -0.75rem 0;
+}
+
+.topbar-dropdown .lang-switch {
+  margin: 0.5rem 0.25rem 0.25rem;
+  align-self: flex-start;
+}
+
 /* ---------- Hero ---------- */
 
 /* P0-2:锚点跳转给 sticky 顶栏(4rem)留出呼吸,标题不被遮住 */
@@ -884,6 +931,11 @@ a.platform-card:hover {
   }
 
   .topbar-links {
+    display: none;
+  }
+
+  /* 桌面行里的语言切换器随链接一起隐藏(抽屉底部还有一个) */
+  .topbar-nav > .lang-switch {
     display: none;
   }
 

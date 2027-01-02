@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { assetDownloadUrl } from '../api'
+import { fmt, useT } from '../lib/i18n'
 import { detectPlatform } from '../lib/platforms'
 import type { DownloadsState } from './Downloads'
+import { LangSwitch } from './LangSwitch'
 
 export function TopBar({ state }: { state: DownloadsState }) {
+  const t = useT()
   // P0-1:≤900px 横向链接隐藏,汉堡按钮开合下拉抽屉;Esc 收起。
   const [open, setOpen] = useState(false)
   // P2-16:滚动超过 8px 加 .is-scrolled(阴影加深 + 底色提到 88% 白)。
@@ -33,34 +36,35 @@ export function TopBar({ state }: { state: DownloadsState }) {
 
   return (
     <header className={scrolled ? 'topbar is-scrolled' : 'topbar'}>
-      <nav className="container topbar-nav" aria-label="主导航">
+      <nav className="container topbar-nav" aria-label={t.nav.ariaLabel}>
         <a className="brand" href="#top">
           {/* v14 品牌图标,与桌面端 src/assets/brand-icon.svg 同源 */}
           <img className="brand-mark" src="/brand-icon.svg" alt="" width="30" height="30" />
-          PomoFlow
+          {t.brand}
         </a>
         <div className="topbar-links" id="topbar-links">
           <a href="#features" onClick={() => setOpen(false)}>
-            功能
+            {t.nav.features}
           </a>
           <a href="#downloads" onClick={() => setOpen(false)}>
-            下载
+            {t.nav.downloads}
           </a>
         </div>
+        <LangSwitch />
         <a
           className="btn btn-primary btn-sm"
           href={directAsset ? assetDownloadUrl(directAsset) : '#downloads'}
           download={directAsset ? true : undefined}
-          title={directAsset ? `直接下载 ${directAsset.filename}` : undefined}
+          title={directAsset ? fmt(t.nav.directDownload, { file: directAsset.filename }) : undefined}
         >
-          立即下载
+          {t.nav.cta}
         </a>
         <button
           type="button"
           className="topbar-menu"
           aria-expanded={open}
           aria-controls="topbar-links"
-          aria-label={open ? '关闭菜单' : '打开菜单'}
+          aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -82,11 +86,13 @@ export function TopBar({ state }: { state: DownloadsState }) {
       {open && (
         <div className="topbar-dropdown container">
           <a href="#features" onClick={() => setOpen(false)}>
-            功能
+            {t.nav.features}
           </a>
           <a href="#downloads" onClick={() => setOpen(false)}>
-            下载
+            {t.nav.downloads}
           </a>
+          {/* ≤900px 桌面行里的切换器隐藏,抽屉底部兜底 */}
+          <LangSwitch />
         </div>
       )}
     </header>
