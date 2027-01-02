@@ -57,6 +57,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      # P5 协议管理面(ADR-013 同款 internal 门):未配置 = internal API 整体 403
+      # disabled(含协议 CRUD/发布),admin-bff 与协议发布都依赖它 —— 必须转发
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
     ports:
       - "8080:8080"
 
