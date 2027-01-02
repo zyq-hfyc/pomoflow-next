@@ -275,7 +275,8 @@ class _TasksPageState extends State<TasksPage> {
                   onTap: () => _pickProject(context.read<TaskProvider>()),
                 ),
                 _FilterChip(
-                  label: '🔥 ${_filterPriority?.label ?? I18n.t('sheet.priority')}',
+                  label:
+                      '🔥 ${_filterPriority?.label ?? I18n.t('sheet.priority')}',
                   active: _filterPriority != null,
                   onTap: () => _pickPriority(),
                 ),
@@ -284,7 +285,8 @@ class _TasksPageState extends State<TasksPage> {
                   active: _filterTag != null,
                   onTap: () => _pickTag(context.read<TaskProvider>()),
                 ),
-                if (_view == I18n.t('tasks.planned') || _view == I18n.t('tasks.completed')) ...[
+                if (_view == I18n.t('tasks.planned') ||
+                    _view == I18n.t('tasks.completed')) ...[
                   _FilterChip(
                     label: I18n.t('tasks.filterWeek'),
                     active: _presetFilter == 'week',
@@ -374,13 +376,15 @@ class _TasksPageState extends State<TasksPage> {
   /// 标签/日期/重复任务/未完成,桌面 applyExtraFilters 同款独立 AND)。
   List<PfTask> _applyFilters(List<PfTask> src) {
     final q = _query.trim().toLowerCase();
-    final dateFilterOn = _view == I18n.t('tasks.planned') || _view == I18n.t('tasks.completed');
+    final dateFilterOn =
+        _view == I18n.t('tasks.planned') || _view == I18n.t('tasks.completed');
     final presetActive = dateFilterOn && _presetFilter != null;
     final rangeActive = dateFilterOn && (_dateFrom != null || _dateTo != null);
     // 重复任务:计划/已完成两视图生效;未完成:仅计划视图生效(state
     // 切视图保留但不渲染不生效,与桌面「已完成不传 setter」同语义)。
     final repeatActive = dateFilterOn && _filterRepeat;
-    final incompleteActive = _view == I18n.t('tasks.planned') && _filterIncomplete;
+    final incompleteActive =
+        _view == I18n.t('tasks.planned') && _filterIncomplete;
     return src.where((t) {
       if (_filterProject != null && t.project != _filterProject) return false;
       if (_filterPriority != null && t.priority != _filterPriority) {
@@ -901,7 +905,8 @@ class _TaskCard extends StatelessWidget {
                         // 重复模板徽章(2026-09-08):标识"源头任务",
                         // 样式对齐项目 pill;实例卡不加(靠 repeatParentId 区分)。
                         // repeatLabel 对未知脏值回「不重复」,双保险防空pill。
-                        if (task.isRepeatTemplate && task.repeatLabel != I18n.t('tasks.noRepeat'))
+                        if (task.isRepeatTemplate &&
+                            task.repeatLabel != I18n.t('tasks.noRepeat'))
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -924,7 +929,12 @@ class _TaskCard extends StatelessWidget {
                         // datetime);无 dueAt 的老数据回退 due_label 文本。
                         if (task.dueAt != null || task.dueLabel.isNotEmpty)
                           Text(
-                            I18n.t('tasks.dueLabel').replaceFirst('%s', task.dueAtLabel.isNotEmpty ? task.dueAtLabel : task.dueLabel),
+                            I18n.t('tasks.dueLabel').replaceFirst(
+                              '%s',
+                              task.dueAtLabel.isNotEmpty
+                                  ? task.dueAtLabel
+                                  : task.dueLabel,
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.pfMuted,

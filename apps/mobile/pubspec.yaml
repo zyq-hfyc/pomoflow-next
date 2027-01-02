@@ -46,6 +46,9 @@ dependencies:
   # APK 下载完整性校验(流式 sha256,与更新清单比对)
   crypto: ^3.0.3
   qr_flutter: ^4.1.0
+  # 协议全文渲染(合规批):服务端 pulldown-cmark 渲染并净化的 content_html;
+  # flutter_markdown 已停止维护,选 flutter_widget_from_html_core
+  flutter_widget_from_html_core: ^0.17.0
 
 dev_dependencies:
   flutter_test:

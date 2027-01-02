@@ -161,6 +161,36 @@ class I18n {
     ),
     'auth.resendIn': (zh: '重新发送(%s)', en: 'Resend (%s)'),
     'auth.resendCooldown': (zh: '%ss后重发', en: 'Resend in %ss'),
+    // 首启隐私门(2027-01-02 合规批)
+    'gate.title': (zh: '隐私保护指引', en: 'Privacy Notice'),
+    'gate.desc': (
+      zh: '感谢使用 PomoFlow。我们非常重视你的个人信息与隐私保护。为更好地保障你的合法权益,请阅读并同意以下协议:',
+      en: 'Thank you for using PomoFlow. We take your personal information and privacy seriously. To better protect your legal rights, please read and agree to the following agreements:',
+    ),
+    'gate.agreeAndEnter': (zh: '同意并进入', en: 'Agree and continue'),
+    'gate.disagreeAndExit': (zh: '不同意并退出', en: 'Decline and exit'),
+    'gate.loadFailed': (zh: '协议加载失败', en: 'Failed to load agreements'),
+    // 协议勾选与阅读(登录页微信式 + 关于页入口;与桌面端 agreeRow 同语义)
+    'agree.agreeLine': (zh: '已阅读并同意', en: 'I have read and agree to the'),
+    'agree.and': (zh: '和', en: 'and'),
+    'agree.dialogTitle': (zh: '服务协议及隐私保护', en: 'Terms & Privacy'),
+    'agree.dialogBody': (
+      zh: '为了更好地保障您的合法权益,请先阅读并同意以下协议',
+      en: 'To better protect your legal rights, please read and agree to the following agreements first',
+    ),
+    'agree.disagree': (zh: '不同意', en: 'Decline'),
+    'agree.agreeAndContinue': (zh: '同意并继续', en: 'Agree and continue'),
+    'agree.typeService': (zh: '用户服务协议', en: 'Terms of Service'),
+    'agree.typePrivacy': (zh: '隐私政策', en: 'Privacy Policy'),
+    'agree.typeCollection': (zh: '个人信息收集清单', en: 'Data Collection List'),
+    'agree.typeSdk': (
+      zh: '第三方SDK与共享信息清单',
+      en: 'Third-party SDK & Sharing List',
+    ),
+    'agree.typePermissions': (zh: '权限使用说明', en: 'Permissions Guide'),
+    'agree.legal': (zh: '法律协议', en: 'Legal'),
+    'agree.versionLine': (zh: '版本:%s', en: 'Version: %s'),
+    'agree.retry': (zh: '重试', en: 'Retry'),
     'me.tapSyncNow': (zh: '点击立即同步', en: 'Tap to sync now'),
     'me.autoSyncOn': (
       zh: '已开启自动同步(每 30 分钟,联网时)',

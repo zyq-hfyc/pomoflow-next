@@ -60,17 +60,17 @@ void main() {
         (req) async => respBytes(const [], status: 204),
         dir,
       );
-      expect(await svc.checkUpdate(baseUrl: server, localBuildNumber: 2012), isNull);
+      expect(
+        await svc.checkUpdate(baseUrl: server, localBuildNumber: 2012),
+        isNull,
+      );
     });
 
     test('versionCode 严格更大 → 解析出清单', () async {
-      final svc = serviceWith(
-        (req) async {
-          expect(req.url.toString(), '$server$manifestPath');
-          return respBytes(utf8.encode(jsonEncode(manifestJson())));
-        },
-        dir,
-      );
+      final svc = serviceWith((req) async {
+        expect(req.url.toString(), '$server$manifestPath');
+        return respBytes(utf8.encode(jsonEncode(manifestJson())));
+      }, dir);
       final m = await svc.checkUpdate(baseUrl: server, localBuildNumber: 2012);
       expect(m, isNotNull);
       expect(m!.version, '0.2.1');
@@ -81,12 +81,14 @@ void main() {
 
     test('versionCode 等于本地 → null(覆盖安装硬闸:必须严格更大)', () async {
       final svc = serviceWith(
-        (req) async => respBytes(
-          utf8.encode(jsonEncode(manifestJson(versionCode: 2012))),
-        ),
+        (req) async =>
+            respBytes(utf8.encode(jsonEncode(manifestJson(versionCode: 2012)))),
         dir,
       );
-      expect(await svc.checkUpdate(baseUrl: server, localBuildNumber: 2012), isNull);
+      expect(
+        await svc.checkUpdate(baseUrl: server, localBuildNumber: 2012),
+        isNull,
+      );
     });
 
     test('HTTP 500 → UpdateException', () async {
@@ -103,13 +105,10 @@ void main() {
 
   group('downloadApk', () {
     test('下载 → sha256 匹配 → 文件落盘 + 进度回调', () async {
-      final svc = serviceWith(
-        (req) async {
-          expect(req.url.path, '/api/public/download/abc123');
-          return respBytes(utf8.encode('hello'));
-        },
-        dir,
-      );
+      final svc = serviceWith((req) async {
+        expect(req.url.path, '/api/public/download/abc123');
+        return respBytes(utf8.encode('hello'));
+      }, dir);
       final progress = <int>[];
       final apk = await svc.downloadApk(
         baseUrl: server,
@@ -134,9 +133,7 @@ void main() {
         throwsA(isA<UpdateException>()),
       );
       expect(
-        await File(
-          '${dir.path}/pomoflow-update-0.2.1.apk',
-        ).exists(),
+        await File('${dir.path}/pomoflow-update-0.2.1.apk').exists(),
         isFalse,
       );
     });

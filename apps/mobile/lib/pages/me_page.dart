@@ -11,6 +11,7 @@ import '../providers/conflict_provider.dart';
 import '../providers/task_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/api_client.dart';
+import '../services/agreement_api.dart';
 import '../services/background_sync.dart';
 import '../services/stats_agg.dart';
 import '../services/sync_client.dart';
@@ -19,6 +20,7 @@ import '../widgets/update_card.dart';
 import '../widgets/pf_sheet.dart';
 import 'account_page.dart';
 import 'account_qr_page.dart';
+import 'agreement_page.dart';
 import 'conflict_log_page.dart';
 import 'help_page.dart';
 import 'settings_page.dart';
@@ -939,7 +941,100 @@ class _AboutPage extends StatelessWidget {
               ],
             ),
           ),
+          // 法律协议卡(合规批):5 类协议入口,已登录/未登录都可随时查看。
+          const SizedBox(height: 14),
+          Container(
+            decoration: BoxDecoration(
+              color: theme.pfSurface,
+              borderRadius: BorderRadius.circular(PfRadii.lg),
+              border: Border.all(color: theme.pfLine),
+              boxShadow: theme.pfShadowSm,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      const _IconBlock(emoji: '📜'),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Text(
+                          I18n.t('agree.legal'),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 15,
+                  endIndent: 15,
+                  color: theme.pfLine,
+                ),
+                for (final type in _legalTypes) ...[
+                  _LegalAgreementRow(type: type),
+                  if (type != _legalTypes.last)
+                    Divider(
+                      height: 1,
+                      indent: 15,
+                      endIndent: 15,
+                      color: theme.pfLine,
+                    ),
+                ],
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// 5 类协议 slug(与 sync-server agreement_handlers 名单一致)。
+const _legalTypes = [
+  'service_agreement',
+  'privacy_policy',
+  'collection_list',
+  'sdk_shared_list',
+  'permissions_guide',
+];
+
+/// 法律协议入口行:本地化标题 + 点开 AgreementPage(清单标题由页面内拉取)。
+class _LegalAgreementRow extends StatelessWidget {
+  const _LegalAgreementRow({required this.type});
+
+  final String type;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => AgreementPage(agreementType: type)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                AgreementApi.localTitle(type),
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: theme.pfMuted),
+          ],
+        ),
       ),
     );
   }

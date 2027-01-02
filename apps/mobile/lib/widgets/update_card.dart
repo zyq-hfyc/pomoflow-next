@@ -337,10 +337,8 @@ class _UpdateCardState extends State<UpdateCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          I18n.t('update.readyTitle').replaceFirst(
-            '%s',
-            _manifest?.version ?? '',
-          ),
+          I18n.t('update.readyTitle')
+              .replaceFirst('%s', _manifest?.version ?? ''),
           style: titleStyle,
         ),
         Padding(

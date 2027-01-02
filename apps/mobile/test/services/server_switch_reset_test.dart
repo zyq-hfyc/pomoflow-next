@@ -54,11 +54,7 @@ void main() {
       expect(await db.listPendingJournals(), isEmpty);
 
       // 本地软删乙 → 墓碑行(deleted_at_ms > 0),push 队列照常可见
-      await db.softDeleteJournal(
-        id: idB,
-        originDevice: 'dev-a',
-        userId: 'u-1',
-      );
+      await db.softDeleteJournal(id: idB, originDevice: 'dev-a', userId: 'u-1');
       expect(await db.listPendingJournals(), hasLength(1));
       await db.markJournalsSynced([idB]);
 
@@ -66,10 +62,10 @@ void main() {
       await db.resetSyncForServerSwitch();
       final pending = await db.listPendingJournals();
       expect(pending.map((r) => r['id'] as String), [idA, idB]);
-      expect(
-        pending.map((r) => (r['deleted_at_ms'] as int) > 0),
-        [false, true],
-      );
+      expect(pending.map((r) => (r['deleted_at_ms'] as int) > 0), [
+        false,
+        true,
+      ]);
 
       // 幂等:复位可重复执行
       await db.resetSyncForServerSwitch();
@@ -110,11 +106,9 @@ void main() {
       expect(authResetCalls, 0);
 
       // ③ 切服(VM → 生产):游标归零 + 全量 pending + 清登录态
-      await db.insertJournal(journal(
-        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03',
-        '丙',
-        'synced',
-      ));
+      await db.insertJournal(
+        journal('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03', '丙', 'synced'),
+      );
       await db.markJournalsSynced(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03']);
       await db.setLastSeq(42);
       await ApiClient.instance.setServerUrl(prodUrl);

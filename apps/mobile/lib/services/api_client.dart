@@ -113,6 +113,11 @@ class ApiClient {
     Map<String, dynamic> body,
   ) => _request('POST', path, body: body, authenticated: false);
 
+  /// 未认证 GET(公开协议清单/全文;首启门在同意前也要能拉协议,
+  /// 这是审核要求「同意前可读协议原文」的通道)。
+  Future<Map<String, dynamic>> getUnauth(String path) =>
+      _request('GET', path, authenticated: false);
+
   /// 已认证 POST,返回 JSON 数组(如 sessions 列表)。
   Future<List<dynamic>> postList(String path, Map<String, dynamic> body) =>
       _requestList('POST', path, body: body);
@@ -163,7 +168,7 @@ class ApiClient {
       }
     }
     if (resp.statusCode >= 400) {
-      throw ApiException(_parseErrorMessage(resp));
+      throw _parseErrorMessage(resp);
     }
     return jsonDecode(resp.body) as List<dynamic>;
   }
@@ -219,39 +224,43 @@ class ApiClient {
     // 错误响应先于 jsonDecode 处理 —— axum 错误体常是纯文本(text/plain),
     // 直接 jsonDecode 会抛 FormatException 把真实错误信息吞掉(真机抓出)。
     if (resp.statusCode >= 400) {
-      throw ApiException(_parseErrorMessage(resp));
+      throw _parseErrorMessage(resp);
     }
     return jsonDecode(resp.body) as Map<String, dynamic>;
   }
 
-  /// 错误体解析:优先 JSON 信封 {error:{message}} / {message};
+  /// 错误体解析:优先 JSON 信封 {error:{code,message}} / {message};
   /// 不是 JSON 则透传纯文本前 120 字符(如 axum 的 "payload: ..." serde 错误)。
-  static String _parseErrorMessage(http.Response resp) {
+  static ApiException _parseErrorMessage(http.Response resp) {
     try {
       final json = jsonDecode(resp.body);
       if (json is Map<String, dynamic>) {
         final err = json['error'];
         if (err is Map<String, dynamic>) {
-          return err['message']?.toString() ??
+          final message =
+              err['message']?.toString() ??
               I18n.t('err.requestFailed')
                   .replaceFirst('%s', '${resp.statusCode}');
+          return ApiException(message, code: err['code']?.toString());
         }
-        return json['message']?.toString() ??
-            I18n.t('err.requestFailed')
-                .replaceFirst('%s', '${resp.statusCode}');
+        return ApiException(
+          json['message']?.toString() ??
+              I18n.t('err.requestFailed')
+                  .replaceFirst('%s', '${resp.statusCode}'),
+        );
       }
     } on FormatException {
       // 落到纯文本透传
     }
     final text = resp.body.trim();
     if (text.isEmpty) {
-      return I18n.t('err.requestFailed')
-          .replaceFirst('%s', '${resp.statusCode}');
+      return ApiException(I18n.t('err.requestFailed')
+          .replaceFirst('%s', '${resp.statusCode}'));
     }
     final short = text.length > 120 ? '${text.substring(0, 120)}…' : text;
-    return I18n.t('err.requestFailedDetail')
+    return ApiException(I18n.t('err.requestFailedDetail')
         .replaceFirst('%s', '${resp.statusCode}')
-        .replaceFirst('%s', short);
+        .replaceFirst('%s', short));
   }
 
   Future<http.Response> _send(
@@ -393,9 +402,13 @@ class _TransientFailure implements Exception {
 }
 
 /// API 异常(message 可直接展示给用户)。
+///
+/// [code] 是 JSON 信封里的机器码(`error.code`,如 AGREEMENT_STALE),
+/// 供调用方做分支判断;纯文本错误体没有 code,保持 null。
 class ApiException implements Exception {
-  ApiException(this.message);
+  ApiException(this.message, {this.code});
   final String message;
+  final String? code;
   @override
   String toString() => message;
 }

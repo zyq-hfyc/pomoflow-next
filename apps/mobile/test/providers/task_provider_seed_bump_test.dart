@@ -44,11 +44,7 @@ void main() {
       // ④ 再装配(≈ 重启):兜底已跑过 → 不再回写,用户的 0 保留。
       final p2 = await TaskProvider.hydrateForTest(db);
       final after = p2.tasks.firstWhere((t) => t.id == victim.id);
-      expect(
-        after.pomodoroDuration,
-        0,
-        reason: '兜底跑过后,用户改回的 0 不得再被强制回写',
-      );
+      expect(after.pomodoroDuration, 0, reason: '兜底跑过后,用户改回的 0 不得再被强制回写');
     } finally {
       await db.close();
     }

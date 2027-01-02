@@ -6,6 +6,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../services/agreement_api.dart';
 import '../services/api_client.dart';
 
 /// 登录态管理(ChangeNotifier + Provider)。
@@ -64,7 +65,15 @@ class AuthProvider extends ChangeNotifier {
   /// 2026-09-16 修:本地存储读完即标记 initialized,profile 网络验证移入
   /// 后台 —— 此前 `GET /v1/auth/profile` 在服务器不可达时等满 HTTP 超时
   /// (~30s),UI 停留白屏 spinner。
-  Future<void> initialize() async {
+  ///
+  /// 2027-01-02 合规批:[consentAccepted] 显式传入 —— false 时直接返回
+  /// (审核要求「同意隐私政策前不得初始化任何联网/采集能力」,profile
+  /// 拉取也是网络请求)。首启门同意/放行后由宿主(_Root)带 true 补跑;
+  /// 正常路径 provider create 时传 main() 的判定结果。initialized 已置位
+  /// 时幂等返回(补跑不重复初始化)。
+  Future<void> initialize({bool consentAccepted = true}) async {
+    if (!consentAccepted) return;
+    if (initialized) return;
     _deviceId = await _ensureDeviceId();
     _deviceName = await _resolveDeviceName(_deviceId!);
     _userId = await _ensureUserId();
@@ -169,30 +178,66 @@ class AuthProvider extends ChangeNotifier {
     await _onAuthSuccess(resp);
   }
 
-  /// 用户名注册。
-  Future<void> register(String user, String password) async {
-    final resp = await ApiClient.instance.postUnauth('/v1/auth/register', {
+  /// 用户名注册。[agreedAgreements] 非空时随注册请求留痕(合规批;
+  /// 服务端建号前校验版本,过期返回 AGREEMENT_STALE)。
+  Future<void> register(
+    String user,
+    String password, {
+    List<({String agreementType, int version})>? agreedAgreements,
+  }) async {
+    final body = <String, dynamic>{
       'username': user,
       'password': password,
       'device_id': deviceId,
       'device_name': _deviceName ?? 'Flutter Mobile',
-    });
+    };
+    if (agreedAgreements != null && agreedAgreements.isNotEmpty) {
+      body['agreed_agreements'] = [
+        for (final a in agreedAgreements)
+          {'agreement_type': a.agreementType, 'version': a.version},
+      ];
+    }
+    final resp = await ApiClient.instance.postUnauth('/v1/auth/register', body);
     await _onAuthSuccess(resp);
   }
 
-  /// 邮箱注册(验证码+密码)。
-  Future<void> registerEmail(String mail, String code, String password) async {
+  /// 邮箱注册(验证码+密码)。[agreedAgreements] 语义同 [register]。
+  Future<void> registerEmail(
+    String mail,
+    String code,
+    String password, {
+    List<({String agreementType, int version})>? agreedAgreements,
+  }) async {
+    final body = <String, dynamic>{
+      'email': mail,
+      'code': code,
+      'password': password,
+      'device_id': deviceId,
+      'device_name': _deviceName ?? 'Flutter Mobile',
+    };
+    if (agreedAgreements != null && agreedAgreements.isNotEmpty) {
+      body['agreed_agreements'] = [
+        for (final a in agreedAgreements)
+          {'agreement_type': a.agreementType, 'version': a.version},
+      ];
+    }
     final resp = await ApiClient.instance.postUnauth(
       '/v1/auth/register-email',
-      {
-        'email': mail,
-        'code': code,
-        'password': password,
-        'device_id': deviceId,
-        'device_name': _deviceName ?? 'Flutter Mobile',
-      },
+      body,
     );
     await _onAuthSuccess(resp);
+  }
+
+  /// 登录后补报同意留痕(合规批,尽力而为:失败静默,下次登录重报;
+  /// 服务端 ON CONFLICT DO NOTHING 幂等)。
+  Future<void> reportConsent(
+    List<({String agreementType, int version})> items,
+  ) async {
+    try {
+      await AgreementApi.reportConsent(items);
+    } catch (_) {
+      // 离线/服务端旧版本无此端点 → 静默(下次登录重试)
+    }
   }
 
   /// 发送验证码(purpose: register / reset / bind / delete)。

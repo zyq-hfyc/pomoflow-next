@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,26 +14,52 @@ import 'providers/notification_template_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/theme_provider.dart';
+import 'services/agreement_api.dart';
 import 'services/background_sync.dart';
+import 'services/consent_store.dart';
 import 'services/notification_service.dart';
 import 'services/sync_client.dart';
 import 'services/task_reminder_engine.dart';
 import 'pages/login_page.dart';
 import 'pages/home_page.dart';
+import 'pages/privacy_gate_page.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 合规批(2027-01-02):通知 channel + 后台同步(workmanager,会触发
+  // 联网任务)全部挪到 [ensurePostConsentServices],首启门同意后才初始化
+  // —— 审核红线「用户同意隐私政策前不得初始化任何联网/采集能力」。
+  // sqflite/SharedPreferences 是纯本地读取,保持原位不阻断启动。
+  final consentAccepted = await ConsentStore.isPrivacyAccepted();
+  if (consentAccepted) {
+    await ensurePostConsentServices();
+  }
+  // 启动时同步预热 sqflite(失败降级内存 demo);web 平台 `open()` 内部走 `kIsWeb` 走 demo
+  final task = await _safeTaskProvider();
+  // 计时/专注参数(SharedPreferences;失败回默认值,不阻断启动)。
+  final settings = await _safeSettings();
+  runApp(
+    PomoFlowApp(
+      taskProvider: task,
+      settingsProvider: settings,
+      consentAccepted: consentAccepted,
+    ),
+  );
+}
+
+/// 同意后才能初始化的联网/推送能力(通知 channel + 后台同步)。
+/// 幂等:main() 正常路径与首启门放行路径只执行一次。
+bool _postConsentServicesDone = false;
+
+Future<void> ensurePostConsentServices() async {
+  if (_postConsentServicesDone) return;
+  _postConsentServicesDone = true;
   // 本地通知初始化(P3c):web 短路,Android/iOS 建 channel。
   await NotificationService.initialize();
   // 后台自动同步(workmanager):native 平台初始化 + 按开关注册周期任务;
   // web 短路(SyncScheduler.apply 内部 kIsWeb 判断)。
   await _initBackgroundSync();
-  // 启动时同步预热 sqflite(失败降级内存 demo);web 平台 `open()` 内部走 `kIsWeb` 走 demo
-  final task = await _safeTaskProvider();
-  // 计时/专注参数(SharedPreferences;失败回默认值,不阻断启动)。
-  final settings = await _safeSettings();
-  runApp(PomoFlowApp(taskProvider: task, settingsProvider: settings));
 }
 
 Future<SettingsProvider> _safeSettings() async {
@@ -69,16 +97,24 @@ class PomoFlowApp extends StatelessWidget {
     super.key,
     required this.taskProvider,
     required this.settingsProvider,
+    required this.consentAccepted,
   });
 
   final TaskProvider taskProvider;
   final SettingsProvider settingsProvider;
 
+  /// main() 判定的隐私同意态:未同意时 AuthProvider.initialize 短路,
+  /// 由 _Root 首启门放行后带 true 补跑(见 AuthProvider.initialize 注释)。
+  final bool consentAccepted;
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()..initialize()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              AuthProvider()..initialize(consentAccepted: consentAccepted),
+        ),
         ChangeNotifierProvider(create: (_) => ThemeProvider()..initialize()),
         // I6 批:中英双语(桌面 LanguageSetting 移动端等价)
         ChangeNotifierProvider(create: (_) => LanguageProvider()..initialize()),
@@ -143,7 +179,7 @@ class PomoFlowApp extends StatelessWidget {
                 // Flutter 常量优化跳过,MaterialApp rebuild 时整棵页面树不重建,
                 // I18n.t 的文案全部停留在旧语言(真机:切 EN 后二级页中文残留,
                 // 重启才生效;2026-12-26 修复)。路由页均为非 const 构造,无碍。
-                home: _Root(),
+                home: _Root(consentAccepted: consentAccepted),
               );
             },
           );
@@ -154,37 +190,83 @@ class PomoFlowApp extends StatelessWidget {
 }
 
 class _Root extends StatefulWidget {
-  const _Root();
+  const _Root({required this.consentAccepted});
+
+  /// main() 判定的隐私同意态(透传 AuthProvider 初始化门)。
+  final bool consentAccepted;
 
   @override
   State<_Root> createState() => _RootState();
 }
 
 class _RootState extends State<_Root> {
+  /// consent bootstrap(本地记录 + 服务端清单)是否完成。
+  bool _gateResolved = false;
+
+  /// 是否需要首启隐私门(未同意且服务端有已发布协议)。
+  bool _gateRequired = false;
+
   @override
   void initState() {
     super.initState();
-    // 用户 2026-09-07 反馈:任务/休息结束无通知、任务提醒不到点。
-    // 根因:Android 13+ 通知权限从未申请(原 `requestPermission` 只在
-    // 「我的」铃铛按钮首次点按触发,用户没点过就一直没授权,系统通知
-    // 静默失败)。启动后第一帧主动请求一次,iOS / Android 统一。
-    // 用户拒绝不影响流程,后续还可在「我的」铃铛入口再开。
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (kIsWeb) return;
-      final granted = await NotificationService.requestPermission();
-      if (granted) {
-        debugPrint('[notif] post-launch permission granted');
-      } else {
-        debugPrint('[notif] post-launch permission denied or unavailable');
+    _bootstrapConsent();
+  }
+
+  /// 首启门判定:未同意 → 拉公开协议清单;清单为空/拉取失败 → fail-open
+  /// 本次启动跳过门(不写本地记录,下次启动重试;避免无服务端环境 App
+  /// 不可用)。有清单 → [PrivacyGatePage]。
+  Future<void> _bootstrapConsent() async {
+    var required = !await ConsentStore.isPrivacyAccepted();
+    if (required) {
+      try {
+        final list = await AgreementApi.fetchList();
+        required = list.isNotEmpty;
+      } catch (_) {
+        required = false; // fail-open
       }
+    }
+    if (!mounted) return;
+    setState(() {
+      _gateResolved = true;
+      _gateRequired = required;
     });
+    if (!required && !widget.consentAccepted) {
+      // 未同意但 fail-open 放行:补跑联网服务初始化 + 登录态恢复
+      // (AuthProvider.create 时已被 consentAccepted=false 短路)。
+      unawaited(_afterConsent());
+    }
+  }
+
+  /// 同意(或 fail-open 放行)后的初始化:联网服务 + 通知权限 + 登录态。
+  Future<void> _afterConsent() async {
+    await ensurePostConsentServices();
+    // 用户 2026-09-07 反馈修复(通知权限首启请求):原在启动第一帧,
+    // 合规批挪到同意后 —— 申请通知权限也属「同意前的能力初始化」红线。
+    // 用户拒绝不影响流程,后续还可在「我的」铃铛入口再开。
+    if (!kIsWeb) {
+      final granted = await NotificationService.requestPermission();
+      debugPrint(
+        '[notif] post-consent permission '
+        '${granted ? 'granted' : 'denied or unavailable'}',
+      );
+    }
+    if (!mounted) return;
+    unawaited(context.read<AuthProvider>().initialize(consentAccepted: true));
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    if (!auth.initialized) {
+    if (!_gateResolved || !auth.initialized) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_gateRequired) {
+      return PrivacyGatePage(
+        onAccepted: () {
+          setState(() => _gateRequired = false);
+          unawaited(_afterConsent());
+        },
+      );
     }
     return auth.isLoggedIn ? const HomePage() : const LoginPage();
   }

@@ -1,10 +1,15 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../services/agreement_api.dart';
 import '../services/api_client.dart';
+import '../services/consent_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pf_controls.dart';
+import 'agreement_page.dart';
 import 'forgot_password_page.dart';
 import '../i18n.dart';
 
@@ -40,10 +45,62 @@ class _LoginPageState extends State<LoginPage>
   bool _emailMode = false;
   bool _regEmailMode = true;
 
+  // === 协议勾选(合规批,与桌面 AuthCard 同语义)=========================
+  // 清单为空/拉取失败 → 勾选行隐藏不阻塞登录(fail-open);勾选时记录
+  // 版本到 ConsentStore,新版发布后 isPrivacyAccepted 比对失败自动复位。
+  List<AgreementSummary> _agreeList = const [];
+  bool _agreed = false;
+
+  bool get _needConsent => _agreeList.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
     _serverCtrl.text = ApiClient.instance.baseUrl;
+    unawaited(_refreshAgreements());
+  }
+
+  Future<void> _refreshAgreements() async {
+    try {
+      final list = await AgreementApi.fetchList();
+      if (!mounted) return;
+      setState(() {
+        _agreeList = list;
+      });
+      final accepted = await ConsentStore.isPrivacyAccepted(list);
+      if (!mounted) return;
+      setState(() => _agreed = accepted);
+    } catch (_) {
+      // fail-open:保持空清单,勾选行不渲染
+    }
+  }
+
+  /// 勾选/取消勾选:勾选 = 本地记录当前版本(与桌面 recordConsents 同)。
+  void _toggleAgreed(bool? v) {
+    setState(() => _agreed = v ?? false);
+    if (v ?? false) {
+      unawaited(ConsentStore.record(_agreeList));
+    }
+  }
+
+  /// 微信式提交门(与桌面 AuthCard gate 同语义):未勾选点登录/注册 →
+  /// 拦截对话框,「同意并继续」自动勾选并继续原提交,「不同意」丢弃。
+  Future<void> _gate(Future<void> Function() run) async {
+    if (!_needConsent || _agreed) {
+      await run();
+      return;
+    }
+    final agreedNow = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => _ConsentInterceptDialog(list: _agreeList),
+    );
+    if (agreedNow ?? false) {
+      await ConsentStore.record(_agreeList);
+      if (!mounted) return;
+      setState(() => _agreed = true);
+      await run();
+    }
   }
 
   @override
@@ -80,7 +137,7 @@ class _LoginPageState extends State<LoginPage>
     }
   }
 
-  Future<void> _login(AuthProvider auth) async {
+  Future<void> _doLogin(AuthProvider auth) async {
     if (_busy) return;
     final useEmail = _tabCtrl.index == 0 && _emailMode;
     final user = _userCtrl.text.trim();
@@ -102,6 +159,15 @@ class _LoginPageState extends State<LoginPage>
       } else {
         await auth.login(user, pass);
       }
+      // 登录成功后补报同意留痕(尽力而为;注册路径 consent 随注册请求走)
+      if (_needConsent) {
+        unawaited(
+          auth.reportConsent([
+            for (final a in _agreeList)
+              (agreementType: a.agreementType, version: a.version),
+          ]),
+        );
+      }
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
@@ -111,7 +177,7 @@ class _LoginPageState extends State<LoginPage>
     }
   }
 
-  Future<void> _register(AuthProvider auth) async {
+  Future<void> _doRegister(AuthProvider auth) async {
     if (_busy) return;
     final useEmail = _regEmailMode;
     final pass = _passCtrl.text;
@@ -136,18 +202,36 @@ class _LoginPageState extends State<LoginPage>
       _busy = true;
       _error = null;
     });
+    final agreedItems = [
+      for (final a in _agreeList)
+        (agreementType: a.agreementType, version: a.version),
+    ];
     try {
       if (useEmail) {
         await auth.registerEmail(
           _emailCtrl.text.trim(),
           _codeCtrl.text.trim(),
           pass,
+          agreedAgreements: agreedItems,
         );
       } else {
-        await auth.register(_userCtrl.text.trim(), pass);
+        await auth.register(
+          _userCtrl.text.trim(),
+          pass,
+          agreedAgreements: agreedItems,
+        );
       }
+      // 注册成功 = 服务端已留痕,本地版本记录跟上(下次免勾)
+      unawaited(ConsentStore.record(_agreeList));
     } on ApiException catch (e) {
       setState(() => _error = e.message);
+      // AGREEMENT_STALE(后管发了新版)→ 重拉清单复位勾选,提示重新同意。
+      // code 来自 JSON 信封 error.code;username 注册路径服务端返回纯文本,
+      // 机器码嵌在消息前缀("CODE: message"),contains 兜底两条路径。
+      if (e.code == 'AGREEMENT_STALE' ||
+          e.message.contains('AGREEMENT_STALE')) {
+        unawaited(_refreshAgreements());
+      }
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -366,8 +450,10 @@ class _LoginPageState extends State<LoginPage>
     const SizedBox(height: 8),
     PfPrimaryButton(
       label: I18n.t('auth.login'),
-      onTap: _busy ? null : () => _login(auth),
+      onTap: _busy ? null : () => unawaited(_gate(() => _doLogin(auth))),
     ),
+    const SizedBox(height: 12),
+    _agreeRow(),
     const SizedBox(height: 12),
     _wxButton(),
   ];
@@ -454,11 +540,66 @@ class _LoginPageState extends State<LoginPage>
       const SizedBox(height: 16),
       PfPrimaryButton(
         label: I18n.t('auth.registerAndLogin'),
-        onTap: _busy ? null : () => _register(auth),
+        onTap: _busy ? null : () => unawaited(_gate(() => _doRegister(auth))),
       ),
+      const SizedBox(height: 12),
+      _agreeRow(),
       const SizedBox(height: 12),
       _wxButton(),
     ];
+  }
+
+  /// 协议勾选行(微信式):「已阅读并同意《A》《B》」,协议名可点开全文。
+  /// 清单为空(fail-open)不渲染。
+  Widget _agreeRow() {
+    if (!_needConsent) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 20,
+          height: 20,
+          child: Checkbox(value: _agreed, onChanged: _toggleAgreed),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          I18n.t('agree.agreeLine'),
+          style: TextStyle(fontSize: 12, color: theme.pfMuted),
+        ),
+        for (var i = 0; i < _agreeList.length; i++) ...[
+          if (i > 0)
+            Text(
+              I18n.t('agree.and'),
+              style: TextStyle(fontSize: 12, color: theme.pfMuted),
+            ),
+          Flexible(
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AgreementPage(
+                    agreementType: _agreeList[i].agreementType,
+                    title: _agreeList[i].title,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  '《${_agreeList[i].title.isNotEmpty ? _agreeList[i].title : AgreementApi.localTitle(_agreeList[i].agreementType)}》',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.pfBrand700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   /// 微信登录占位(.wx-btn):待资质,置灰提示。
@@ -490,6 +631,98 @@ class _LoginPageState extends State<LoginPage>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 未勾选协议时的拦截对话框(微信式):正文列出协议名(点开全文),
+/// 「不同意」关闭返回,「同意并继续」回 true 让 [_LoginPageState._gate]
+/// 自动勾选并继续原提交。barrierDismissible=false 强制二选一。
+class _ConsentInterceptDialog extends StatelessWidget {
+  const _ConsentInterceptDialog({required this.list});
+
+  final List<AgreementSummary> list;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      backgroundColor: theme.pfSurface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Text(
+        I18n.t('agree.dialogTitle'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            I18n.t('agree.dialogBody'),
+            style: TextStyle(fontSize: 13, color: theme.pfMuted, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          for (final a in list)
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AgreementPage(
+                    agreementType: a.agreementType,
+                    title: a.title,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  '《${a.title.isNotEmpty ? a.title : AgreementApi.localTitle(a.agreementType)}》',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: theme.pfBrand700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  I18n.t('agree.disagree'),
+                  style: TextStyle(fontSize: 14, color: theme.pfMuted),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: theme.pfBrand,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(
+                  I18n.t('agree.agreeAndContinue'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
