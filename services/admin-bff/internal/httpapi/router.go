@@ -69,6 +69,7 @@ func NewRouter(cfg config.Config, st store.Store, sso SSO) (*gin.Engine, error) 
 	s.mountAuditRoutes(api)
 	s.mountAuthorizationRoutes(api)
 	s.mountReleasesRoutes(api)
+	s.mountAgreementsRoutes(api)
 	return router, nil
 }
 
@@ -142,4 +143,20 @@ func (s *Server) mountReleasesRoutes(api *gin.RouterGroup) {
 	writes.POST("/:id/assets/:assetID/list", s.handleReleaseAssetTransition("list"))
 	writes.POST("/:id/assets/:assetID/unlist", s.handleReleaseAssetTransition("unlist"))
 	writes.DELETE("/:id/assets/:assetID", s.handleDeleteReleaseAsset)
+}
+
+// mountAgreementsRoutes App 协议管理(P5 合规,2027-01-02):读与写都要求
+// agreements:manage;写链额外过 CSRF。无 unpublish —— published/retired
+// 不可改不可删由上游裁决(409),BFF 不重复状态机。
+func (s *Server) mountAgreementsRoutes(api *gin.RouterGroup) {
+	agreements := api.Group("/agreements", s.authRequiredMiddleware(),
+		s.requirePermission(auth.PermissionAgreementsManage))
+	agreements.GET("", s.handleListAgreements)
+
+	writes := api.Group("/agreements", s.authRequiredMiddleware(), s.csrfRequiredMiddleware(),
+		s.requirePermission(auth.PermissionAgreementsManage))
+	writes.POST("", s.handleCreateAgreement)
+	writes.PUT("/:id", s.handleUpdateAgreement)
+	writes.POST("/:id/publish", s.handlePublishAgreement)
+	writes.DELETE("/:id", s.handleDeleteAgreement)
 }

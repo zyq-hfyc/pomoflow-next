@@ -84,6 +84,36 @@ body {
   word-break: break-word;
 }
 
+/* 协议详情 Drawer:服务端渲染 HTML 的阅读态预览(样式对齐 sync-server view 页) */
+.agreement-preview {
+  line-height: 1.75;
+  color: #26221e;
+  word-break: break-word;
+}
+
+.agreement-preview h2 {
+  margin-top: 1.8rem;
+}
+
+.agreement-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.agreement-preview th,
+.agreement-preview td {
+  border: 1px solid #d6d3d1;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.agreement-preview th {
+  background: #f5f5f4;
+}
+
 @media (max-width: 768px) {
   .page-heading {
     flex-direction: column;

@@ -5,6 +5,7 @@ import {
   CloudUploadOutlined,
   CrownOutlined,
   DashboardOutlined,
+  FileTextOutlined,
   LogoutOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
@@ -20,6 +21,7 @@ const menu: Array<{ path: string; name: string; icon: React.ReactNode; permissio
   { path: '/memberships', name: '会员管理', icon: <CrownOutlined />, permission: 'membership:read' },
   { path: '/audit', name: '审计中心', icon: <AuditOutlined />, permission: 'audit:read' },
   { path: '/releases', name: '发布分发', icon: <CloudUploadOutlined />, permission: 'releases:manage' },
+  { path: '/agreements', name: '协议管理', icon: <FileTextOutlined />, permission: 'agreements:manage' },
   { path: '/authorization', name: '后台授权', icon: <SafetyCertificateOutlined />, permission: 'admin:grant' },
 ]
 

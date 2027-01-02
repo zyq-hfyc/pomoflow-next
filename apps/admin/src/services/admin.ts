@@ -1,6 +1,9 @@
 import { apiFetch } from './api'
 import type {
   AdminUser,
+  Agreement,
+  AgreementList,
+  AgreementType,
   AuditRecord,
   DashboardData,
   Membership,
@@ -158,4 +161,40 @@ export function setReleaseAssetStatus(releaseID: string, assetID: string, action
     `/api/releases/${encodeURIComponent(releaseID)}/assets/${encodeURIComponent(assetID)}/${action}`,
     { method: 'POST', body: {} },
   )
+}
+
+// ---- App 协议管理(P5 合规,2027-01-02)----
+// 状态机 draft→published→retired 由 sync-server 裁决:无 unpublish,
+// published/retired 不可改不可删(上游 409),纠错 = 创建新版本并发布。
+
+export function listAgreements() {
+  return apiFetch<AgreementList>('/api/agreements')
+}
+
+export function createAgreement(agreementType: AgreementType, title: string, contentMd: string) {
+  return apiFetch<Agreement>('/api/agreements', {
+    method: 'POST',
+    body: { agreement_type: agreementType, title, content_md: contentMd },
+  })
+}
+
+export function updateAgreement(agreementID: string, patch: { title?: string; content_md?: string }) {
+  return apiFetch<Agreement>(`/api/agreements/${encodeURIComponent(agreementID)}`, {
+    method: 'PUT',
+    body: patch,
+  })
+}
+
+export function publishAgreement(agreementID: string, reason: string) {
+  return apiFetch<{ id: string; agreement_type: string; version: number; status: string }>(
+    `/api/agreements/${encodeURIComponent(agreementID)}/publish`,
+    { method: 'POST', body: { reason } },
+  )
+}
+
+export function deleteAgreement(agreementID: string, reason: string) {
+  return apiFetch<{ ok: boolean }>(`/api/agreements/${encodeURIComponent(agreementID)}`, {
+    method: 'DELETE',
+    body: { reason },
+  })
 }

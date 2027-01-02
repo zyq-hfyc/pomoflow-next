@@ -10,6 +10,7 @@ import UsersPage from './pages/UsersPage'
 import MembershipsPage from './pages/MembershipsPage'
 import AuditPage from './pages/AuditPage'
 import ReleasesPage from './pages/ReleasesPage'
+import AgreementsPage from './pages/AgreementsPage'
 import AuthorizationPage from './pages/AuthorizationPage'
 import './App.css'
 
@@ -20,6 +21,7 @@ function Home() {
   if (hasPermission('membership:read')) return <Navigate to="/memberships" replace />
   if (hasPermission('audit:read')) return <Navigate to="/audit" replace />
   if (hasPermission('releases:manage')) return <Navigate to="/releases" replace />
+  if (hasPermission('agreements:manage')) return <Navigate to="/agreements" replace />
   if (hasPermission('admin:grant')) return <Navigate to="/authorization" replace />
   return <div>当前角色没有可用菜单，请联系安全与权限管理员。</div>
 }
@@ -38,6 +40,7 @@ export default function App() {
                 <Route path="memberships" element={<RequirePermission permission="membership:read"><MembershipsPage /></RequirePermission>} />
                 <Route path="audit" element={<RequirePermission permission="audit:read"><AuditPage /></RequirePermission>} />
                 <Route path="releases" element={<RequirePermission permission="releases:manage"><ReleasesPage /></RequirePermission>} />
+                <Route path="agreements" element={<RequirePermission permission="agreements:manage"><AgreementsPage /></RequirePermission>} />
                 <Route path="authorization" element={<RequirePermission permission="admin:grant"><AuthorizationPage /></RequirePermission>} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

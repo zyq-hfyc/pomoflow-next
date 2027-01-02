@@ -32,6 +32,10 @@ const (
 	// 发布分发管理(ADR-013):上传安装包 / 建版本 / 发布下架。
 	// 发布影响官网公开面,最小授权只给应急超管(precedent:audit:export)。
 	PermissionReleasesManage Permission = "releases:manage"
+	// App 协议管理(P5 商店合规,2027-01-02):协议撰写与发布生效。
+	// 协议是端上合规门与商店审核的法律面,最小授权只给应急超管
+	// (precedent:releases:manage)。
+	PermissionAgreementsManage Permission = "agreements:manage"
 )
 
 var rolePermissions = map[Role][]Permission{
@@ -66,6 +70,7 @@ var rolePermissions = map[Role][]Permission{
 		PermissionAuditExport,
 		PermissionAdminGrant,
 		PermissionReleasesManage,
+		PermissionAgreementsManage,
 	},
 }
 

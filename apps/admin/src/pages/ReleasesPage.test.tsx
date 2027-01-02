@@ -158,5 +158,6 @@ describe('ReleasesPage', () => {
       expect(admin.uploadReleaseAsset).toHaveBeenCalledWith('rel-9', 'android', file)
     })
     await act(async () => {})
-  }, 15000)
+    // 本机慢环境下此测试含六平台弹窗 + 文件选择 + 上传,实测超 15s,提到 30s(CI 无感)
+  }, 30000)
 })

@@ -17,6 +17,36 @@ export type Permission =
   | 'audit:export'
   | 'admin:grant'
   | 'releases:manage'
+  | 'agreements:manage'
+
+// ---- App 协议管理(P5 商店合规,2027-01-02)----
+
+export type AgreementType =
+  | 'service_agreement'
+  | 'privacy_policy'
+  | 'collection_list'
+  | 'sdk_shared_list'
+  | 'permissions_guide'
+
+/** 状态机 draft→published→retired;无 unpublish,纠错 = 发布新版本 */
+export type AgreementStatus = 'draft' | 'published' | 'retired'
+
+export interface Agreement {
+  id: string
+  agreement_type: AgreementType
+  version: number
+  title: string
+  content_md: string
+  /** 服务端 pulldown-cmark 渲染(raw HTML 已转义),后管只用于预览 */
+  content_html: string
+  status: AgreementStatus
+  created_ms: number
+  published_ms: number | null
+}
+
+export interface AgreementList {
+  items: Agreement[]
+}
 
 export interface AdminIdentity {
   issuer: string
