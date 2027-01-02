@@ -14,5 +14,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],
+    // jsdom navigator.language 默认 en-US → 「跟随系统」解析会翻成 en,
+    // 大量 zh 断言全红。setupFiles 先于测试模块执行,i18n.svelte.ts 模块
+    // 初始化读到的就是钉好的 zh-CN(主市场默认)。
+    setupFiles: ["src/vitest.setup.ts"],
   },
 });

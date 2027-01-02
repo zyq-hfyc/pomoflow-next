@@ -2,6 +2,8 @@ import type { Dict } from './zh'
 
 /** 英文字典（与 zh.ts 同构，tsc 会校验缺 key）。自 v1 pomoflow/frontend/src/i18n/en.ts 原样移植。 */
 export const en: Dict = {
+  /** 品牌名:en 面保持 PomoFlow(zh 面显示时笺,见 zh.ts 同 key)。 */
+  brand: 'PomoFlow',
   page: {
     timer: 'Timer - PomoFlow',
     tasks: 'Tasks - PomoFlow',
@@ -404,6 +406,7 @@ export const en: Dict = {
     language: {
       title: 'Interface Language',
       desc: 'Choose the display language. All pages update instantly.',
+      system: 'Follow system',
       zh: 'Chinese',
       en: 'English',
     },

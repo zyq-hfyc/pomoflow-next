@@ -31,7 +31,7 @@ export const STYLE_PRESETS: Record<NotificationStyleKey, NotificationTemplate> =
     focus_end_body: '番茄钟结束了，休息一下吧',
     break_end_title: '休息结束',
     break_end_body: '休息结束，满满的能量开启新的任务专注。',
-    reminder_title: 'PomoFlow 任务提醒',
+    reminder_title: '时笺 任务提醒',
     reminder_body: '任务「{task_title}」提醒时间已到',
   },
   cute: {

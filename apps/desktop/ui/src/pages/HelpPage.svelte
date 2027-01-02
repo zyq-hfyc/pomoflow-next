@@ -69,7 +69,7 @@
 </script>
 
 <svelte:head>
-  <title>{t.nav.help} - PomoFlow</title>
+  <title>{t.nav.help} - {t.brand}</title>
 </svelte:head>
 
 <div class="help-page page-veil">

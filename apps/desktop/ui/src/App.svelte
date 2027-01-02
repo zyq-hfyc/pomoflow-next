@@ -26,7 +26,8 @@
   import SyncIndicator from "./components/ui/SyncIndicator.svelte";
   import ToastHost from "./components/ToastHost.svelte";
   import { initZoom } from "./lib/zoom";
-  import { getDict } from "./lib/i18n.svelte";
+  import { getDict, getLang } from "./lib/i18n.svelte";
+  import { setDisplayLang, setWindowTitle } from "./lib/api";
   import {
     getTimerState,
     tick as timerTick,
@@ -50,6 +51,36 @@
 
   // === i18n 词典(响应式;setLang 后整棵导航栏重渲染) ===
   const t = $derived(getDict());
+
+  // 品牌名/托盘/窗口标题跟随生效语言(品牌本地化:zh=时笺 / en=PomoFlow):
+  // ① 生效语言变化 → 推给 Rust(托盘菜单/tooltip、AUMID 通知签名、display_lang 落盘);
+  // ② 原生窗口标题跟随页面 <title>(各页 svelte:head 设置)。tauri 2 的
+  //    on_document_title_changed 只是构建器方法,conf 创建的主窗口拿不到,
+  //    故用 MutationObserver 监听 head 里 title 节点变化(过滤其他 head 变更)。
+  $effect(() => {
+    void setDisplayLang(getLang());
+    if (typeof MutationObserver === "undefined") return;
+    const push = () => void setWindowTitle(document.title);
+    const observer = new MutationObserver((muts) => {
+      for (const m of muts) {
+        const node = m.target as Element | null;
+        if (
+          node?.nodeName === "TITLE" ||
+          node?.parentElement?.nodeName === "TITLE"
+        ) {
+          push();
+          return;
+        }
+      }
+    });
+    observer.observe(document.head, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+    push(); // 初始同步一次
+    return () => observer.disconnect();
+  });
 
   // 主题:恢复 localStorage 配置并应用到 <html data-theme> / --bg-page
   initTheme();
@@ -135,7 +166,7 @@
     {:else}
       <div class="brand">
         <span class="logo" aria-hidden="true"><img src={brandIcon} alt="" /></span>
-        <h1 class="brand-name">PomoFlow</h1>
+        <h1 class="brand-name">{t.brand}</h1>
       </div>
     {/if}
     <nav class="nav" aria-label={t.nav.mainNav}>

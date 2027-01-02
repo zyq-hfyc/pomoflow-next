@@ -1,12 +1,14 @@
 /** 中文字典（权威来源，en.ts 须与其同构）。自 v1 pomoflow/frontend/src/i18n/zh.ts 原样移植。
  * 按模块分组，组件用 `const t = $derived(getDict())` 取 t.xxx。 */
 export const zh = {
+  /** 品牌名:zh 面显示中文名「时笺」,en 面显示 PomoFlow(见 en.ts 同 key)。 */
+  brand: '时笺',
   page: {
-    timer: '番茄钟 - PomoFlow',
-    tasks: '任务 - PomoFlow',
-    stats: '统计 - PomoFlow',
-    settings: '配置 - PomoFlow',
-    account: '账号 - PomoFlow',
+    timer: '番茄钟 - 时笺',
+    tasks: '任务 - 时笺',
+    stats: '统计 - 时笺',
+    settings: '配置 - 时笺',
+    account: '账号 - 时笺',
   },
   nav: { timer: '番茄钟', tasks: '任务清单', stats: '统计', settings: '配置', account: '账号', help: '帮助与反馈', mainNav: '主导航' },
   mode: { focus: '专注', shortBreak: '短休息', longBreak: '长休息', focusing: '专注中' },
@@ -255,6 +257,7 @@ export const zh = {
     language: {
       title: '界面语言',
       desc: '选择系统的显示语言，切换后所有页面文字随之变化',
+      system: '跟随系统',
       zh: '中文',
       en: '英文',
     },
@@ -363,7 +366,7 @@ export const zh = {
     },
     migration: {
       title: '数据迁移',
-      desc: '把本机全部数据导出成文件,带到另一台电脑的 PomoFlow 导入;全程离线,无需登录账号。',
+      desc: '把本机全部数据导出成文件,带到另一台电脑的 时笺 导入;全程离线,无需登录账号。',
       exportTitle: '导出',
       exportDesc: 'JSON 是迁移真源(可导回);xlsx 是只读快照,仅供查看。',
       exportJsonTitle: 'JSON 迁移文件',
@@ -520,17 +523,17 @@ export const zh = {
     accountNotOpen: '该功能暂未开放',
     systemSection: '系统能力',
     autostart: '开机自启动',
-    autostartHint: 'OS 启动时自动运行 PomoFlow（静默启动，常驻托盘）',
+    autostartHint: 'OS 启动时自动运行 时笺（静默启动，常驻托盘）',
     on: '已开启',
     off: '已关闭',
     notifTest: '系统通知测试',
     notifTestHint: '发送一条测试通知，验证系统通知链路是否通',
     sendTest: '发送测试',
-    trayHint: '💡 关闭主窗口时 PomoFlow 会驻留在系统托盘，右键托盘图标可『显示窗口 / 退出』。',
+    trayHint: '💡 关闭主窗口时 时笺 会驻留在系统托盘，右键托盘图标可『显示窗口 / 退出』。',
     autostartFail: '自启动切换失败：{err}',
     notifPermDenied: '通知权限未授予，无法发送',
     notifSendFail: '通知失败：{err}',
-    testNotifTitle: 'PomoFlow 测试通知',
+    testNotifTitle: '时笺 测试通知',
     testNotifBody: '当前 active 任务数：{n}',
     theme: {
       title: '主题背景',
@@ -898,7 +901,7 @@ export const zh = {
       feedbackTitle: '问题反馈 / 功能建议',
       feedbackDesc: '如果您在使用过程中遇到 Bug 或有功能建议，请发送邮件到以上邮箱，我们会及时跟进处理。',
       subjectLabel: '邮件主题格式：',
-      subjectFormat: 'PomoFlow-功能建议',
+      subjectFormat: '时笺-功能建议',
       subjectHint: '（可选：功能建议 / Bug 反馈 / 使用疑问）',
       bodyLabel: '邮件正文建议包含：',
       bodyItems: [
@@ -907,7 +910,7 @@ export const zh = {
         '遇到 Bug 时的操作步骤（便于我们复现）',
       ],
       exampleLabel: '示例：',
-      exampleText: `主题：PomoFlow-Bug 反馈\n\n您好，我在创建任务时点击「重复」\n选择「自定义」后弹窗没有出现。\n\n联系方式：user@example.com`,
+      exampleText: `主题：时笺-Bug 反馈\n\n您好，我在创建任务时点击「重复」\n选择「自定义」后弹窗没有出现。\n\n联系方式：user@example.com`,
     },
   },
   // 协议合规批:登录页勾选行(微信式)+ 阅读弹窗 + 帮助页「法律协议」。

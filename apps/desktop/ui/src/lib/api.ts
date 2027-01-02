@@ -841,3 +841,13 @@ export const exportMigrationXlsx = (path: string) =>
 /** 导入迁移文件(按 id upsert 覆盖/其余保留/归账本机/全部标 pending) */
 export const importMigration = (path: string) =>
   invoke<MigrationImportResult>("import_migration", { path });
+
+// === 品牌本地化(时笺/PomoFlow) ===
+
+/** 推送展示语言给 Rust:托盘菜单/tooltip、AUMID 通知签名、display_lang 落盘(App.svelte $effect) */
+export const setDisplayLang = (lang: string) =>
+  invoke<void>("set_display_lang", { lang });
+
+/** 原生窗口标题跟随页面 <title>(tauri 2 的 on_document_title_changed 对 conf 窗口不可用) */
+export const setWindowTitle = (title: string) =>
+  invoke<void>("set_window_title", { title });

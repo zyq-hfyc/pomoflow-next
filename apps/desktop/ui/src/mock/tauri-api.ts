@@ -252,14 +252,14 @@ const mockAgreements = [
   {
     agreement_type: "service_agreement",
     version: 1,
-    title: "PomoFlow 用户服务协议",
+    title: "时笺 用户服务协议",
     title_en: "PomoFlow Service Agreement",
     published_ms: Date.UTC(2027, 0, 1),
   },
   {
     agreement_type: "privacy_policy",
     version: 1,
-    title: "PomoFlow 隐私政策",
+    title: "时笺 隐私政策",
     title_en: "PomoFlow Privacy Policy",
     published_ms: Date.UTC(2027, 0, 1),
   },
@@ -531,6 +531,11 @@ const invoke: Invoke = async (cmd, args) => {
     case "export_migration_json":
     case "export_migration_xlsx":
       return { path: String(args?.path ?? ""), rows: 8 };
+    // 品牌本地化(时笺/PomoFlow):展示语言推送 / 窗口标题跟随,mock 无
+    // 原生窗口,收下即可(浏览器 tab 标题由页面 <title> 自管)
+    case "set_display_lang":
+    case "set_window_title":
+      return null;
     case "import_migration": {
       const path = String(args?.path ?? "");
       if (path.includes("bad")) {
