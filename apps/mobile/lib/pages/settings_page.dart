@@ -241,15 +241,19 @@ class SettingsPage extends StatelessWidget {
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
+                    // 副标显示「当前生效语言」(跟随系统时 = 解析结果)
                     langProv.lang == 'zh' ? '中文' : 'English',
                     style: TextStyle(fontSize: 12, color: theme.pfMuted),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (final (v, label) in const [
-                        ('zh', '中文'),
-                        ('en', 'EN'),
+                      // 三卡片(时笺批):跟随系统(新默认)/ 中文 / EN。
+                      // zh/en 用语言原生名;「跟随系统」是界面文案,走词典。
+                      for (final (v, label) in <(String, String)>[
+                        ('system', I18n.t('settings.languageSystem')),
+                        const ('zh', '中文'),
+                        const ('en', 'EN'),
                       ])
                         Padding(
                           padding: const EdgeInsets.only(left: 6),
@@ -259,8 +263,8 @@ class SettingsPage extends StatelessWidget {
                               style: const TextStyle(fontSize: 12),
                             ),
                             visualDensity: VisualDensity.compact,
-                            selected: langProv.lang == v,
-                            onSelected: (_) => langProv.setLang(v),
+                            selected: langProv.langSetting == v,
+                            onSelected: (_) => langProv.setLangSetting(v),
                           ),
                         ),
                     ],

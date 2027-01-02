@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../i18n.dart';
+
 /// 通知文案(只读,桌面端 notificationStyles.ts 默认风格逐字对齐):
 /// - 专注结束 / 休息结束:专注页结束提示 + 系统通知共用;
 ///   短休息与长休息**共用同一套**(桌面 break_end_* 单套,两端一致)。
@@ -22,18 +24,22 @@ class NotificationTemplateProvider extends ChangeNotifier {
   static const _kReminderBody = 'notif_reminder_body';
 
   // 桌面默认风格(ui/src/lib/notificationStyles.ts default 预设,逐字)。
+  // 提醒标题是品牌位:默认值跟随当前语言动态取(时笺/PomoFlow),
+  // 存量 SharedPreferences 自定义值(编辑功能时代)覆盖优先。
   String _focusTitle = '专注结束';
   String _focusBody = '番茄钟结束了，休息一下吧';
   String _breakTitle = '休息结束';
   String _breakBody = '休息结束，满满的能量开启新的任务专注。';
-  String _reminderTitle = 'PomoFlow 任务提醒';
+  String? _reminderTitleOverride;
   String _reminderBody = '任务「{task_title}」提醒时间已到';
 
   String get focusTitle => _focusTitle;
   String get focusBody => _focusBody;
   String get breakTitle => _breakTitle;
   String get breakBody => _breakBody;
-  String get reminderTitle => _reminderTitle;
+  String get reminderTitle =>
+      _reminderTitleOverride ??
+      (I18n.lang == 'en' ? 'PomoFlow task reminder' : '时笺 任务提醒');
   String get reminderBody => _reminderBody;
 
   /// 启动时恢复(settings 提醒引擎后台 isolate 均可调;
@@ -50,7 +56,7 @@ class NotificationTemplateProvider extends ChangeNotifier {
         prefs.getString(_kShortBody) ??
         prefs.getString(_kLongBody) ??
         _breakBody;
-    _reminderTitle = prefs.getString(_kReminderTitle) ?? _reminderTitle;
+    _reminderTitleOverride = prefs.getString(_kReminderTitle);
     _reminderBody = prefs.getString(_kReminderBody) ?? _reminderBody;
     notifyListeners();
   }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 桌面/启动器显示名(默认 = 英文面)。zh 面覆盖见 values-zh/strings.xml。
+     注意:这只是「启动器图标下的名字」,随系统语言切换;
+     应用内品牌名与升级包名等标识不受此处影响(channel id/applicationId 不动)。 -->
+<resources>
+    <string name="app_name">PomoFlow</string>
+</resources>

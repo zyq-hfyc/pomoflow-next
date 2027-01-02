@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:pomoflow_mobile/i18n.dart';
 import 'package:pomoflow_mobile/pages/focus_page.dart';
 import 'package:pomoflow_mobile/providers/language_provider.dart';
 import 'package:pomoflow_mobile/providers/settings_provider.dart';
@@ -12,6 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 复盘功能迁往「+新建 → 复盘」,专注页不再渲染复盘输入卡。
 /// 此测试在移除前的旧代码上会失败(卡片仍渲染),防止回归。
 void main() {
+  /// 时笺批:LanguageProvider 构造器按系统语言同步预检 I18n.lang(测试宿主
+  /// en_US → en)。本文件断言 zh 文案,统一「先构造 provider、再钉回 zh」。
+  LanguageProvider makeLangProv() {
+    final p = LanguageProvider();
+    I18n.lang = 'zh';
+    return p;
+  }
+
   testWidgets('focus page renders without the daily-review card', (
     tester,
   ) async {
@@ -25,9 +34,7 @@ void main() {
           ChangeNotifierProvider<SettingsProvider>.value(
             value: await SettingsProvider.load(),
           ),
-          ChangeNotifierProvider<LanguageProvider>(
-            create: (_) => LanguageProvider(),
-          ),
+          ChangeNotifierProvider<LanguageProvider>.value(value: makeLangProv()),
         ],
         child: MaterialApp(theme: buildAppTheme(), home: const FocusPage()),
       ),
@@ -61,9 +68,7 @@ void main() {
           ChangeNotifierProvider<SettingsProvider>.value(
             value: await SettingsProvider.load(),
           ),
-          ChangeNotifierProvider<LanguageProvider>(
-            create: (_) => LanguageProvider(),
-          ),
+          ChangeNotifierProvider<LanguageProvider>.value(value: makeLangProv()),
         ],
         child: MaterialApp(theme: buildAppTheme(), home: const FocusPage()),
       ),

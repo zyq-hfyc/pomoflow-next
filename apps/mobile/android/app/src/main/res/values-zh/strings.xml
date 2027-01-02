@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 中文系统下的启动器显示名:中文名「时笺」。
+     用 values-zh 覆盖全部中文变体(zh-CN/zh-TW/zh-HK…),品牌汉字同形。 -->
+<resources>
+    <string name="app_name">时笺</string>
+</resources>

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:pomoflow_mobile/i18n.dart';
 import 'package:pomoflow_mobile/models/task.dart';
 import 'package:pomoflow_mobile/providers/notification_template_provider.dart';
 import 'package:pomoflow_mobile/services/task_reminder_engine.dart';
@@ -273,13 +274,21 @@ void main() {
 
   group('通知模板(桌面默认风格逐字对齐,2026-09-05 起只读)', () {
     test('默认文案与桌面 notificationStyles.ts default 预设一致', () {
+      I18n.lang = 'zh';
       final p = NotificationTemplateProvider();
       expect(p.focusTitle, '专注结束');
       expect(p.focusBody, '番茄钟结束了，休息一下吧');
       expect(p.breakTitle, '休息结束');
       expect(p.breakBody, '休息结束，满满的能量开启新的任务专注。');
-      expect(p.reminderTitle, 'PomoFlow 任务提醒');
+      expect(p.reminderTitle, '时笺 任务提醒'); // 品牌位跟随语言
       expect(p.reminderBody, contains('{task_title}'));
+    });
+
+    test('en 语言下默认提醒标题切英文品牌位(tearDown 恢复)', () {
+      I18n.lang = 'en';
+      final p = NotificationTemplateProvider();
+      expect(p.reminderTitle, 'PomoFlow task reminder');
+      addTearDown(() => I18n.lang = 'zh');
     });
 
     test('旧版自定义值经 initialize 恢复(short 优先于 long 作为休息文案)', () async {

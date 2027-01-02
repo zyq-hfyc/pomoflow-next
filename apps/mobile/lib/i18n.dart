@@ -11,6 +11,9 @@ class I18n {
 
   /// 键 → {zh, en}。键与桌面词典分组对齐(nav/timer/common)。
   static const _dict = <String, ({String zh, String en})>{
+    // 品牌名(时笺批):zh 面 中文名「时笺」,en 面保持 PomoFlow。
+    // 用在 MaterialApp.title 等运行期 UI;启动器名走 Android values(-zh)/strings.xml。
+    'app.name': (zh: '时笺', en: 'PomoFlow'),
     // nav(主导航,移动端 4 Tab + 桌面 6 项的并集)
     'nav.timer': (zh: '专注', en: 'Focus'),
     'nav.tasks': (zh: '任务', en: 'Tasks'),
@@ -85,6 +88,7 @@ class I18n {
       en: 'Create / rename / recolor / delete tags (I3)',
     ),
     'settings.language': (zh: '语言', en: 'Language'),
+    'settings.languageSystem': (zh: '跟随系统', en: 'Follow system'),
     'auth.errServerUrl': (zh: '请填写服务器地址', en: 'Please enter the server URL'),
     'auth.errUrlScheme': (
       zh: '地址须以 http:// 或 https:// 开头',
@@ -164,7 +168,7 @@ class I18n {
     // 首启隐私门(2027-01-02 合规批)
     'gate.title': (zh: '隐私保护指引', en: 'Privacy Notice'),
     'gate.desc': (
-      zh: '感谢使用 PomoFlow。我们非常重视你的个人信息与隐私保护。为更好地保障你的合法权益,请阅读并同意以下协议:',
+      zh: '感谢使用 时笺。我们非常重视你的个人信息与隐私保护。为更好地保障你的合法权益,请阅读并同意以下协议:',
       en: 'Thank you for using PomoFlow. We take your personal information and privacy seriously. To better protect your legal rights, please read and agree to the following agreements:',
     ),
     'gate.agreeAndEnter': (zh: '同意并进入', en: 'Agree and continue'),
@@ -229,18 +233,18 @@ class I18n {
     'entity.taskTag': (zh: '任务标签', en: 'Task tags'),
     'me.accountSecurity': (zh: '账号与安全', en: 'Account & security'),
     'me.dataManagement': (zh: '数据管理', en: 'Data management'),
-    'me.recommend': (zh: '推荐 PomoFlow', en: 'Recommend PomoFlow'),
+    'me.recommend': (zh: '推荐 时笺', en: 'Recommend PomoFlow'),
     'me.helpFeedback': (zh: '帮助与反馈', en: 'Help & feedback'),
-    'me.about': (zh: '关于 PomoFlow', en: 'About PomoFlow'),
+    'me.about': (zh: '关于 时笺', en: 'About PomoFlow'),
     'me.clearTestData': (zh: '清理业务数据(测试用)', en: 'Clear business data (debug)'),
     'me.fullYear': (zh: '全年', en: 'Full year'),
     'me.exportData': (zh: '导出数据', en: 'Export data'),
     'me.clearCache': (zh: '清理缓存', en: 'Clear cache'),
     'me.cacheCleared': (zh: '缓存已清理', en: 'Cache cleared'),
     'me.version': (zh: '版本号', en: 'Version'),
-    'me.defaultUser': (zh: 'PomoFlow 用户', en: 'PomoFlow user'),
+    'me.defaultUser': (zh: '时笺 用户', en: 'PomoFlow user'),
     'me.shareHeadline': (
-      zh: '让身边朋友扫码下载 PomoFlow',
+      zh: '让身边朋友扫码下载 时笺',
       en: 'Let friends scan to download PomoFlow',
     ),
     'me.qrDirect': (
@@ -432,10 +436,7 @@ class I18n {
       zh: '将于 %s 永久注销。期间仍可登录使用,也可撤销。',
       en: 'Will be permanently deleted at %s. You can still log in and undo until then.',
     ),
-    'account.backupName': (
-      zh: 'PomoFlow 数据备份 %s',
-      en: 'PomoFlow data backup %s',
-    ),
+    'account.backupName': (zh: '时笺 数据备份 %s', en: 'PomoFlow data backup %s'),
     'account.exportedTo': (zh: '已导出 %s', en: 'Exported to %s'),
     'account.signOutOthers': (
       zh: '退出其他所有设备(%s)',
@@ -444,7 +445,7 @@ class I18n {
     'accountQr.myQr': (zh: '我的二维码', en: 'My QR code'),
     'accountQr.idPlaceholder': (zh: '用户标识 · 占位', en: 'User ID · placeholder'),
     'accountQr.scanToAdd': (
-      zh: '扫码添加 PomoFlow 好友',
+      zh: '扫码添加 时笺 好友',
       en: 'Scan to add a PomoFlow friend',
     ),
     'help.userManual': (zh: '用户手册', en: 'User Manual'),
@@ -820,10 +821,7 @@ class I18n {
       zh: '退出其他所有设备(%s)',
       en: 'Sign out all other devices (%s)',
     ),
-    'account.backupSubject': (
-      zh: 'PomoFlow 数据备份 %s',
-      en: 'PomoFlow data backup %s',
-    ),
+    'account.backupSubject': (zh: '时笺 数据备份 %s', en: 'PomoFlow data backup %s'),
     'account.exported': (zh: '已导出 %s', en: 'Exported %s'),
     'account.cooldownNote': (
       zh: '将于 %s 永久注销。期间仍可登录使用,也可撤销。',
@@ -843,7 +841,7 @@ class I18n {
     'stats.byWeek': (zh: '按周', en: 'By week'),
     'stats.byMonth': (zh: '按月', en: 'By month'),
     'stats.exportSubject': (
-      zh: 'PomoFlow 统计导出 · %s',
+      zh: '时笺 统计导出 · %s',
       en: 'PomoFlow stats export · %s',
     ),
     'stats.csvOverview': (
@@ -889,8 +887,8 @@ class I18n {
       zh: '你刚刚完成了一个时段,准备开始下一个吧',
       en: 'You just finished a session — ready for the next one?',
     ),
-    'notif.breakEnded': (zh: 'PomoFlow 休息结束', en: 'PomoFlow break ended'),
-    'notif.taskEnded': (zh: 'PomoFlow 任务结束', en: 'PomoFlow task ended'),
+    'notif.breakEnded': (zh: '时笺 休息结束', en: 'PomoFlow break ended'),
+    'notif.taskEnded': (zh: '时笺 任务结束', en: 'PomoFlow task ended'),
     'notif.breakChannelDesc': (
       zh: '短休息、长休息结束时的系统通知',
       en: 'System notifications when breaks end',
@@ -899,7 +897,7 @@ class I18n {
       zh: '专注时段结束时的系统通知',
       en: 'System notifications when focus sessions end',
     ),
-    'notif.reminderTitle': (zh: 'PomoFlow 任务提醒', en: 'PomoFlow task reminder'),
+    'notif.reminderTitle': (zh: '时笺 任务提醒', en: 'PomoFlow task reminder'),
     'notif.reminderChannelDesc': (
       zh: '任务到期日到达提醒时间点时的系统通知',
       en: 'System notifications when a task due reminder fires',
@@ -1197,7 +1195,7 @@ class I18n {
       en: 'No notification when a timer ends?',
     ),
     'help.faqA3': (
-      zh: '先确认专注页右上铃铛是开启状态(🔔);再到系统设置 → 应用 → PomoFlow → 通知,允许通知权限。部分机型还需关闭省电限制。',
+      zh: '先确认专注页右上铃铛是开启状态(🔔);再到系统设置 → 应用 → 时笺 → 通知,允许通知权限。部分机型还需关闭省电限制。',
       en: 'First check the bell on the focus page is on (🔔); then in system settings → Apps → PomoFlow → Notifications, allow permission. Some devices also require disabling battery saver.',
     ),
     'help.faqQ4': (zh: '删除的任务能找回吗?', en: 'Can I recover a deleted task?'),
@@ -1272,10 +1270,7 @@ class I18n {
       en: 'Found a bug or have a feature idea? Email us at the address above and we\'ll follow up promptly.',
     ),
     'help.subjectFormat': (zh: '邮件主题格式', en: 'Email subject format'),
-    'help.subjectExample1': (
-      zh: 'PomoFlow-功能建议',
-      en: 'PomoFlow-feature suggestion',
-    ),
+    'help.subjectExample1': (zh: '时笺-功能建议', en: 'PomoFlow-feature suggestion'),
     'help.subjectExampleNote': (
       zh: '(可选:功能建议 / Bug 反馈 / 使用疑问)',
       en: '(Optional: feature suggestion / bug report / usage question)',
@@ -1298,7 +1293,7 @@ class I18n {
     ),
     'help.example': (zh: '示例', en: 'Example'),
     'help.subjectExample2': (
-      zh: '主题:PomoFlow-Bug 反馈\n\n',
+      zh: '主题:时笺-Bug 反馈\n\n',
       en: 'Subject: PomoFlow-bug report\n\n',
     ),
     'help.exampleBody1': (

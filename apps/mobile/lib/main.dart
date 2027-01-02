@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'i18n.dart';
 import 'providers/auth_provider.dart';
 import 'providers/conflict_provider.dart';
 import 'providers/language_provider.dart';
@@ -160,7 +161,9 @@ class PomoFlowApp extends StatelessWidget {
               // I6 批:语言切换跟随(zh/en),同时驱动内建控件本地化
               final lang = context.watch<LanguageProvider>().lang;
               return MaterialApp(
-                title: 'PomoFlow',
+                // 品牌名跟随 app 语言(zh=时笺/en=PomoFlow);builder 已 watch
+                // LanguageProvider,切换即 rebuild(启动器名走 Android 资源)
+                title: I18n.t('app.name'),
                 debugShowCheckedModeBanner: false,
                 // 系统大字体钳制(2026-09-16 审计:maxScaleFactor 1.3 防爆版)
                 builder: (context, child) => MediaQuery.withClampedTextScaling(
