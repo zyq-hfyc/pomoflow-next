@@ -57,8 +57,9 @@ class _AgreementPageState extends State<AgreementPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // 标题按 app 语言选取(单版本双渲染;en 缺失回退中文,见 renditionIn)
     final title =
-        _detail?.title ??
+        _detail?.renditionIn(I18n.lang).title ??
         widget.title ??
         AgreementApi.localTitle(widget.agreementType);
     return Scaffold(
@@ -130,9 +131,10 @@ class _AgreementPageState extends State<AgreementPage> {
           style: TextStyle(fontSize: 12, color: theme.pfMuted),
         ),
         const SizedBox(height: 10),
-        // 服务端净化后的 HTML(见文件头);selectable 便于复制条款。
+        // 服务端净化后的 HTML(见文件头);语言按 app locale 选取(单版本
+        // 双渲染,en 缺失回退中文);selectable 便于复制条款。
         HtmlWidget(
-          d.contentHtml,
+          d.renditionIn(I18n.lang).html,
           textStyle: const TextStyle(fontSize: 14, height: 1.65),
         ),
       ],

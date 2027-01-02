@@ -911,7 +911,9 @@ export const zh = {
     },
   },
   // 协议合规批:登录页勾选行(微信式)+ 阅读弹窗 + 帮助页「法律协议」。
-  // 协议正文来自服务端后管发布,不走端上 i18n;这里只有交互文案与类型名。
+  // 协议正文来自服务端后管发布;英文版批起同一版本带中英双渲染,端上按
+  // app 语言选取、en 缺失回退中文(见 lib/agreements.ts summaryTitle/detailRendition);
+  // 这里只有交互文案与类型名。
   agreements: {
     loading: '正在加载协议…',
     retry: '重试',

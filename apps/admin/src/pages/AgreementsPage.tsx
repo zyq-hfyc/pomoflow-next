@@ -12,6 +12,7 @@ import {
   Select,
   Space,
   Table,
+  Tabs,
   Tag,
   Typography,
 } from 'antd'
@@ -50,6 +51,9 @@ function time(value: number | null): string {
 interface EditFormValues {
   title?: string
   content_md: string
+  /** 英文版(单版本双渲染):draft 期选填,publish 由服务端强制非空 */
+  title_en?: string
+  content_md_en?: string
   reason?: string
 }
 
@@ -111,6 +115,7 @@ export default function AgreementsPage() {
     try {
       const created = await createAgreement(
         values.agreement_type, values.title ?? '', values.content_md,
+        values.title_en ?? '', values.content_md_en ?? '',
       )
       message.success(
         `${typeLabel[created.agreement_type] ?? created.agreement_type} v${created.version} 草稿已创建`,
@@ -137,6 +142,8 @@ export default function AgreementsPage() {
       await updateAgreement(editing.id, {
         title: values.title ?? '',
         content_md: values.content_md,
+        title_en: values.title_en ?? '',
+        content_md_en: values.content_md_en ?? '',
       })
       message.success('草稿已保存')
       closeModals()
@@ -178,7 +185,12 @@ export default function AgreementsPage() {
 
   const openEdit = (agreement: Agreement) => {
     setEditing(agreement)
-    editForm.setFieldsValue({ title: agreement.title, content_md: agreement.content_md })
+    editForm.setFieldsValue({
+      title: agreement.title,
+      content_md: agreement.content_md,
+      title_en: agreement.title_en,
+      content_md_en: agreement.content_md_en,
+    })
   }
 
   return (
@@ -298,6 +310,23 @@ export default function AgreementsPage() {
               placeholder={'# PomoFlow 隐私政策\n\n## 一、信息收集\n\n| 场景 | 信息项 | ... |'}
             />
           </Form.Item>
+          <Form.Item
+            name="title_en"
+            label="英文标题(选填,留空自动取英文正文首个一级标题)"
+          >
+            <Input placeholder="如:PomoFlow Privacy Policy" maxLength={200} />
+          </Form.Item>
+          <Form.Item
+            name="content_md_en"
+            label="英文正文(English, Markdown;发布时必填 —— 已发布版本必须双语齐全)"
+            extra="可先保存中文草稿,发布前补齐英文;英文为空时发布会被拒绝(AGREEMENT_EN_REQUIRED)"
+          >
+            <Input.TextArea
+              rows={18}
+              style={{ fontFamily: 'monospace', fontSize: 13 }}
+              placeholder={'# PomoFlow Privacy Policy\n\n## 1. Information Collection\n\n| Scenario | Item | ... |'}
+            />
+          </Form.Item>
         </Form>
       </Modal>
 
@@ -324,6 +353,16 @@ export default function AgreementsPage() {
           >
             <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 13 }} />
           </Form.Item>
+          <Form.Item name="title_en" label="英文标题(留空自动取英文正文首个一级标题)">
+            <Input maxLength={200} />
+          </Form.Item>
+          <Form.Item
+            name="content_md_en"
+            label="英文正文(English, Markdown;发布时必填 —— 已发布版本必须双语齐全)"
+            extra="英文为空时发布会被拒绝(AGREEMENT_EN_REQUIRED)"
+          >
+            <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 13 }} />
+          </Form.Item>
         </Form>
       </Modal>
 
@@ -345,8 +384,8 @@ export default function AgreementsPage() {
           description={
             <>
               端上(桌面登录页 / 移动端首启门)将立刻拉到新版本;<strong>本版本不可再修改、
-              不可删除</strong>;同类型当前已发布版本自动转为「已退役」。发布前请确认正文
-              已填写运营主体、备案号等占位符。
+              不可删除</strong>;同类型当前已发布版本自动转为「已退役」。发布前请确认中英
+              双语正文均已齐全且已填写运营主体、备案号等占位符(英文缺失时发布会被拒绝)。
             </>
           }
           style={{ marginBottom: 16 }}
@@ -370,9 +409,37 @@ export default function AgreementsPage() {
         destroyOnHidden
       >
         {viewing && (
-          // content_html 由自家 sync-server 渲染(raw HTML 事件流降级转义,
-          // 见 agreement_handlers::render_markdown),预览安全
-          <div className="agreement-preview" dangerouslySetInnerHTML={{ __html: viewing.content_html }} />
+          // content_html(_en)由自家 sync-server 渲染(raw HTML 事件流降级
+          // 转义,见 agreement_handlers::render_markdown),预览安全
+          <Tabs
+            defaultActiveKey="zh"
+            items={[
+              {
+                key: 'zh',
+                label: '中文协议',
+                children: (
+                  <div
+                    className="agreement-preview"
+                    dangerouslySetInnerHTML={{ __html: viewing.content_html }}
+                  />
+                ),
+              },
+              {
+                key: 'en',
+                label: 'English',
+                children: viewing.content_html_en ? (
+                  <div
+                    className="agreement-preview"
+                    dangerouslySetInnerHTML={{ __html: viewing.content_html_en }}
+                  />
+                ) : (
+                  <Typography.Text type="warning">
+                    英文版尚未填写(发布前必须补齐)
+                  </Typography.Text>
+                ),
+              },
+            ]}
+          />
         )}
       </Drawer>
     </Card>

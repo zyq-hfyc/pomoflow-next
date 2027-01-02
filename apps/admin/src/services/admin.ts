@@ -171,14 +171,34 @@ export function listAgreements() {
   return apiFetch<AgreementList>('/api/agreements')
 }
 
-export function createAgreement(agreementType: AgreementType, title: string, contentMd: string) {
+export function createAgreement(
+  agreementType: AgreementType,
+  title: string,
+  contentMd: string,
+  titleEn: string,
+  contentMdEn: string,
+) {
   return apiFetch<Agreement>('/api/agreements', {
     method: 'POST',
-    body: { agreement_type: agreementType, title, content_md: contentMd },
+    body: {
+      agreement_type: agreementType,
+      title,
+      content_md: contentMd,
+      title_en: titleEn,
+      content_md_en: contentMdEn,
+    },
   })
 }
 
-export function updateAgreement(agreementID: string, patch: { title?: string; content_md?: string }) {
+export function updateAgreement(
+  agreementID: string,
+  patch: {
+    title?: string
+    content_md?: string
+    title_en?: string
+    content_md_en?: string
+  },
+) {
   return apiFetch<Agreement>(`/api/agreements/${encodeURIComponent(agreementID)}`, {
     method: 'PUT',
     body: patch,

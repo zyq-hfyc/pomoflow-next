@@ -247,17 +247,20 @@ const dailyReviews: { id: string; date: string; content: string }[] = [
 // 协议 fixture(场景十,合规批):回 2 条已发布(与登录页勾选行主推的
 // 「服务协议 + 隐私政策」对齐);其余 3 类未发布,帮助页 fail-open 全量
 // 展示时点它们可验弹窗内的 404 错误兜底。
+// *_en(协议英文版批):单版本双渲染,app 语言切 EN 时勾选行/全文弹窗走英文。
 const mockAgreements = [
   {
     agreement_type: "service_agreement",
     version: 1,
     title: "PomoFlow 用户服务协议",
+    title_en: "PomoFlow Service Agreement",
     published_ms: Date.UTC(2027, 0, 1),
   },
   {
     agreement_type: "privacy_policy",
     version: 1,
     title: "PomoFlow 隐私政策",
+    title_en: "PomoFlow Privacy Policy",
     published_ms: Date.UTC(2027, 0, 1),
   },
 ];
@@ -470,12 +473,16 @@ const invoke: Invoke = async (cmd, args) => {
       const hit = mockAgreements.find((a) => a.agreement_type === type);
       if (!hit) throw new Error("该协议暂无已发布版本");
       const body = `# ${hit.title}\n\n这是 mock 示例正文:后管发布协议后,本页展示服务端渲染的最新已发布版本。`;
+      const bodyEn = `# ${hit.title_en}\n\nThis is mock sample content: once the agreement is published from the admin console, this page shows the latest published version as rendered by the server.`;
       return {
         agreement_type: hit.agreement_type,
         version: hit.version,
         title: hit.title,
         content_md: body,
         content_html: `<h1>${hit.title}</h1><p>这是 mock 示例正文:后管发布协议后,本页展示服务端渲染的最新已发布版本。</p>`,
+        title_en: hit.title_en,
+        content_md_en: bodyEn,
+        content_html_en: `<h1>${hit.title_en}</h1><p>This is mock sample content: once the agreement is published from the admin console, this page shows the latest published version as rendered by the server.</p>`,
         published_ms: hit.published_ms,
       };
     }

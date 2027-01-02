@@ -910,7 +910,8 @@ export const en: Dict = {
       exampleText: `Subject: PomoFlow-Bug Report\n\nHi, when creating a task I clicked “Repeat”\nand chose “Custom” but the dialog didn’t appear.\n\nContact: user@example.com`,
     },
   },
-  // 协议合规批(与 zh 同构)。协议正文来自服务端后管发布,不受端上语言影响;
+  // 协议合规批(与 zh 同构)。协议正文来自服务端后管发布;同一版本带中英双
+  // 渲染,端上按 app 语言选取(en 缺失回退中文,见 lib/agreements.ts);
   // 类型名给英文近似译名,供 UI 菜单展示。
   agreements: {
     loading: 'Loading agreement…',

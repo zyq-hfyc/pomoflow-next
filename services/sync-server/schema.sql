@@ -208,6 +208,14 @@ CREATE TABLE IF NOT EXISTS agreements (
   UNIQUE (agreement_type, version)
 );
 
+-- 协议英文版(单版本双渲染,2027-01-02):一个 version = 一份逻辑文档的
+-- 中英两种语言渲染,版本号与语言解耦 —— consent 留痕 / AGREEMENT_STALE /
+-- 版本比对全链零改动。publish 校验英文正文非空(400 AGREEMENT_EN_REQUIRED),
+-- 保证「已发布 = 双语齐全」;端上按 locale 选取,en 空回退 zh。
+ALTER TABLE agreements ADD COLUMN IF NOT EXISTS title_en TEXT NOT NULL DEFAULT '';
+ALTER TABLE agreements ADD COLUMN IF NOT EXISTS content_md_en TEXT NOT NULL DEFAULT '';
+ALTER TABLE agreements ADD COLUMN IF NOT EXISTS content_html_en TEXT NOT NULL DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS idx_agreements_type ON agreements (agreement_type, status);
 
 -- 用户协议同意留痕(合规证据链):注册请求体上报 + 登录后补报;

@@ -684,6 +684,8 @@ export interface AgreementSummary {
   agreement_type: string;
   version: number;
   title: string;
+  /** 英文标题(单版本双渲染;旧 server 无此字段 → undefined,按空回退 title) */
+  title_en?: string;
   published_ms: number | null;
 }
 
@@ -694,6 +696,10 @@ export interface AgreementDetail {
   title: string;
   content_md: string;
   content_html: string;
+  /** 英文版(单版本双渲染;旧 server 无此字段 → undefined,按空回退 zh) */
+  title_en?: string;
+  content_md_en?: string;
+  content_html_en?: string;
   published_ms: number | null;
 }
 

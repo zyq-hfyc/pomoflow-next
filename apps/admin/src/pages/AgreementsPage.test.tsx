@@ -21,6 +21,9 @@ function makeAgreement(patch: Partial<Agreement>): Agreement {
     title: 'PomoFlow 隐私政策',
     content_md: '# PomoFlow 隐私政策\n\n正文',
     content_html: '<h1>PomoFlow 隐私政策</h1>\n<p>正文</p>',
+    title_en: 'PomoFlow Privacy Policy',
+    content_md_en: '# PomoFlow Privacy Policy\n\nBody',
+    content_html_en: '<h1>PomoFlow Privacy Policy</h1>\n<p>Body</p>',
     status: 'draft',
     created_ms: 1_767_000_000_000,
     published_ms: null,
@@ -114,6 +117,13 @@ describe('AgreementsPage', () => {
     fireEvent.change(screen.getByPlaceholderText(/^# PomoFlow 隐私政策/), {
       target: { value: '# 权限使用说明\n\n| 权限 | 用途 |' },
     })
+    // 英文版字段一并提交(单版本双渲染)
+    fireEvent.change(screen.getByPlaceholderText('如:PomoFlow Privacy Policy'), {
+      target: { value: 'PomoFlow Permissions Guide' },
+    })
+    fireEvent.change(screen.getByPlaceholderText(/^# PomoFlow Privacy Policy/), {
+      target: { value: '# Permissions Guide\n\n| Permission | Purpose |' },
+    })
     fireEvent.click(screen.getByRole('button', { name: /创\s*建\s*草\s*稿/ }))
 
     await waitFor(() => {
@@ -121,6 +131,8 @@ describe('AgreementsPage', () => {
         'permissions_guide',
         'PomoFlow 权限使用说明',
         '# 权限使用说明\n\n| 权限 | 用途 |',
+        'PomoFlow Permissions Guide',
+        '# Permissions Guide\n\n| Permission | Purpose |',
       )
     })
     await act(async () => {})
@@ -140,8 +152,26 @@ describe('AgreementsPage', () => {
       expect(admin.updateAgreement).toHaveBeenCalledWith('agr-1', {
         title: 'PomoFlow 隐私政策',
         content_md: '# 修订版正文',
+        title_en: 'PomoFlow Privacy Policy',
+        content_md_en: '# PomoFlow Privacy Policy\n\nBody',
       })
     })
+    await act(async () => {})
+  }, 15000)
+
+  test('编辑草稿预填中英双语内容', async () => {
+    renderPage()
+    await screen.findByText('v1')
+
+    fireEvent.click(screen.getByRole('button', { name: /编\s*辑/ }))
+    expect(
+      await screen.findByDisplayValue('PomoFlow Privacy Policy'),
+    ).toBeInTheDocument()
+    // display-value 匹配做空白折叠归一,断言不能用含 \n 的字面量;
+    // 前导「#」与英文标题输入框(值无 #)区分
+    expect(
+      screen.getByDisplayValue(/^# PomoFlow Privacy Policy\s*Body/),
+    ).toBeInTheDocument()
     await act(async () => {})
   }, 15000)
 
@@ -152,6 +182,34 @@ describe('AgreementsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /查\s*看/ }))
     const heading = await screen.findByRole('heading', { name: 'PomoFlow 隐私政策' })
     expect(heading.tagName).toBe('H1')
+    await act(async () => {})
+  }, 15000)
+
+  test('预览 Drawer 双语 Tab:默认中文,切 English 出英文渲染', async () => {
+    renderPage()
+    await screen.findByText('v1')
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*看/ }))
+    expect(await screen.findByRole('heading', { name: 'PomoFlow 隐私政策' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'English' }))
+    expect(
+      await screen.findByRole('heading', { name: 'PomoFlow Privacy Policy' }),
+    ).toBeInTheDocument()
+    await act(async () => {})
+  }, 15000)
+
+  test('英文版缺失时 English Tab 显示补齐提示', async () => {
+    vi.mocked(admin.listAgreements).mockResolvedValue({
+      items: [makeAgreement({ content_html_en: '' })],
+    })
+    renderPage()
+    await screen.findByText('v1')
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*看/ }))
+    await screen.findByRole('heading', { name: 'PomoFlow 隐私政策' })
+    fireEvent.click(screen.getByRole('tab', { name: 'English' }))
+    expect(await screen.findByText(/英文版尚未填写/)).toBeInTheDocument()
     await act(async () => {})
   }, 15000)
 })

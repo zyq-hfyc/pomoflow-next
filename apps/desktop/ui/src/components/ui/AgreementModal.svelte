@@ -3,11 +3,13 @@
   // 帮助页「法律协议」tab 共用。骨架仿 AccountModal:backdrop 点击 +
   // Escape 关闭,role=dialog。
   //
-  // content_html 由 sync-server 渲染并净化(原始 HTML 事件流降级转义为
+  // content_html(_en)由 sync-server 渲染并净化(原始 HTML 事件流降级转义为
   // 可见文本,见 agreement_handlers::render_markdown),{@html} 注入安全;
   // CSP default-src 'self' 只拦外链资源,不影响 DOM 注入。失败可重试。
-  import { getDict } from "../../lib/i18n.svelte";
+  // 语言:单版本双渲染 —— app 为英文且服务端下发了英文版则展示英文,否则回退中文。
+  import { getDict, getLang } from "../../lib/i18n.svelte";
   import { agreementGet, type AgreementDetail } from "../../lib/api";
+  import { detailRendition } from "../../lib/agreements";
 
   let {
     agreementType,
@@ -21,11 +23,14 @@
   } = $props();
 
   const t = $derived(getDict());
+  const lang = $derived(getLang());
   let detail = $state<AgreementDetail | null>(null);
   let loading = $state(false);
   let error = $state<string | null>(null);
   // 失败重试:attempt 进 effect 依赖,点重试 +1 重跑拉取
   let attempt = $state(0);
+  /** 当前语言下的标题/正文(en 缺失回退 zh);未拉到详情时为 null */
+  const rendition = $derived(detail ? detailRendition(detail, lang) : null);
 
   $effect(() => {
     if (!open || !agreementType) return;
@@ -66,8 +71,8 @@
     role="presentation"
     onclick={(e) => e.target === e.currentTarget && onClose()}
   >
-    <div class="modal" role="dialog" aria-modal="true" aria-label={detail?.title ?? agreementType}>
-      <h3>{detail?.title ?? (loading ? t.agreements.loading : agreementType)}</h3>
+    <div class="modal" role="dialog" aria-modal="true" aria-label={rendition?.title ?? agreementType}>
+      <h3>{rendition?.title ?? (loading ? t.agreements.loading : agreementType)}</h3>
       <div class="body">
         {#if loading}
           <p class="hint">{t.agreements.loading}</p>
@@ -77,8 +82,8 @@
         {:else if detail}
           {@const v = detail.version}
           <div class="meta">v{v}{detail.published_ms ? ` · ${new Date(detail.published_ms).toLocaleDateString()}` : ""}</div>
-          <!-- 净化后的服务端渲染 HTML(见文件头注释) -->
-          <div class="doc">{@html detail.content_html}</div>
+          <!-- 净化后的服务端渲染 HTML(见文件头注释;语言按 app locale 选取) -->
+          <div class="doc">{@html rendition ? rendition.html : ""}</div>
         {/if}
       </div>
       <button type="button" class="close" onclick={onClose}>{t.common.close}</button>

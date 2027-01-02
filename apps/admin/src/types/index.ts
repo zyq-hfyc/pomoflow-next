@@ -39,6 +39,10 @@ export interface Agreement {
   content_md: string
   /** 服务端 pulldown-cmark 渲染(raw HTML 已转义),后管只用于预览 */
   content_html: string
+  /** 英文版(单版本双渲染):publish 校验非空,保证已发布必双语齐全 */
+  title_en: string
+  content_md_en: string
+  content_html_en: string
   status: AgreementStatus
   created_ms: number
   published_ms: number | null

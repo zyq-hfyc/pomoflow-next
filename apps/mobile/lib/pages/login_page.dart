@@ -580,14 +580,14 @@ class _LoginPageState extends State<LoginPage>
                 MaterialPageRoute(
                   builder: (_) => AgreementPage(
                     agreementType: _agreeList[i].agreementType,
-                    title: _agreeList[i].title,
+                    title: _agreeList[i].titleIn(I18n.lang),
                   ),
                 ),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(
-                  '《${_agreeList[i].title.isNotEmpty ? _agreeList[i].title : AgreementApi.localTitle(_agreeList[i].agreementType)}》',
+                  '《${_agreeList[i].title.isNotEmpty ? _agreeList[i].titleIn(I18n.lang) : AgreementApi.localTitle(_agreeList[i].agreementType)}》',
                   style: TextStyle(
                     fontSize: 12,
                     color: theme.pfBrand700,
@@ -670,14 +670,14 @@ class _ConsentInterceptDialog extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (_) => AgreementPage(
                     agreementType: a.agreementType,
-                    title: a.title,
+                    title: a.titleIn(I18n.lang),
                   ),
                 ),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(
-                  '《${a.title.isNotEmpty ? a.title : AgreementApi.localTitle(a.agreementType)}》',
+                  '《${a.title.isNotEmpty ? a.titleIn(I18n.lang) : AgreementApi.localTitle(a.agreementType)}》',
                   style: TextStyle(
                     fontSize: 13,
                     color: theme.pfBrand700,

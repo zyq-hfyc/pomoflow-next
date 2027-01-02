@@ -94,4 +94,97 @@ void main() {
       expect(btn.onPressed, isNull);
     });
   });
+
+  group('单版本双渲染的语言选取(协议英文版批)', () {
+    test('summary.titleIn:en 且英文非空 → 英文;否则回退中文', () {
+      final withEn = AgreementSummary(
+        agreementType: 'privacy_policy',
+        version: 1,
+        title: '隐私政策',
+        titleEn: 'Privacy Policy',
+      );
+      expect(withEn.titleIn('en'), 'Privacy Policy');
+      expect(withEn.titleIn('zh'), '隐私政策');
+      // 旧 server(缺 title_en 字段 → 空串)/ 纯中文历史版本 → 回退中文
+      expect(item('privacy_policy', 1).titleIn('en'), '协议 privacy_policy');
+      expect(
+        AgreementSummary(
+          agreementType: 'privacy_policy',
+          version: 1,
+          title: '隐私政策',
+          titleEn: '',
+        ).titleIn('en'),
+        '隐私政策',
+      );
+    });
+
+    test('detail.renditionIn:标题与正文独立回退,en 缺失逐项退中文', () {
+      AgreementDetail detailWithEn() => AgreementDetail(
+        agreementType: 'privacy_policy',
+        version: 1,
+        title: '隐私政策',
+        contentHtml: '<h1>隐私政策</h1>',
+        titleEn: 'Privacy Policy',
+        contentHtmlEn: '<h1>Privacy Policy</h1>',
+      );
+      expect(detailWithEn().renditionIn('en'), (
+        title: 'Privacy Policy',
+        html: '<h1>Privacy Policy</h1>',
+      ));
+      expect(detailWithEn().renditionIn('zh'), (
+        title: '隐私政策',
+        html: '<h1>隐私政策</h1>',
+      ));
+      // 英文标题有但英文正文缺失 → 标题英文、正文中文(独立降级)
+      final halfEn = AgreementDetail(
+        agreementType: 'privacy_policy',
+        version: 1,
+        title: '隐私政策',
+        contentHtml: '<h1>隐私政策</h1>',
+        titleEn: 'Privacy Policy',
+      );
+      expect(halfEn.renditionIn('en'), (
+        title: 'Privacy Policy',
+        html: '<h1>隐私政策</h1>',
+      ));
+      // 双双缺失(旧 server)→ 全量中文
+      expect(
+        AgreementDetail(
+          agreementType: 'privacy_policy',
+          version: 1,
+          title: '隐私政策',
+          contentHtml: '<h1>隐私政策</h1>',
+        ).renditionIn('en'),
+        (title: '隐私政策', html: '<h1>隐私政策</h1>'),
+      );
+    });
+
+    test('fromJson:en 字段缺失(旧 server 响应)不炸,按空串处理', () {
+      final s = AgreementSummary.fromJson({
+        'agreement_type': 'privacy_policy',
+        'version': 1,
+        'title': '隐私政策',
+        'published_ms': 1767000000000,
+      });
+      expect(s.titleEn, '');
+      final d = AgreementDetail.fromJson({
+        'agreement_type': 'privacy_policy',
+        'version': 1,
+        'title': '隐私政策',
+        'content_html': '<h1>隐私政策</h1>',
+      });
+      expect(d.titleEn, '');
+      expect(d.contentHtmlEn, '');
+      // 带全量 en 字段时正常解析
+      final full = AgreementDetail.fromJson({
+        'agreement_type': 'privacy_policy',
+        'version': 1,
+        'title': '隐私政策',
+        'content_html': '<h1>隐私政策</h1>',
+        'title_en': 'Privacy Policy',
+        'content_html_en': '<h1>Privacy Policy</h1>',
+      });
+      expect(full.renditionIn('en').title, 'Privacy Policy');
+    });
+  });
 }

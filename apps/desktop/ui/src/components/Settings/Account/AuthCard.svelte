@@ -13,7 +13,7 @@
   // 勾选自动复位要求重读。
 
   import { QrCode } from "lucide-svelte";
-  import { getDict, fmt } from "../../../lib/i18n.svelte";
+  import { getDict, getLang, fmt } from "../../../lib/i18n.svelte";
   import {
     agreementConsent,
     agreementsList,
@@ -26,7 +26,7 @@
     type AgreementSummary,
     type AuthStatus,
   } from "../../../lib/api";
-  import { isConsentedToAll, itemsFor, recordConsents } from "../../../lib/agreements";
+  import { isConsentedToAll, itemsFor, recordConsents, summaryTitle } from "../../../lib/agreements";
   import AgreementModal from "../../ui/AgreementModal.svelte";
   import StrengthBar from "./StrengthBar.svelte";
   import { createCooldown } from "./cooldown.svelte";
@@ -35,6 +35,8 @@
   let { onLoggedIn }: { onLoggedIn: (s: AuthStatus) => void } = $props();
 
   const t = $derived(getDict());
+  // 协议名语言:单版本双渲染 —— app 为英文且服务端下发英文标题则展示英文,否则回退中文
+  const lang = $derived(getLang());
   const cooldown = createCooldown(60);
   $effect(() => () => cooldown.destroy());
 
@@ -256,7 +258,7 @@
           tabindex="0"
           onclick={() => (viewing = a.agreement_type)}
           onkeydown={(e) => e.key === "Enter" && (viewing = a.agreement_type)}
-        >{a.title}</span>
+        >{summaryTitle(a, lang)}</span>
       {/each}
     </div>
   {/if}
@@ -529,7 +531,7 @@
             tabindex="0"
             onclick={() => (viewing = a.agreement_type)}
             onkeydown={(e) => e.key === "Enter" && (viewing = a.agreement_type)}
-          >{a.title}</span>
+          >{summaryTitle(a, lang)}</span>
         {/each}
       </div>
       <div class="dialog-btns">

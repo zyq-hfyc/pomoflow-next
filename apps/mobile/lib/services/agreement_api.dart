@@ -9,6 +9,7 @@ class AgreementSummary {
     required this.agreementType,
     required this.version,
     required this.title,
+    this.titleEn = '',
     this.publishedMs,
   });
 
@@ -17,13 +18,20 @@ class AgreementSummary {
         agreementType: json['agreement_type'] as String,
         version: json['version'] as int,
         title: json['title'] as String? ?? '',
+        titleEn: json['title_en'] as String? ?? '',
         publishedMs: json['published_ms'] as int?,
       );
 
   final String agreementType;
   final int version;
   final String title;
+  /// 英文标题(单版本双渲染;旧 server 无此字段 → 空串,回退 [title])
+  final String titleEn;
   final int? publishedMs;
+
+  /// 按 app 语言选标题(en 且英文非空用英文,否则回退中文)。
+  String titleIn(String lang) =>
+      lang == 'en' && titleEn.isNotEmpty ? titleEn : title;
 }
 
 /// 协议全文(content_html 由服务端 pulldown-cmark 渲染并净化 —— 原始
@@ -34,6 +42,8 @@ class AgreementDetail {
     required this.version,
     required this.title,
     required this.contentHtml,
+    this.titleEn = '',
+    this.contentHtmlEn = '',
     this.publishedMs,
   });
 
@@ -43,6 +53,8 @@ class AgreementDetail {
         version: json['version'] as int,
         title: json['title'] as String? ?? '',
         contentHtml: json['content_html'] as String? ?? '',
+        titleEn: json['title_en'] as String? ?? '',
+        contentHtmlEn: json['content_html_en'] as String? ?? '',
         publishedMs: json['published_ms'] as int?,
       );
 
@@ -50,7 +62,16 @@ class AgreementDetail {
   final int version;
   final String title;
   final String contentHtml;
+  /// 英文版(单版本双渲染;旧 server 无此字段 → 空串,回退中文渲染)
+  final String titleEn;
+  final String contentHtmlEn;
   final int? publishedMs;
+
+  /// 按 app 语言选标题/正文(独立回退:英文某项缺失只降级该项)。
+  ({String title, String html}) renditionIn(String lang) => (
+    title: lang == 'en' && titleEn.isNotEmpty ? titleEn : title,
+    html: lang == 'en' && contentHtmlEn.isNotEmpty ? contentHtmlEn : contentHtml,
+  );
 }
 
 /// 协议公开拉取(无鉴权端点 /api/public/agreements*)。

@@ -10,9 +10,31 @@
 // - fail-open:清单拉取失败 / 服务端未发布任何协议 → 勾选行整体隐藏,
 //   不阻塞登录注册;未知 type 不参与比对(宽容,与服务端校验策略一致)。
 
-import type { AgreedAgreement, AgreementSummary } from "./api";
+import type { AgreedAgreement, AgreementDetail, AgreementSummary } from "./api";
+import type { Lang } from "./i18n";
 
 const CONSENT_KEY = "agreements.consented";
+
+// === 单版本双渲染的语言选取(en 且非空用 en,否则回退 zh)===
+// 纵深防御:旧 server(无 *_en 字段)/ 历史已发布的纯中文版本 → 字段空,
+// 一律回退 zh 展示,不发新版不阻塞。title 与 html 独立回退。
+
+/** 协议清单项标题按语言选取(勾选行/拦截对话框协议名)。 */
+export function summaryTitle(a: AgreementSummary, lang: Lang): string {
+  return lang === "en" && a.title_en ? a.title_en : a.title;
+}
+
+/** 协议全文按语言选取(AgreementModal 阅读弹窗)。 */
+export function detailRendition(
+  d: AgreementDetail,
+  lang: Lang,
+): { title: string; html: string } {
+  const en = lang === "en";
+  return {
+    title: en && d.title_en ? d.title_en : d.title,
+    html: en && d.content_html_en ? d.content_html_en : d.content_html,
+  };
+}
 
 /** 读取本地同意记录(损坏/不可用时按空处理,下次勾选会重建)。 */
 export function readConsents(): Record<string, number> {

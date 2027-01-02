@@ -143,7 +143,7 @@ class _PrivacyGatePageState extends State<PrivacyGatePage> {
                                     MaterialPageRoute(
                                       builder: (_) => AgreementPage(
                                         agreementType: _list[i].agreementType,
-                                        title: _list[i].title,
+                                        title: _list[i].titleIn(I18n.lang),
                                       ),
                                     ),
                                   ),
@@ -209,7 +209,7 @@ class _AgreementRow extends StatelessWidget {
             Expanded(
               child: Text(
                 item.title.isNotEmpty
-                    ? item.title
+                    ? item.titleIn(I18n.lang)
                     : AgreementApi.localTitle(item.agreementType),
                 style: TextStyle(
                   fontSize: 14,

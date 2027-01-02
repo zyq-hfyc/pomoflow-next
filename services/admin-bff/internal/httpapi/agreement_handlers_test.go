@@ -71,7 +71,9 @@ func TestCreateAgreementValidationsAndAudit(t *testing.T) {
 		`{"id": "agr-1", "agreement_type": "privacy_policy", "version": 2, "status": "draft"}`)
 
 	resp := postJSON(t, router, "/api/agreements",
-		`{"agreement_type": "privacy_policy", "content_md": "# 隐私政策\n\n正文", "reason": "合规初版"}`,
+		`{"agreement_type": "privacy_policy", "content_md": "# 隐私政策\n\n正文",
+		  "title_en": "Privacy Policy", "content_md_en": "# Privacy Policy\n\nBody",
+		  "reason": "合规初版"}`,
 		session, csrf)
 	if resp.Code != http.StatusCreated {
 		t.Fatalf("create status=%d body=%s", resp.Code, resp.Body.String())
@@ -81,6 +83,11 @@ func TestCreateAgreementValidationsAndAudit(t *testing.T) {
 		strings.Contains(stub.body, `"agreement_type":"privacy_policy"`), true)
 	assertEqual(t, "upstream body has content",
 		strings.Contains(stub.body, "隐私政策"), true)
+	// 英文版字段透传(单版本双渲染)
+	assertEqual(t, "upstream body has EN title",
+		strings.Contains(stub.body, `"title_en":"Privacy Policy"`), true)
+	assertEqual(t, "upstream body has EN content",
+		strings.Contains(stub.body, "content_md_en"), true)
 
 	last := st.audits[len(st.audits)-1]
 	assertEqual(t, "audit module", last.Module, "agreements")
@@ -126,13 +133,15 @@ func TestUpdateAndPublishAgreementProxyAndAudit(t *testing.T) {
 		`{"id": "agr-1", "agreement_type": "privacy_policy", "version": 1, "status": "published"}`)
 
 	update := requestWithBody(t, router, http.MethodPut, "/api/agreements/agr-1",
-		`{"content_md": "# 修订\n\n新版", "reason": "条款修订"}`,
+		`{"content_md": "# 修订\n\n新版", "content_md_en": "# Revised\n\nNew body", "reason": "条款修订"}`,
 		map[string]string{"Content-Type": "application/json", "X-CSRF-Token": csrf.Value},
 		session, csrf)
 	if update.Code != http.StatusOK {
 		t.Fatalf("update status=%d body=%s", update.Code, update.Body.String())
 	}
 	assertEqual(t, "update path", stub.path, "/internal/agreements/agr-1")
+	assertEqual(t, "update body has EN content",
+		strings.Contains(stub.body, "content_md_en"), true)
 	last := st.audits[len(st.audits)-1]
 	assertEqual(t, "update audit action", last.Action, "update")
 	assertEqual(t, "update audit result", last.Result, "ok")
@@ -173,5 +182,22 @@ func TestAgreementUpstreamErrorIsNormalizedAndAudited(t *testing.T) {
 
 	last := st.audits[len(st.audits)-1]
 	assertEqual(t, "audit action", last.Action, "update")
+	assertEqual(t, "audit result", last.Result, "error")
+}
+
+func TestPublishMissingEnglishIsPassedThrough(t *testing.T) {
+	// 上游 400 AGREEMENT_EN_REQUIRED(英文正文缺失,发布硬约束)原样透传,
+	// BFF 不拦截不改编 —— 前端按 code 引导运营补齐英文内容
+	router, st, _, session, csrf := newAgreementsTestServer(t, http.StatusBadRequest,
+		`{"error": {"code": "AGREEMENT_EN_REQUIRED", "message": "发布要求已填写英文版正文"}}`)
+
+	publish := postJSON(t, router, "/api/agreements/agr-1/publish",
+		`{"reason": "提审"}`, session, csrf)
+	assertEqual(t, "EN-required passthrough", publish.Code, http.StatusBadRequest)
+	errObj := errorObject(t, publish)
+	assertEqual(t, "EN-required code", errObj["code"], "AGREEMENT_EN_REQUIRED")
+
+	last := st.audits[len(st.audits)-1]
+	assertEqual(t, "audit action", last.Action, "publish")
 	assertEqual(t, "audit result", last.Result, "error")
 }

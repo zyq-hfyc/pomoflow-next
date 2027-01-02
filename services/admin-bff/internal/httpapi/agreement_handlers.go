@@ -38,6 +38,8 @@ type createAgreementRequest struct {
 	AgreementType string `json:"agreement_type"`
 	Title         string `json:"title"`
 	ContentMd     string `json:"content_md"`
+	TitleEn       string `json:"title_en"`
+	ContentMdEn   string `json:"content_md_en"`
 	Reason        string `json:"reason"`
 }
 
@@ -64,7 +66,8 @@ func (s *Server) handleCreateAgreement(c *gin.Context) {
 	var raw json.RawMessage
 	err := s.upstream.Do(c.Request.Context(), http.MethodPost, "/internal/agreements",
 		nil, gin.H{"agreement_type": req.AgreementType, "title": req.Title,
-			"content_md": req.ContentMd}, &raw)
+			"content_md": req.ContentMd, "title_en": req.TitleEn,
+			"content_md_en": req.ContentMdEn}, &raw)
 	if err != nil {
 		if auditErr := s.recordAudit(c, &identity, moduleAgreements, "create", "agreement",
 			req.AgreementType, "error", req.Reason, gin.H{"upstream_code": upstreamErrCode(err)}); auditErr != nil {
@@ -83,13 +86,16 @@ func (s *Server) handleCreateAgreement(c *gin.Context) {
 }
 
 type updateAgreementRequest struct {
-	Title     *string `json:"title"`
-	ContentMd *string `json:"content_md"`
-	Reason    string  `json:"reason"`
+	Title       *string `json:"title"`
+	ContentMd   *string `json:"content_md"`
+	TitleEn     *string `json:"title_en"`
+	ContentMdEn *string `json:"content_md_en"`
+	Reason      string  `json:"reason"`
 }
 
 // handleUpdateAgreement 仅 draft 可改(上游裁决,409 AGREEMENT_IMMUTABLE);
-// title/content_md 传了才更新(nil = 保留现值)。
+// title/content_md(/_en)传了才更新(nil = 保留现值)。
+// 发布硬约束在上游:英文正文为空时 publish 返回 400 AGREEMENT_EN_REQUIRED。
 func (s *Server) handleUpdateAgreement(c *gin.Context) {
 	agreementID := c.Param("id")
 	identity := currentIdentity(c)
@@ -106,8 +112,14 @@ func (s *Server) handleUpdateAgreement(c *gin.Context) {
 	if req.ContentMd != nil {
 		body["content_md"] = *req.ContentMd
 	}
+	if req.TitleEn != nil {
+		body["title_en"] = *req.TitleEn
+	}
+	if req.ContentMdEn != nil {
+		body["content_md_en"] = *req.ContentMdEn
+	}
 	if len(body) == 0 {
-		writeError(c, http.StatusBadRequest, "NOTHING_TO_UPDATE", "title/content_md 至少传一项")
+		writeError(c, http.StatusBadRequest, "NOTHING_TO_UPDATE", "title/content_md/title_en/content_md_en 至少传一项")
 		return
 	}
 

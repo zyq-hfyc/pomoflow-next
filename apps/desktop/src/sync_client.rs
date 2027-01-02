@@ -1574,6 +1574,9 @@ pub struct AgreementSummary {
     pub agreement_type: String,
     pub version: i32,
     pub title: String,
+    /// 英文标题(单版本双渲染;serde default → 对未升级旧 server 兼容,空则回退 title)
+    #[serde(default)]
+    pub title_en: String,
     /// 服务端声明 Option(理论恒有值);桌面侧原样透传
     pub published_ms: Option<i64>,
 }
@@ -1588,6 +1591,14 @@ pub struct AgreementDetail {
     #[allow(dead_code)]
     pub content_md: String,
     pub content_html: String,
+    /// 英文版(单版本双渲染;serde default → 对未升级旧 server 兼容,空则回退 zh)
+    #[serde(default)]
+    pub title_en: String,
+    #[serde(default)]
+    #[allow(dead_code)]
+    pub content_md_en: String,
+    #[serde(default)]
+    pub content_html_en: String,
     pub published_ms: Option<i64>,
 }
 
