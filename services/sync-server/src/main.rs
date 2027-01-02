@@ -11,6 +11,7 @@
 //!
 //! 与桌面端共享 `pomoflow-core` 的域模型与合并算法(ADR-005)——两端零漂移。
 
+mod agreement_handlers;
 mod auth;
 mod auth_handlers;
 mod email_codes;
@@ -105,6 +106,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await
         .map_err(|e| format!("应用 schema.sql 失败: {e}"))?;
 
+    // P5 合规(2027-01-02):启动时把 agreements/*.md 审阅底稿 seed 成 draft v1
+    // (幂等,失败不阻断启动,后管可手动创建;线上权威以后管发布版为准)
+    agreement_handlers::seed_if_empty(&pool).await;
+
     log::info!(
         "sync-server listening on 0.0.0.0:{port}, user={}, auth={}, mail={}, internal={}, release={}, website={}",
         user_id.as_str(),
@@ -146,6 +151,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let internal = internal_handlers::router()
         .merge(release_handlers::internal_router(release_upload_cap))
+        .merge(agreement_handlers::internal_router())
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             internal_handlers::require_service_token,
@@ -203,10 +209,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .route("/v1/auth/export", get(email_handlers::export_data))
         .route("/v1/auth/login-logs", get(email_handlers::login_logs))
+        .route(
+            "/v1/auth/agreements/consent",
+            post(agreement_handlers::report_consent),
+        )
+        .route(
+            "/v1/auth/agreements/consents",
+            get(agreement_handlers::list_consents),
+        )
         .route("/healthz", get(handlers::healthz))
         .merge(internal)
         // 发布分发公开面(无鉴权只读):官网与各端下载入口(ADR-013)
-        .merge(release_handlers::public_router());
+        .merge(release_handlers::public_router())
+        // App 协议公开面(无鉴权只读):端上登录前拉取 + view 阅读页(2027-01-02)
+        .merge(agreement_handlers::public_router());
 
     // 官网静态托管(ADR-013):fallback 只在无路由命中时触发,
     // /v1/*、/healthz、/internal/*、/api/public/* 的优先级不变;
@@ -287,6 +303,7 @@ async fn cleanup_task(pool: sqlx::PgPool) {
                 "auth_identities",
                 "snapshots",
                 "changelog",
+                "user_agreement_consents",
             ] {
                 let n = sqlx::query(&format!("DELETE FROM {table} WHERE user_id = ANY($1)"))
                     .bind(&due)

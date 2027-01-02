@@ -90,6 +90,9 @@ pub struct RegisterEmailRequest {
     pub device_id: Option<String>,
     #[serde(default)]
     pub device_name: Option<String>,
+    /// 注册时已同意的协议清单(P5 合规留痕;老客户端不带字段照常注册)
+    #[serde(default)]
+    pub agreed_agreements: Vec<crate::agreement_handlers::AgreedAgreementItem>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -415,6 +418,9 @@ pub async fn register_email(
     if !auth::valid_password(&req.password) {
         return Err(ApiErr::bad_request("INVALID_PASSWORD", "密码需 8 位及以上"));
     }
+    // 协议版本校验在 verify_code **之前**:version 过期直接 400 且不消费验证码,
+    // 用户重阅新协议后原验证码仍可用;也避免建出无留痕的孤儿账号(P5,2027-01-02)
+    crate::agreement_handlers::validate_consents(&app.pool, &req.agreed_agreements).await?;
     verify_code(&app, &email, "register", &req.code).await?;
 
     let taken: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE email = $1)")
@@ -468,6 +474,10 @@ pub async fn register_email(
         }
         Err(e) => return Err(ApiErr::db(e)),
     }
+
+    // 同意留痕(版本已在 verify_code 前校验过;此处只写库,服务端时钟)
+    let agreed_refs: Vec<_> = req.agreed_agreements.iter().collect();
+    crate::agreement_handlers::write_consents(&app.pool, &user_id, &agreed_refs).await?;
 
     log_login(
         &app,

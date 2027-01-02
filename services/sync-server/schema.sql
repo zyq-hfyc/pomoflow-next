@@ -184,3 +184,41 @@ ALTER TABLE release_assets ADD COLUMN IF NOT EXISTS sig_content TEXT;
 -- unlisted = 版本状态不变,该平台单独隐藏(热修复某平台问题包的场景)。
 ALTER TABLE release_assets ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'listed'
   CHECK (status IN ('listed', 'unlisted'));
+
+-- ============================================================
+-- App 协议配置与发布(P5 商店合规前置,2027-01-02)
+-- 5 类协议 draft→published→retired;不提供 unpublish/删除已生效版本:
+-- 已生效协议必须始终存在一份(端上登录页/首启门依赖),纠错 = 发布新版本
+-- (旧版转 retired 保留,供同意留痕回溯)。发布即生效,published_ms 即生效时间。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS agreements (
+  id             TEXT PRIMARY KEY,       -- UUID
+  agreement_type TEXT NOT NULL
+                 CHECK (agreement_type IN (
+                   'service_agreement', 'privacy_policy', 'collection_list',
+                   'sdk_shared_list', 'permissions_guide')),
+  version        INT  NOT NULL,          -- type 内自增,服务端分配 MAX(version)+1
+  title          TEXT NOT NULL DEFAULT '',
+  content_md     TEXT NOT NULL DEFAULT '', -- Markdown 源(唯一真源)
+  content_html   TEXT NOT NULL DEFAULT '', -- 服务端 pulldown-cmark 渲染(raw HTML 已转义)
+  status         TEXT NOT NULL DEFAULT 'draft'
+                 CHECK (status IN ('draft', 'published', 'retired')),
+  created_ms     BIGINT NOT NULL,
+  published_ms   BIGINT,
+  UNIQUE (agreement_type, version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_agreements_type ON agreements (agreement_type, status);
+
+-- 用户协议同意留痕(合规证据链):注册请求体上报 + 登录后补报;
+-- agreed_ms 用服务端时钟(客户端时钟不可信);三元组主键幂等。
+CREATE TABLE IF NOT EXISTS user_agreement_consents (
+  user_id        TEXT NOT NULL,
+  agreement_type TEXT NOT NULL,
+  version        INT  NOT NULL,
+  agreed_ms      BIGINT NOT NULL,
+  PRIMARY KEY (user_id, agreement_type, version)
+);
+
+-- 注销清库时账号协议留痕一并删除:main.rs cleanup_task 的 deletion sweep
+-- 表清单需加入本表(见 main.rs)。

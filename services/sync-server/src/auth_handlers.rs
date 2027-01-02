@@ -111,6 +111,10 @@ pub struct Credentials {
     pub device_id: Option<String>,
     #[serde(default)]
     pub device_name: Option<String>,
+    /// 注册时已同意的协议清单(P5 合规留痕,2027-01-02;
+    /// serde default = 老客户端不带字段照常注册;login 复用本结构,字段被忽略)
+    #[serde(default)]
+    pub agreed_agreements: Vec<crate::agreement_handlers::AgreedAgreementItem>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -253,6 +257,14 @@ pub async fn register(
     if !auth::valid_password(&req.password) {
         return Err((StatusCode::BAD_REQUEST, "密码需 8-128 位".into()));
     }
+    // 协议版本校验在建号**之前**:version 过期直接 400 AGREEMENT_STALE,
+    // 不留下没有同意留痕的孤儿账号(P5 合规,2027-01-02)。
+    // 本 handler 的错误类型是 legacy 元组(StatusCode, String),信封 code
+    // 会被压平 —— 按 account_banned_error 先例把机器码嵌进消息前缀,
+    // 客户端靠 contains("AGREEMENT_STALE") 识别后重拉协议清单。
+    crate::agreement_handlers::validate_consents(&app.pool, &req.agreed_agreements)
+        .await
+        .map_err(|e| (e.status, format!("{}: {}", e.code, e.message)))?;
 
     // 首账号采纳:users 为空 且 请求带有效静态 Token → 继承 SYNC_USER_ID
     let user_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users")
@@ -290,6 +302,12 @@ pub async fn register(
         }
         Err(e) => return Err(internal(e)),
     }
+
+    // 同意留痕(版本已在建号前校验过;此处只写库,服务端时钟)
+    let agreed_refs: Vec<_> = req.agreed_agreements.iter().collect();
+    crate::agreement_handlers::write_consents(&app.pool, &user_id, &agreed_refs)
+        .await
+        .map_err(|e| (e.status, e.message))?;
 
     log_login(
         &app,

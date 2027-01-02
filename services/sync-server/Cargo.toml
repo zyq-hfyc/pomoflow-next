@@ -50,6 +50,9 @@ percent-encoding = { workspace = true }
 hmac = "0.12"
 # P1d 头像:base64 编解码(客户端传 JSON,免 multipart)
 base64 = "0.22"
+# P5 合规(2027-01-02):协议 Markdown 渲染 —— 服务端统一出 HTML,端上免 md 解析器;
+# raw HTML 在事件流降级转义(见 agreement_handlers::render_markdown),纯 Rust 无原生链接
+pulldown-cmark = "0.13"
 # P1d:SMTP 发信(rustls 免原生 OpenSSL;builder 组装纯文本邮件)
 lettre = { version = "0.11", default-features = false, features = [
   "builder",
