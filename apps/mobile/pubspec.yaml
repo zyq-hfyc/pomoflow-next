@@ -49,6 +49,8 @@ dependencies:
   # 协议全文渲染(合规批):服务端 pulldown-cmark 渲染并净化的 content_html;
   # flutter_markdown 已停止维护,选 flutter_widget_from_html_core
   flutter_widget_from_html_core: ^0.17.0
+  # 协议宽表自绘:fwfh 0.17 的 DOM 即 package:html(自绘滚动表格遍历用)
+  html: ^0.15.0
 
 dev_dependencies:
   flutter_test:
