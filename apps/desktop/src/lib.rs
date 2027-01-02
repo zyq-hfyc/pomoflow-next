@@ -11,6 +11,7 @@ use tauri_plugin_autostart::MacosLauncher;
 use crate::commands::{ensure_parent, store_path, AppState};
 
 pub mod commands;
+pub mod display;
 pub mod export;
 pub mod migration;
 pub mod notify;
@@ -46,6 +47,10 @@ pub fn run() {
         .init();
 
     info!("PomoFlow desktop starting (P1.4 tray + notification + autostart)...");
+
+    // 展示语言(品牌名 时笺/PomoFlow,见 display.rs):读上次落盘的生效语言,
+    // 让托盘/AUMID/损库通知从 t=0 就用正确语言;UI 起来后经 set_display_lang 推送
+    let display_lang = display::load_lang();
 
     // managed 构建防呆(2026-11-20):烘焙地址缺失 = 发布流水线 secret 漏配,
     // 会产出「UI 隐藏配置但无地址可用」的废包 → 直接拒绝启动
@@ -83,9 +88,19 @@ pub fn run() {
                     }
                 }
             }
+            let (summary, body) = match display_lang {
+                display::DisplayLang::En => (
+                    display_lang.brand(),
+                    "Data file error; started with a fresh database. The original file was kept (store.db.corrupt-*) and can be restored manually.",
+                ),
+                display::DisplayLang::Zh => (
+                    display_lang.brand(),
+                    "数据文件异常，已用全新数据库启动；原文件已保留（store.db.corrupt-*），可尝试手动恢复。",
+                ),
+            };
             let _ = notify_rust::Notification::new()
-                .summary("PomoFlow")
-                .body("数据文件异常，已用全新数据库启动；原文件已保留（store.db.corrupt-*），可尝试手动恢复。")
+                .summary(summary)
+                .body(body)
                 .show();
             SqliteStore::open(&path).expect("open sqlite store after corruption recovery")
         }
@@ -100,6 +115,9 @@ pub fn run() {
     // 2. 启动 Tauri + 注入 state + 注册 command handler + 加载插件
     tauri::Builder::default()
         .manage(state)
+        .manage(display::DisplayLangState(std::sync::Mutex::new(
+            display_lang,
+        )))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         // 检查更新(2026-11-22 批):updater 检查/下载/验签/静默安装,
@@ -202,13 +220,16 @@ pub fn run() {
             migration::export_migration_json,
             migration::export_migration_xlsx,
             migration::import_migration,
+            display::set_display_lang,
+            display::set_window_title,
         ])
         .setup(move |app| {
             // 注册通知 AUMID 显示名:dev 模式下插件不给 toast 设 AUMID,
-            // Windows 回落 PowerShell 标识 → 通知签名显示错误(见 notify.rs)
-            notify::register_aumid(&app.config().identifier);
+            // Windows 回落 PowerShell 标识 → 通知签名显示错误(见 notify.rs);
+            // 显示名按展示语言(时笺/PomoFlow)
+            notify::register_aumid(&app.config().identifier, display_lang.brand());
             info!("Tauri app setup complete, building tray...");
-            tray::build(app)?;
+            tray::build(app, display_lang)?;
             // P1b:后台自动同步 —— 启动 3 秒后一次,之后每 30s 读配置、按间隔到期执行;
             // 开关/间隔改 meta 即生效(≤30s),无需重启
             sync_client::spawn_auto_sync(app.handle().clone(), store, sync_lock);

@@ -13,15 +13,18 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{App, Manager};
 
-const TRAY_ID: &str = "pomoflow-main";
+use crate::display::DisplayLang;
 
-/// 构造系统托盘 + 右键菜单 + 菜单事件回调。
+/// 托盘 id(display.rs 的 `apply_tray` 运行期按它定位重建菜单)。
+pub const TRAY_ID: &str = "pomoflow-main";
+
+/// 构造系统托盘 + 右键菜单 + 菜单事件回调(文案按启动时的展示语言)。
 ///
 /// 失败时 `expect` 让 panic 浮上去 —— 桌面端托盘是核心功能,启动期失败
 /// 比运行期 silent fail 更好排查。
-pub fn build(app: &App) -> tauri::Result<()> {
-    let show_item = MenuItem::with_id(app, "tray_show", "显示窗口", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, "tray_quit", "退出", true, None::<&str>)?;
+pub fn build(app: &App, lang: DisplayLang) -> tauri::Result<()> {
+    let show_item = MenuItem::with_id(app, "tray_show", lang.show_label(), true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "tray_quit", lang.quit_label(), true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
 
     let _tray = TrayIconBuilder::with_id(TRAY_ID)
@@ -30,7 +33,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
                 .cloned()
                 .expect("no default window icon configured in tauri.conf.json"),
         )
-        .tooltip("PomoFlow")
+        .tooltip(lang.brand())
         .menu(&menu)
         // 左键单击直接显示窗口,不走菜单
         .show_menu_on_left_click(false)

@@ -16,14 +16,9 @@
 
 use notify_rust::Notification;
 
-/// 应用显示名(通知签名)。与 productName 保持一致。
-/// 唯一使用点在 register_aumid 的 windows 块内 → 常量随同 cfg,
-/// 非 Windows 编译时不存在(否则 dead_code,Linux CI -D warnings 拦)。
-#[cfg(windows)]
-const DISPLAY_NAME: &str = "PomoFlow";
-
 /// 启动时注册 AUMID 显示名(HKCU,失败仅告警不阻断启动)。
-pub fn register_aumid(identifier: &str) {
+/// 显示名按当前展示语言传入(时笺/PomoFlow,见 display.rs),每次启动覆盖写。
+pub fn register_aumid(identifier: &str, display_name: &str) {
     #[cfg(windows)]
     {
         use winreg::enums::HKEY_CURRENT_USER;
@@ -33,7 +28,7 @@ pub fn register_aumid(identifier: &str) {
         let path = format!(r"Software\Classes\AppUserModelId\{identifier}");
         match hkcu.create_subkey(&path) {
             Ok((key, _)) => {
-                if let Err(e) = key.set_value("DisplayName", &DISPLAY_NAME) {
+                if let Err(e) = key.set_value("DisplayName", &display_name) {
                     log::warn!("set AUMID DisplayName failed: {e}");
                 }
             }
@@ -41,7 +36,7 @@ pub fn register_aumid(identifier: &str) {
         }
     }
     #[cfg(not(windows))]
-    let _ = identifier;
+    let _ = (identifier, display_name);
 }
 
 /// 发送系统通知(前端替代 `@tauri-apps/plugin-notification` 的 sendNotification;
